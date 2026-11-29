@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{themecolor $c}}">
 <title>{{if .}}{{with .Staff}}{{.R.DisplayName}} · {{end}}{{end}}Bosho</title>
+{{template "icons"}}
 {{if .}}{{with .Staff}}<link rel="manifest" href="{{asset "manifest.webmanifest"}}">
-<link rel="apple-touch-icon" href="{{asset "img/icon-192.png"}}">
 <meta name="apple-mobile-web-app-capable" content="yes">{{end}}{{end}}
 <link rel="stylesheet" href="{{asset "fonts/fonts.css"}}">
 <link rel="stylesheet" href="{{asset "app.css"}}">
@@ -15,6 +15,12 @@
 <script src="{{asset "htmx.min.js"}}" defer></script>
 <script src="{{asset "app.js"}}" defer></script>
 </head>{{end}}
+
+{{/* icons: the browser tab icon (favicon) and the home-screen icon, on every page (ghead too). */}}
+{{define "icons"}}<link rel="icon" href="{{asset "img/favicon.ico"}}" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="{{asset "img/favicon-32.png"}}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{asset "img/icon-192.png"}}">
+<link rel="apple-touch-icon" href="{{asset "img/icon-192.png"}}">{{end}}
 
 {{define "home"}}{{template "phead"}}{{$c := contact}}
 <body class="plain">

@@ -87,6 +87,11 @@ func (a *App) Handler() http.Handler {
 		}
 		files.ServeHTTP(w, r)
 	})
+	// Browsers ask for /favicon.ico by themselves (pages also link the icons, see "icons").
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		http.ServeFileFS(w, r, static, "img/favicon.ico")
+	})
 	mux.HandleFunc("GET /uploads/{name}", func(w http.ResponseWriter, r *http.Request) {
 		a.photos.Serve(w, r, r.PathValue("name"))
 	})
