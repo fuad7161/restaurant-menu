@@ -190,7 +190,7 @@
 {{range .Tables}}
   <div class="card qrcard{{if not .Active}} off{{end}}">
     <b>Table {{.Label}}</b>
-    <img src="/owner/tables/{{.ID}}/qr.png" alt="QR for table {{.Label}}" loading="lazy">
+    <div class="qrimg"><img src="/owner/tables/{{.ID}}/qr.png?size=preview" alt="QR for table {{.Label}}" width="480" height="480" loading="lazy"></div>
     <a class="muted small" href="/t/{{.Token}}" target="_blank">{{$.Base}}/t/{{.Token}}</a>
     {{if eq .ID $.Renewed}}<p class="okmsg">New QR made. The old one no longer works: print this card again.</p>{{end}}
     <div class="qracts">

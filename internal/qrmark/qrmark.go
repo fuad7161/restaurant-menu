@@ -98,7 +98,7 @@ func Render(url string, size int, logo image.Image, letter string, brand color.C
 	}
 
 	var out bytes.Buffer
-	if err := png.Encode(&out, img); err != nil {
+	if err := (&png.Encoder{CompressionLevel: png.BestSpeed}).Encode(&out, img); err != nil {
 		return nil, err
 	}
 	return out.Bytes(), nil

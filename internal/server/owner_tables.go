@@ -59,13 +59,31 @@ func (a *App) tableQR(w http.ResponseWriter, r *http.Request, s *Staff) {
 		http.NotFound(w, r)
 		return
 	}
-	png, err := a.qrImage(r, s.R, a.base(r)+"/t/"+tok)
+	size := qrPrintSize
+	if r.URL.Query().Get("size") == "preview" { // the tables page; printing uses the full size
+		size = qrPreviewSize
+	}
+	link := a.base(r) + "/t/" + tok
+	// The same URL changes with a new QR, logo or colour, so the browser always asks; the ETag lets
+	// it keep its copy without the QR being drawn again.
+	etag := qrETag(s.R, link, size)
+	if strings.Contains(r.Header.Get("If-None-Match"), etag) {
+		w.Header().Set("ETag", etag)
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	png, complete, err := a.qrImage(r, s.R, link, size)
 	if err != nil {
 		http.Error(w, "qr error", 500)
 		return
 	}
 	w.Header().Set("Content-Type", "image/png")
-	w.Header().Set("Cache-Control", "no-cache") // the same URL changes with a new QR, logo or colour
+	if complete {
+		w.Header().Set("Cache-Control", "private, no-cache")
+		w.Header().Set("ETag", etag)
+	} else {
+		w.Header().Set("Cache-Control", "no-store")
+	}
 	w.Write(png)
 }
 

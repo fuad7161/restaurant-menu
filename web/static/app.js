@@ -162,6 +162,19 @@ document.addEventListener('htmx:responseError', function (e) {
 
 // A photo that cannot be loaded (photo storage down, slow network) shows a drawing instead of a
 // broken image.
+// ---------- QR previews ----------
+// The tables page's QR codes are drawn on the server one by one: each box spins until its image
+// is in, then the image fades in (see .qrimg in app.css).
+function qrShown(img, ok) {
+  var box = img.parentNode;
+  if (box && box.classList && box.classList.contains('qrimg')) box.classList.add(ok ? 'ok' : 'bad');
+}
+document.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') qrShown(e.target, true); }, true);
+document.addEventListener('error', function (e) { if (e.target.tagName === 'IMG') qrShown(e.target, false); }, true);
+document.addEventListener('DOMContentLoaded', function () { // images that arrived before this script ran
+  document.querySelectorAll('.qrimg img').forEach(function (img) { if (img.complete && img.naturalWidth) qrShown(img, true); });
+});
+
 document.addEventListener('error', function (e) {
   var img = e.target;
   if (img.tagName !== 'IMG' || img.dataset.fallback || img.src.indexOf('/uploads/') < 0) return;
