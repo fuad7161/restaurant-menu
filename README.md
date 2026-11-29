@@ -53,6 +53,7 @@ Tables are created by the migrations on the first start. Any S3-compatible store
 | `EMAIL_VERIFY` | off | `1`: guests can't order until the owner confirms their email; owners can still set up. The platform admin can override it per business at `/admin` (`global`, `required`, `off`). Off: no confirmation link is sent and the per-restaurant override is ignored |
 | `PASSWORD_KEY` | stored in the database | 32 bytes in base64 (`openssl rand -base64 32`); encrypts the staff passwords the owner can look up. Don't change it once set |
 | `TRUST_PROXY` | off | `1` when a reverse proxy (Cloudflare, Fly, Render, nginx) sits in front: guest addresses are then read from `X-Forwarded-For`. Needed for **Ordering network**; leave off otherwise, or anyone could fake their address |
+| `LOG_REQUESTS` | off | `1` logs every request (method, path, status, time) while debugging; see them with `make logs` or `docker logs -f restaurant-menu-app-1`. Off normally: refreshing screens would fill the log. Errors, refused and slow requests are always logged |
 
 ## Project layout
 

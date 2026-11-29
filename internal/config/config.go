@@ -24,6 +24,10 @@ type Config struct {
 
 	TrustProxy bool // read the guest address from X-Forwarded-For; set only when a reverse proxy sits in front
 
+	// LogRequests logs every request (LOG_REQUESTS=1), for debugging. Off by default: the screens
+	// that refresh every few seconds would fill the log.
+	LogRequests bool
+
 	// Email (verify email, forgot password): Brevo when BREVO_API_KEY is set, else SMTP (for
 	// example Gmail) when SMTP_HOST is set, else Resend when RESEND_API_KEY is set, else the log.
 	BrevoAPIKey                                string
@@ -54,6 +58,7 @@ func Load() Config {
 		S3UseSSL:     os.Getenv("S3_USE_SSL") != "0",
 		RedisURL:     os.Getenv("REDIS_URL"),
 		TrustProxy:   os.Getenv("TRUST_PROXY") == "1",
+		LogRequests:  os.Getenv("LOG_REQUESTS") == "1",
 
 		BrevoAPIKey:  os.Getenv("BREVO_API_KEY"),
 		SMTPHost:     os.Getenv("SMTP_HOST"),

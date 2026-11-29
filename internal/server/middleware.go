@@ -51,7 +51,8 @@ func (s *statusWriter) Write(b []byte) (int, error) {
 
 // logRequests gives every request an id (sent back as X-Request-Id) and logs the ones worth
 // looking at: server errors, refused requests and slow ones. The screens that refresh every few
-// seconds would drown everything else, so ordinary successes are not logged.
+// seconds would drown everything else, so ordinary successes are not logged, unless LOG_REQUESTS=1
+// asks for every request (for debugging). The query string is never logged: it can hold tokens.
 func (a *App) logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := randToken(6)
@@ -60,10 +61,19 @@ func (a *App) logRequests(next http.Handler) http.Handler {
 		start := time.Now()
 		next.ServeHTTP(sw, r)
 		took := time.Since(start)
-		if sw.status >= 500 || sw.status == http.StatusTooManyRequests || sw.status == http.StatusForbidden || took > 2*time.Second {
+		status := sw.status
+		if status == 0 { // nothing written: net/http sends 200
+			status = http.StatusOK
+		}
+		notable := status >= 500 || status == http.StatusTooManyRequests || status == http.StatusForbidden || took > 2*time.Second
+		if notable || a.cfg.LogRequests {
 			ip, _ := a.clientIP(r)
-			slog.Warn("request", "id", id, "method", r.Method, "path", r.URL.Path, "status", sw.status,
-				"ms", took.Milliseconds(), "ip", ip.String())
+			level := slog.LevelInfo
+			if notable {
+				level = slog.LevelWarn
+			}
+			slog.Log(r.Context(), level, "request", "id", id, "method", r.Method, "path", r.URL.Path, "status", status,
+				"ms", took.Milliseconds(), "ip", ip.String(), "htmx", r.Header.Get("HX-Request") == "true")
 		}
 	})
 }
