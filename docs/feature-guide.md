@@ -194,7 +194,7 @@ Each branch has its own settings.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
-- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page, under the login, sign-up and forgot-password forms, and on My account.
+- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (call, WhatsApp, email and Facebook icons in "Contact us", Facebook and WhatsApp in the footer), under the login, sign-up and forgot-password forms, and on My account.
 
 ### Platform admin
 - A separate login at `/admin`: email, password, then a 6-digit code sent to that email (it expires in 10 minutes; 5 wrong codes mean starting again). Admin sessions last 12 hours. A restaurant login never opens it.

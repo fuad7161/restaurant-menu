@@ -16,7 +16,7 @@
 <script src="{{asset "app.js"}}" defer></script>
 </head>{{end}}
 
-{{define "home"}}{{template "phead"}}
+{{define "home"}}{{template "phead"}}{{$c := contact}}
 <body class="plain">
 <main>
   <header class="topnav">
@@ -79,20 +79,25 @@
     <a class="btn" href="/signup">Create your restaurant</a>
   </section>
 
-  {{$c := contact}}
   <section class="section" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Talk to us</h2>
-    <p class="lead">Want a free demo at your restaurant, or help setting up? Call, WhatsApp or email us. যোগাযোগ করুন।</p>
-    <div class="feats">
-      <a class="card feat contactcard" href="tel:{{$c.Phone}}"><h3>Phone</h3><p>{{$c.Phone}}</p></a>
-      <a class="card feat contactcard" href="{{$c.WhatsApp}}" rel="noopener" target="_blank"><h3>WhatsApp</h3><p>{{$c.Phone}}</p></a>
-      <a class="card feat contactcard" href="mailto:{{$c.Email}}"><h3>Email</h3><p>{{$c.Email}}</p></a>
-      <a class="card feat contactcard" href="{{$c.Facebook}}" rel="noopener" target="_blank"><h3>Facebook</h3><p>facebook.com/bosho.food</p></a>
+    <h2 id="contact-h">Contact us</h2>
+    <p class="lead">Want a free demo at your restaurant, or help setting up? Call, WhatsApp, email or message us on Facebook.</p>
+    <div class="contacticons">
+      <a class="ci" href="tel:{{$c.Phone}}" aria-label="Call {{$c.Phone}}" title="Call {{$c.Phone}}">{{template "ci_phone"}}</a>
+      <a class="ci wa" href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp {{$c.Phone}}" title="WhatsApp {{$c.Phone}}">{{template "ci_whatsapp"}}</a>
+      <a class="ci" href="mailto:{{$c.Email}}" aria-label="Email {{$c.Email}}" title="Email {{$c.Email}}">{{template "ci_mail"}}</a>
+      <a class="ci fb" href="{{$c.Facebook}}" rel="noopener" target="_blank" aria-label="Facebook" title="Facebook">{{template "ci_facebook"}}</a>
     </div>
   </section>
 
   <footer class="foot">
-    <span>© Bosho · বসো · <a href="tel:{{$c.Phone}}">{{$c.Phone}}</a> · <a href="mailto:{{$c.Email}}">{{$c.Email}}</a></span>
+    <div class="footcontact">
+      <span>© Bosho · বসো</span>
+      <span class="social" aria-label="Bosho on social media">
+        <a href="{{$c.Facebook}}" rel="noopener" target="_blank" aria-label="Facebook" title="Facebook">{{template "ci_facebook"}}</a>
+        <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp" title="WhatsApp">{{template "ci_whatsapp"}}</a>
+      </span>
+    </div>
     <nav aria-label="Footer"><a href="#how">How it works</a><a href="#features">Features</a><a href="#contact">Contact</a><a href="/login">Staff login</a><a href="/signup">Sign up</a></nav>
   </footer>
 </main>
@@ -150,6 +155,12 @@
 <main>
   <div class="authwrap">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>{{end}}
+{{/* Contact icons for the home page (decorative; the link or text next to them names them). */}}
+{{define "ci_phone"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{end}}
+{{define "ci_mail"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{end}}
+{{define "ci_whatsapp"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 1.8a8.2 8.2 0 1 1-4.2 15.3l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8M8.6 7.3c-.2 0-.5 0-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.2 5 4.4 2.5 1 3 .8 3.5.7.6 0 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4l-.5-.3-1.8-.9c-.3-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-.3-.2-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.5-1.8-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-2c-.2-.5-.4-.5-.6-.5z"/></svg>{{end}}
+{{define "ci_facebook"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>{{end}}
+
 {{/* authhelp: how to reach Bosho, under the login, sign-up and forgot-password forms. */}}
 {{define "authhelp"}}{{$c := contact}}<p class="muted authfoot small1">Need help? Call or <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank">WhatsApp</a> <a href="tel:{{$c.Phone}}">{{$c.Phone}}</a>, or email <a href="mailto:{{$c.Email}}">{{$c.Email}}</a></p>{{end}}
 {{define "authend"}}  </div>
