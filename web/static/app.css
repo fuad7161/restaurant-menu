@@ -717,7 +717,14 @@ body.print { background: #fff; padding: 16px; }
 .adminmain a.lrow { color: inherit; text-decoration: none; }
 .adminmain a.lrow:hover { background: var(--subtle); }
 
-/* Home page: contact icons and social icons in the footer. */
+/* Home page: contact bar on top, contact icons, social icons in the footer. */
+.contactbar { background: var(--ink); color: #fff; font-size: .8125rem; }
+.contactbar-in { max-width: var(--page); margin: 0 auto; padding: 7px 24px; display: flex; align-items: center; gap: 20px; }
+.contactbar a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; opacity: .9; }
+.contactbar a:hover { opacity: 1; }
+.contactbar svg { width: 15px; height: 15px; }
+.cb-social { margin-left: auto; display: inline-flex; gap: 14px; }
+@media (max-width: 560px) { .contactbar-in { padding: 7px 16px; } .contactbar .cb-email { display: none; } }
 .contacticons { display: flex; flex-wrap: wrap; gap: 16px; }
 .ci { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--brand); color: #fff; transition: transform .15s, box-shadow .15s; }
 .ci:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }

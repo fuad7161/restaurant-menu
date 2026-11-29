@@ -18,6 +18,16 @@
 
 {{define "home"}}{{template "phead"}}{{$c := contact}}
 <body class="plain">
+<div class="contactbar">
+  <div class="contactbar-in">
+    <a href="tel:{{$c.Phone}}">{{template "ci_phone"}}<span>{{$c.Phone}}</span></a>
+    <a href="mailto:{{$c.Email}}" class="cb-email">{{template "ci_mail"}}<span>{{$c.Email}}</span></a>
+    <span class="cb-social">
+      <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp" title="WhatsApp">{{template "ci_whatsapp"}}</a>
+      <a href="{{$c.Facebook}}" rel="noopener" target="_blank" aria-label="Facebook" title="Facebook">{{template "ci_facebook"}}</a>
+    </span>
+  </div>
+</div>
 <main>
   <header class="topnav">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
