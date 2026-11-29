@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `474ad5d` plus the uncommitted multi-branch work (2026-11-24).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `818fe1d` plus the uncommitted contact details (2026-11-29).
 
 ---
 
@@ -194,6 +194,7 @@ Each branch has its own settings.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
+- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page, under the login, sign-up and forgot-password forms, and on My account.
 
 ### Platform admin
 - A separate login at `/admin`: email, password, then a 6-digit code sent to that email (it expires in 10 minutes; 5 wrong codes mean starting again). Admin sessions last 12 hours. A restaurant login never opens it.
@@ -271,7 +272,7 @@ Each branch has its own settings.
 1. **New staff**: Staff → add a name, phone, role and password, then tell them the password. A manager adds kitchen, waiter and cashier only.
 2. **Forgotten staff password**: look it up on the Staff page, or set a new one.
 3. **Someone leaves**: remove their account; they are logged out everywhere.
-4. **Owner forgets their password**: "Forgot password?" on the login page sends a reset link by email.
+4. **Owner forgets their password**: "Forgot password?" on the login page sends a reset link by email. An owner without an email calls or WhatsApps Bosho (the number is under the form).
 5. **Someone moves branch** (owner): Staff → Move to another branch. They are logged out and land in the new branch at their next login.
 
 ### K. Security incidents

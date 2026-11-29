@@ -24,6 +24,7 @@
     <nav class="links" aria-label="Main">
       <a href="#how">How it works</a>
       <a href="#features">Features</a>
+      <a href="#contact">Contact</a>
       <a href="/login">Staff login</a>
     </nav>
     <a class="btn" href="/signup">Get started</a>
@@ -78,9 +79,21 @@
     <a class="btn" href="/signup">Create your restaurant</a>
   </section>
 
+  {{$c := contact}}
+  <section class="section" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Talk to us</h2>
+    <p class="lead">Want a free demo at your restaurant, or help setting up? Call, WhatsApp or email us. যোগাযোগ করুন।</p>
+    <div class="feats">
+      <a class="card feat contactcard" href="tel:{{$c.Phone}}"><h3>Phone</h3><p>{{$c.Phone}}</p></a>
+      <a class="card feat contactcard" href="{{$c.WhatsApp}}" rel="noopener" target="_blank"><h3>WhatsApp</h3><p>{{$c.Phone}}</p></a>
+      <a class="card feat contactcard" href="mailto:{{$c.Email}}"><h3>Email</h3><p>{{$c.Email}}</p></a>
+      <a class="card feat contactcard" href="{{$c.Facebook}}" rel="noopener" target="_blank"><h3>Facebook</h3><p>facebook.com/bosho.food</p></a>
+    </div>
+  </section>
+
   <footer class="foot">
-    <span>© Bosho · বসো</span>
-    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#features">Features</a><a href="/login">Staff login</a><a href="/signup">Sign up</a></nav>
+    <span>© Bosho · বসো · <a href="tel:{{$c.Phone}}">{{$c.Phone}}</a> · <a href="mailto:{{$c.Email}}">{{$c.Email}}</a></span>
+    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#features">Features</a><a href="#contact">Contact</a><a href="/login">Staff login</a><a href="/signup">Sign up</a></nav>
   </footer>
 </main>
 </body></html>{{end}}
@@ -101,6 +114,7 @@
       <button class="btn big">Log in</button>
       <p class="muted authfoot"><a href="/forgot">Forgot password?</a></p>
       <p class="muted authfoot">New restaurant? <a href="/signup">Sign up free</a></p>
+      {{template "authhelp"}}
     </form>
   </div>
 </main>
@@ -124,6 +138,7 @@
       <p class="muted help" id="pwhelp">At least 8 characters.</p>
       <button class="btn big">Create account</button>
       <p class="muted authfoot">Already have an account? <a href="/login">Log in</a></p>
+      {{template "authhelp"}}
     </form>
   </div>
 </main>
@@ -135,6 +150,8 @@
 <main>
   <div class="authwrap">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>{{end}}
+{{/* authhelp: how to reach Bosho, under the login, sign-up and forgot-password forms. */}}
+{{define "authhelp"}}{{$c := contact}}<p class="muted authfoot small1">Need help? Call or <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank">WhatsApp</a> <a href="tel:{{$c.Phone}}">{{$c.Phone}}</a>, or email <a href="mailto:{{$c.Email}}">{{$c.Email}}</a></p>{{end}}
 {{define "authend"}}  </div>
 </main>
 </body></html>{{end}}
@@ -145,6 +162,7 @@
       <p>If this account has an email, we've sent a link to set a new password. It works for 1 hour.</p>
       <p class="muted">No email? Check spam. Staff: ask your restaurant owner to set a new password for you. An owner without an email can ask Bosho support.</p>
       <p class="muted authfoot"><a href="/login">Back to log in</a></p>
+      {{template "authhelp"}}
     </div>{{else}}
     <form method="post" action="/forgot" class="card form authform">
       <h1>Forgot password</h1>
@@ -154,6 +172,7 @@
       <button class="btn big">Send link</button>
       <p class="muted">Staff: your owner sets your password. Ask them.</p>
       <p class="muted authfoot"><a href="/login">Back to log in</a></p>
+      {{template "authhelp"}}
     </form>{{end}}
 {{template "authend"}}{{end}}
 
@@ -480,4 +499,9 @@
   <p class="muted">{{t $L "s_logout_all_help"}}</p>
   <button class="btn ghost">{{t $L "s_logout_all"}}</button>
 </form>
+{{$c := contact}}<section class="card">
+  <h2>{{t $L "s_help"}}</h2>
+  <p class="muted">{{t $L "s_help_text"}}</p>
+  <p><a href="tel:{{$c.Phone}}">{{$c.Phone}}</a> · <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank">WhatsApp</a> · <a href="mailto:{{$c.Email}}">{{$c.Email}}</a> · <a href="{{$c.Facebook}}" rel="noopener" target="_blank">Facebook</a></p>
+</section>
 {{template "sfoot" .}}{{end}}

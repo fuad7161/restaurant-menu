@@ -193,6 +193,8 @@ var templateFuncs = template.FuncMap{
 	"list": func(v ...int) []int { return v },
 	// words is list for strings: {{range (words "a" "b")}}
 	"words": func(v ...string) []string { return v },
+	// contact is Bosho's own phone, WhatsApp, email and Facebook page: {{contact.Phone}}
+	"contact": func() any { return contact },
 	"div": func(a int64, b int) int64 {
 		if b == 0 {
 			return 0

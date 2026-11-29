@@ -716,3 +716,8 @@ body.print { background: #fff; padding: 16px; }
 .adminmain .pagehead { align-items: center; }
 .adminmain a.lrow { color: inherit; text-decoration: none; }
 .adminmain a.lrow:hover { background: var(--subtle); }
+
+/* Home page contact cards: the whole card is the link. */
+.contactcard { color: inherit; text-decoration: none; }
+.contactcard p { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.contactcard:hover h3 { color: var(--brand); }

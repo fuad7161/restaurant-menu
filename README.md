@@ -151,5 +151,11 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 ## Not built yet
 
 Online payment, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). Screens refresh by polling every 3 to 4 seconds. See `docs/missing-features.md` for the full list and status.
-# restaurant-menu
-# restaurant-menu
+
+## Contact
+
+- Phone and WhatsApp: +8801833885484 ([wa.me/8801833885484](https://wa.me/8801833885484))
+- Email: bosho.food@protonmail.com
+- Facebook: [facebook.com/bosho.food](https://www.facebook.com/bosho.food)
+
+The app shows these on the home page, under the login, sign-up and forgot-password forms, and on the staff account page. They are set in `internal/server/contact.go`.

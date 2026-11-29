@@ -328,6 +328,8 @@ var texts = map[string][2]string{
 	"s_logout_all":         {"Log out on all devices", "সব ডিভাইস থেকে লগ আউট"},
 	"s_logout_all_help":    {"Use this if a phone was lost or someone else knows your password.", "ফোন হারালে বা অন্য কেউ পাসওয়ার্ড জানলে এটি ব্যবহার করুন।"},
 	"s_logout_all_ask":     {"Log out on every phone and tablet, including this one?", "এটিসহ সব ফোন ও ট্যাবলেট থেকে লগ আউট করবেন?"},
+	"s_help":               {"Help from Bosho", "বসো থেকে সাহায্য"},
+	"s_help_text":          {"Questions, problems or a forgotten owner password? Call, WhatsApp or email us.", "কোনো প্রশ্ন, সমস্যা বা মালিকের পাসওয়ার্ড ভুলে গেছেন? কল, হোয়াটসঅ্যাপ বা ইমেইল করুন।"},
 	"st_paid":              {"Paid", "পরিশোধিত"},
 	"st_closed":            {"Closed", "বন্ধ"},
 }

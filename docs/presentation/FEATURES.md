@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 474ad5d (plus uncommitted multi-branch steps 2 to 7) on 2026-11-24 -->
+<!-- presentation-sync: last synced at commit 818fe1d (plus uncommitted contact details) on 2026-11-29 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -90,6 +90,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | A-05 | Email confirmation: the owner gets a link at signup (valid 24 hours; send again once a minute, 5 a day). Off by default, and while off no link is sent and nothing waits on it (the per-restaurant override is ignored too); when switched on, an unconfirmed owner can set up but guests see "Not taking orders yet". Emails go through Brevo, Gmail (SMTP) or Resend, or into the log when none is set. | `email.go` (`verifyEmail`, `awaitingEmail`), `EMAIL_VERIFY` |
 | A-06 | Manager role: runs one branch like the owner (menu, tables, staff, bills, discounts, settings, reports, closing report, its own activity log), but can't change VAT or service charge, the branding, other branches, or managers and the owner. | `rolePerms` in `perm.go` |
 | A-07 | Platform admin panel at `/admin`, with its own login: email, password and a 6-digit code emailed each time (5 wrong codes end the try, sessions last 12 hours). Lists every business with its owner, branches and orders, searchable; per business the admin sets the number of branches allowed and whether the owner must confirm their email, and every change is logged with the value before and after. Admins are added from the command line (`make create-admin`). | `internal/server/admin.go`, `web/templates/admin.html`, `cmd/bosho` (`create-admin`) |
+| A-08 | How to reach Bosho: phone, WhatsApp, email and the Facebook page on the home page (a "Talk to us" section and the footer), under the login, sign-up and forgot-password forms, and in a "Help from Bosho" card on My account. An owner without an email gets back in this way. | `internal/server/contact.go`, `web/templates/staff.html` (`home`, `authhelp`, `staff_account`) |
 
 ## Platform and rules
 
