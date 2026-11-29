@@ -955,6 +955,9 @@ body.print { background: #fff; padding: 16px; }
 .ci svg { width: 26px; height: 26px; }
 .ci.wa { background: #25d366; }
 .ci.fb { background: #1877f2; }
+.authhelp { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.authhelp .ci { width: 34px; height: 34px; }
+.authhelp .ci svg { width: 17px; height: 17px; }
 .footcontact { display: flex; align-items: center; gap: 16px; }
 .foot .social { display: flex; gap: 10px; }
 .foot .social a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); }
