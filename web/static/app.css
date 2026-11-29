@@ -411,123 +411,224 @@ dialog.sheet {
 .preview-card .pi span small { display: block; color: var(--muted); font-size: .875rem; }
 .preview-card .pf { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--subtle); font-weight: 600; }
 
-/* Hero showcase: five scenes take turns in the hero card, 5 s each, 25 s in all.
-   Every animation runs 25 s with the scene's delay (--d), so the parts of a scene stay in step;
-   a scene owns 0%-20% of the loop. Hover pauses it; reduced motion shows only the menu (scene 2). */
+/* Hero showcase: five illustrated scenes take turns in the hero card, 5 s each, 25 s in all.
+   Every animation runs 25 s and starts at its scene's delay (--d), so the parts of a scene stay in
+   step; a scene owns 0%-20% of the loop (1% = 0.25 s). Hover pauses it. Reduced motion shows only
+   the finished menu (scene 2): the plain styles below are each scene's end state. */
 .showcase { position: relative; height: 340px; }
 .showcase:hover .scene, .showcase:hover .scene * { animation-play-state: paused; }
 .sc-defs { position: absolute; }
 .showcase .scene { position: absolute; inset: 0; opacity: 0; animation: sc-show 25s var(--d) infinite both; }
 .s1 { --d: 0s; } .s2 { --d: 5s; } .s3 { --d: 10s; } .s4 { --d: 15s; } .s5 { --d: 20s; }
-.scene * { animation-delay: var(--d); }
-@keyframes sc-show { 0% { opacity: 0; transform: translateY(10px); } 2%, 18.5% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes sc-show { 0% { opacity: 0; transform: translateY(12px) scale(.98); } 2%, 18.6% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-8px) scale(.98); } }
+.scene .ph small { white-space: nowrap; }
 .sc-body { position: relative; height: calc(100% - 53px); overflow: hidden; }
-.sc-pop { position: absolute; left: 50%; padding: 6px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lg); }
-.sc-qr { display: block; }
+.sc-art { display: block; width: 100%; height: 100%; }
+.sc-art text { font-family: var(--font); }
+.sc-art * { transform-box: fill-box; }
+.sc-prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand); transform-origin: left; animation: sc-prog 25s var(--d) infinite both linear; z-index: 5; }
+@keyframes sc-prog { 0% { transform: scaleX(0); } 19.5%, 100% { transform: scaleX(1); } }
+.sc-toast { position: absolute; left: 50%; bottom: 16px; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lg); z-index: 2; transform: translateX(-50%); }
+.showcase .sc-lamp { transform-box: view-box; animation: sc-swing 3.2s ease-in-out infinite alternate; }
+.showcase .sc-lamp2 { animation-duration: 3.8s; animation-direction: alternate-reverse; }
+@keyframes sc-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.sc-blink { transform-origin: center; animation: sc-blink 3.6s infinite; }
+@keyframes sc-blink { 0%, 92%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
 
-/* 1. scan the table QR */
-.sc-scan { background: linear-gradient(180deg, transparent 62%, #c89b6d 62%, #b5865a); }
-.sc-scan .sc-tent { position: absolute; left: 16%; top: 34px; width: 120px; padding: 10px; border-radius: 10px; background: var(--brand); color: #fff; text-align: center; box-shadow: var(--shadow-lg); }
-.sc-tent small { display: block; font-size: .6875rem; font-weight: 600; opacity: .9; }
-.sc-tent .sc-qr { width: 100px; height: 100px; margin: 6px 0; border-radius: 4px; }
-.sc-tent b { font-size: .8125rem; }
-.sc-phone { position: absolute; right: 14%; top: 22px; width: 116px; height: 212px; padding: 8px; border-radius: 20px; background: #111827; box-shadow: var(--shadow-lg); animation: sc-phone 25s var(--d) infinite both; }
-.sc-phone .sc-screen { position: relative; height: 100%; border-radius: 13px; background: #fff; overflow: hidden; }
-.sc-finder { position: absolute; inset: 0; display: grid; place-items: center; background: #1f2937; animation: sc-fade-out 25s var(--d) infinite both; }
-.sc-finder .sc-qr { width: 70px; height: 70px; opacity: .85; outline: 2px solid #22c55e; outline-offset: 6px; border-radius: 2px; }
-.sc-scanline { position: absolute; left: 10%; right: 10%; height: 2px; background: #22c55e; box-shadow: 0 0 10px #22c55e; animation: sc-scanline 25s var(--d) infinite both; }
-.sc-minimenu { position: absolute; inset: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; font-size: .6875rem; animation: sc-fade-in 25s var(--d) infinite both; }
-.sc-minimenu b { color: var(--brand); }
-.sc-minimenu span { height: 26px; border-radius: 6px; background: var(--subtle); }
-.sc-opened { bottom: 14px; animation: sc-pop 25s var(--d) infinite both; }
-@keyframes sc-phone { 0%, 1% { transform: translate(60px, 50px) rotate(10deg); } 5%, 100% { transform: translate(-28px, -6px) rotate(-6deg); } }
-@keyframes sc-scanline { 0%, 5.5% { top: 18%; opacity: 0; } 6% { opacity: 1; } 8.5% { top: 80%; opacity: 1; } 9%, 100% { top: 80%; opacity: 0; } }
-@keyframes sc-fade-out { 0%, 9.5% { opacity: 1; } 10.5%, 100% { opacity: 0; } }
-@keyframes sc-fade-in { 0%, 9.5% { opacity: 0; } 10.5%, 100% { opacity: 1; } }
-@keyframes sc-pop { 0%, 11% { opacity: 0; transform: translateX(-50%) scale(.6); } 12.5%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+/* 1. a hand brings the phone, the corners lock on the QR, a scan line, a flash, the menu */
+.sc1-phone { animation: sc1-phone 25s var(--d) infinite both cubic-bezier(.2, .8, .3, 1.1); }
+@keyframes sc1-phone { 0%, 1% { transform: translate(150px, 170px) rotate(16deg); } 5.5%, 100% { transform: none; } }
+.sc1-brackets { transform-origin: center; animation: sc1-lock 25s var(--d) infinite both; }
+@keyframes sc1-lock { 0%, 5% { transform: scale(1.45); opacity: .3; } 6.5% { transform: scale(.94); opacity: 1; } 7%, 100% { transform: none; opacity: 1; } }
+.sc1-scan { opacity: 0; animation: sc1-scan 25s var(--d) infinite both; }
+@keyframes sc1-scan { 0%, 6.8% { transform: none; opacity: 0; } 7.2% { opacity: 1; } 9.2% { transform: translateY(60px); opacity: 1; } 9.5%, 100% { transform: translateY(60px); opacity: 0; } }
+.sc1-flash { opacity: 0; animation: sc1-flash 25s var(--d) infinite both; }
+@keyframes sc1-flash { 0%, 9.4% { opacity: 0; } 9.8% { opacity: .95; } 11%, 100% { opacity: 0; } }
+.sc1-menu { animation: sc-in 25s var(--d) infinite both; }
+@keyframes sc-in { 0%, 9.8% { opacity: 0; } 10%, 100% { opacity: 1; } }
+.sc1-row { animation: sc1-row 25s var(--d) infinite both; }
+.sc1-row2 { animation-name: sc1-row2; } .sc1-row3 { animation-name: sc1-row3; }
+@keyframes sc1-row  { 0%, 10% { opacity: 0; transform: translateY(14px); } 11%, 100% { opacity: 1; transform: none; } }
+@keyframes sc1-row2 { 0%, 10.6% { opacity: 0; transform: translateY(14px); } 11.6%, 100% { opacity: 1; transform: none; } }
+@keyframes sc1-row3 { 0%, 11.2% { opacity: 0; transform: translateY(14px); } 12.2%, 100% { opacity: 1; transform: none; } }
+.sc1-toast { animation: sc1-toast 25s var(--d) infinite both cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes sc1-toast { 0%, 12% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.7); } 13.5%, 100% { opacity: 1; transform: translateX(-50%); } }
 
-/* 2. the menu (the original card): dishes go into the cart one by one */
-.s2 .pi { animation: sc-row 25s var(--d) infinite both; }
-.s2 .sc-r2 { animation-name: sc-row2; } .s2 .sc-r3 { animation-name: sc-row3; }
-@keyframes sc-row  { 0%, 3% { background: var(--surface); } 4% { background: var(--brand-soft); } 7%, 100% { background: var(--surface); } }
-@keyframes sc-row2 { 0%, 7% { background: var(--surface); } 8% { background: var(--brand-soft); } 11%, 100% { background: var(--surface); } }
-@keyframes sc-row3 { 0%, 11% { background: var(--surface); } 12% { background: var(--brand-soft); } 15%, 100% { background: var(--surface); } }
-.s2 .sc-cnt { display: grid; }
-.s2 .sc-cnt i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
-.s2 .sc-amt { text-align: right; }
-.s2 .sc-cnt .sc-c3 { opacity: 1; }
-.s2 .sc-cnt .sc-c0 { animation: sc-c0 25s var(--d) infinite both; color: var(--muted); font-weight: 500; }
-.s2 .sc-cnt .sc-c1 { animation: sc-c1 25s var(--d) infinite both; }
-.s2 .sc-cnt .sc-c2 { animation: sc-c2 25s var(--d) infinite both; }
-.s2 .sc-cnt .sc-c3 { animation: sc-c3 25s var(--d) infinite both; }
-@keyframes sc-c0 { 0%, 4% { opacity: 1; } 4.5%, 100% { opacity: 0; } }
-@keyframes sc-c1 { 0%, 4% { opacity: 0; } 4.5%, 8% { opacity: 1; } 8.5%, 100% { opacity: 0; } }
-@keyframes sc-c2 { 0%, 8% { opacity: 0; } 8.5%, 12% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
-@keyframes sc-c3 { 0%, 12% { opacity: 0; } 12.5%, 100% { opacity: 1; } }
+/* 2. the menu: + Add flips to Added, a dot drops into the cart, the cart bar bounces */
+.s2 .pi { position: relative; gap: 12px; justify-content: flex-start; padding-top: 11px; padding-bottom: 11px; }
+.s2 .sc-r1 { animation: sc2-hl1 25s var(--d) infinite both; }
+.s2 .sc-r2 { animation: sc2-hl2 25s var(--d) infinite both; }
+.s2 .sc-r3 { animation: sc2-hl3 25s var(--d) infinite both; }
+.sc-dish { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--subtle); }
+.sc-dish img { width: 44px; height: auto; }
+.sc-nm { flex: 1; min-width: 0; }
+.sc-pr { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sc-add { display: grid; min-width: 76px; padding: 3px 10px; border: 1.5px solid var(--brand); border-radius: 999px; background: var(--brand); color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+.sc-add i { grid-area: 1 / 1; font-style: normal; }
+.sc-a0 { opacity: 0; }
+.sc-r1 .sc-add { animation: sc2-btn1 25s var(--d) infinite both; } .sc-r1 .sc-a0 { animation: sc2-a01 25s var(--d) infinite both; } .sc-r1 .sc-a1 { animation: sc2-a11 25s var(--d) infinite both; }
+.sc-r2 .sc-add { animation: sc2-btn2 25s var(--d) infinite both; } .sc-r2 .sc-a0 { animation: sc2-a02 25s var(--d) infinite both; } .sc-r2 .sc-a1 { animation: sc2-a12 25s var(--d) infinite both; }
+.sc-r3 .sc-add { animation: sc2-btn3 25s var(--d) infinite both; } .sc-r3 .sc-a0 { animation: sc2-a03 25s var(--d) infinite both; } .sc-r3 .sc-a1 { animation: sc2-a13 25s var(--d) infinite both; }
+.sc-fly { position: absolute; right: 52px; top: 58%; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); opacity: 0; z-index: 4; }
+.sc-r1 .sc-fly { animation: sc2-fly1 25s var(--d) infinite both ease-in; }
+.sc-r2 .sc-fly { animation: sc2-fly2 25s var(--d) infinite both ease-in; }
+.sc-r3 .sc-fly { animation: sc2-fly3 25s var(--d) infinite both ease-in; }
+.s2 .sc-cart { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 11px 16px; border-radius: 12px; background: var(--brand); color: #fff; box-shadow: var(--shadow-lg); animation: sc2-cart 25s var(--d) infinite both; z-index: 3; }
+.sc-cnt { display: grid; }
+.sc-cnt i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
+.sc-amt { text-align: right; }
+.sc-cnt .sc-c3 { opacity: 1; }
+.sc-cnt .sc-c0 { animation: sc2-c0 25s var(--d) infinite both; font-weight: 500; }
+.sc-cnt .sc-c1 { animation: sc2-c1 25s var(--d) infinite both; }
+.sc-cnt .sc-c2 { animation: sc2-c2 25s var(--d) infinite both; }
+.sc-cnt .sc-c3 { animation: sc2-c3 25s var(--d) infinite both; }
+@keyframes sc2-c0 { 0%, 4.2% { opacity: 1; } 4.3%, 100% { opacity: 0; } }
+@keyframes sc2-c1 { 0%, 4.2% { opacity: 0; } 4.3%, 8.2% { opacity: 1; } 8.3%, 100% { opacity: 0; } }
+@keyframes sc2-c2 { 0%, 8.2% { opacity: 0; } 8.3%, 12.2% { opacity: 1; } 12.3%, 100% { opacity: 0; } }
+@keyframes sc2-c3 { 0%, 12.2% { opacity: 0; } 12.3%, 100% { opacity: 1; } }
 
-/* 3. the kitchen screen: the ticket moves New -> Cooking -> Ready */
-.sc-live { color: var(--ok) !important; font-weight: 600 !important; animation: sc-blink 1.4s infinite !important; }
-@keyframes sc-blink { 50% { opacity: .35; } }
-.sc-kitchen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
-.sc-kcol { border-radius: 10px; background: var(--subtle); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.sc-kcol b { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 128px; }
-.sc-kcol .sc-old { font-style: normal; font-size: .6875rem; padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
-.sc-kt { --w: calc((100% - 44px) / 3); position: absolute; left: 20px; top: 46px; width: calc(var(--w) - 16px); padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); box-shadow: var(--shadow); display: flex; flex-direction: column; font-size: .6875rem; line-height: 1.45; animation: sc-ticket 25s var(--d) infinite both; }
-.sc-kt b { font-size: .8125rem; }
-.sc-kt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-kt em { display: grid; margin-top: 4px; font-style: normal; font-weight: 700; }
-.sc-kt em i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
-.sc-kt .sc-k1 { color: var(--brand); animation: sc-k1 25s var(--d) infinite both; }
-.sc-kt .sc-k2 { color: var(--warn); animation: sc-k2 25s var(--d) infinite both; }
-.sc-kt .sc-k3 { color: var(--ok); animation: sc-k3 25s var(--d) infinite both; opacity: 1; }
-@keyframes sc-ticket {
-  0%, 1% { opacity: 0; transform: translateY(-24px); border-left-color: var(--brand); }
-  2.5%, 6.5% { opacity: 1; transform: none; border-left-color: var(--brand); }
-  8.5%, 12% { opacity: 1; transform: translateX(calc(100% + 26px)); border-left-color: #d97706; }
-  14%, 100% { opacity: 1; transform: translateX(calc(200% + 52px)); border-left-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-line); }
+/* 3. a dark kitchen tablet: the ticket rings in, cooks with a timer bar, turns green */
+.showcase .s3 { background: #0f172a; border-color: #1e293b; }
+.s3 .ph { color: #f8fafc; border-color: #1e293b; }
+.sc-live { color: #4ade80 !important; font-weight: 700 !important; animation: sc-live 1.4s infinite; }
+@keyframes sc-live { 50% { opacity: .35; } }
+.sc-kitchen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 12px 16px; }
+.sc-kcol { border-radius: 12px; background: #1e293b; padding: 8px; display: flex; flex-direction: column; gap: 6px; border-top: 3px solid; }
+.sc-kn { border-color: #f59e0b; } .sc-kc { border-color: #f97316; } .sc-kr { border-color: #22c55e; }
+.sc-kcol b { font-size: .6875rem; color: #cbd5e1; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 128px; white-space: nowrap; }
+.sc-bell, .sc-flame { display: inline-block; }
+.sc-bell { animation: sc3-bell 25s var(--d) infinite both; transform-origin: top center; }
+@keyframes sc3-bell { 0%, 1.5% { transform: none; } 2% { transform: rotate(22deg); } 2.5% { transform: rotate(-22deg); } 3% { transform: rotate(14deg); } 3.5% { transform: rotate(-8deg); } 4%, 100% { transform: none; } }
+.sc-flame { animation: sc3-flame .35s infinite alternate; transform-origin: bottom center; }
+@keyframes sc3-flame { to { transform: scale(1.18) rotate(-6deg); } }
+.sc-old { font-style: normal; font-size: .6875rem; padding: 8px; border-radius: 8px; background: #273449; color: #94a3b8; }
+.sc-kt { position: absolute; left: 20px; top: 44px; width: calc((100% - 44px) / 3 - 16px); padding: 8px 8px 10px; border-radius: 10px; background: #fff; color: var(--ink); box-shadow: 0 0 0 3px #22c55e, 0 0 24px rgba(34, 197, 94, .55); display: flex; flex-direction: column; gap: 3px; font-size: .6875rem; line-height: 1.3; transform: translateX(calc(200% + 52px)); animation: sc3-ticket 25s var(--d) infinite both cubic-bezier(.5, 0, .3, 1.15); }
+.sc-kt b { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .8125rem; margin-bottom: 2px; }
+.sc-kt em { display: grid; font-style: normal; }
+.sc-kt em i { grid-area: 1 / 1; justify-self: end; font-style: normal; font-size: .5625rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; color: #fff; opacity: 0; }
+.sc-kt .sc-k1 { background: #f59e0b; animation: sc3-k1 25s var(--d) infinite both; }
+.sc-kt .sc-k2 { background: #f97316; animation: sc3-k2 25s var(--d) infinite both; }
+.sc-kt .sc-k3 { background: #16a34a; opacity: 1; animation: sc3-k3 25s var(--d) infinite both; }
+.sc-kt span { display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.sc-kt span img { width: 18px; height: auto; flex: none; }
+.sc-kbar { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: #e2e8f0; overflow: hidden; }
+.sc-kbar i { display: block; height: 100%; background: #16a34a; transform-origin: left; animation: sc3-bar 25s var(--d) infinite both; }
+@keyframes sc3-ticket {
+  0%, 1.2% { opacity: 0; transform: translateY(-40px) scale(.9); box-shadow: 0 0 0 3px #f59e0b, 0 8px 20px rgba(0, 0, 0, .35); }
+  2.2%, 6.8% { opacity: 1; transform: none; box-shadow: 0 0 0 3px #f59e0b, 0 8px 20px rgba(0, 0, 0, .35); }
+  8.4%, 13.4% { opacity: 1; transform: translateX(calc(100% + 26px)); box-shadow: 0 0 0 3px #f97316, 0 8px 20px rgba(0, 0, 0, .35); }
+  15%, 100% { opacity: 1; transform: translateX(calc(200% + 52px)); box-shadow: 0 0 0 3px #22c55e, 0 0 24px rgba(34, 197, 94, .55); }
 }
-@keyframes sc-k1 { 0%, 7.5% { opacity: 1; } 8%, 100% { opacity: 0; } }
-@keyframes sc-k2 { 0%, 7.5% { opacity: 0; } 8%, 13.5% { opacity: 1; } 14%, 100% { opacity: 0; } }
-@keyframes sc-k3 { 0%, 13.5% { opacity: 0; } 14%, 100% { opacity: 1; } }
+@keyframes sc3-k1 { 0%, 8% { opacity: 1; } 8.2%, 100% { opacity: 0; } }
+@keyframes sc3-k2 { 0%, 8% { opacity: 0; } 8.2%, 14.6% { opacity: 1; } 14.8%, 100% { opacity: 0; } }
+@keyframes sc3-k3 { 0%, 14.6% { opacity: 0; } 14.8%, 100% { opacity: 1; } }
+@keyframes sc3-bar { 0%, 8.4% { transform: scaleX(0); background: #f97316; } 13.4% { transform: scaleX(1); background: #f97316; } 14%, 100% { transform: scaleX(1); background: #16a34a; } }
+.sc-toast.sc-dark { background: #f8fafc; color: var(--ink); top: auto; bottom: 18px; }
+.sc3-t1 { opacity: 0; animation: sc3-t1 25s var(--d) infinite both; }
+@keyframes sc3-t1 { 0%, 1.5% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.7); } 2.5%, 6% { opacity: 1; transform: translateX(-50%); } 7%, 100% { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+.sc3-t2 { animation: sc3-t2 25s var(--d) infinite both cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes sc3-t2 { 0%, 15.2% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.7); } 16.2%, 100% { opacity: 1; transform: translateX(-50%); } }
 
-/* 4. the waiter brings the food, smiling */
-.sc-serve { background: linear-gradient(180deg, #fff 70%, var(--subtle) 70%); }
-.sc-waiter { position: absolute; left: 16%; bottom: 14px; width: 132px; animation: sc-walk 25s var(--d) infinite both; }
-.sc-waiter svg { display: block; width: 100%; height: auto; }
-.sc-bob { animation: sc-bob .5s ease-in-out infinite alternate; }
-@keyframes sc-bob { to { transform: translateY(-4px); } }
-@keyframes sc-walk { 0% { transform: translateX(-200px); } 7%, 100% { transform: none; } }
-.sc-serve .sc-table { position: absolute; right: 12%; bottom: 14px; width: 130px; height: 96px; }
-.sc-table .sc-top { position: absolute; left: 0; right: 0; top: 30px; height: 10px; border-radius: 5px; background: #a16207; }
-.sc-table .sc-leg { position: absolute; left: 50%; top: 40px; bottom: 0; width: 10px; margin-left: -5px; background: #854d0e; }
-.sc-tent.sc-mini { position: absolute; left: 50%; top: 0; margin-left: -18px; width: 36px; padding: 3px; border-radius: 5px; background: var(--brand); }
-.sc-tent.sc-mini .sc-qr { width: 30px; height: 26px; margin: 0; }
-.sc-ready { top: 16px; animation: sc-pop 25s var(--d) infinite both; animation-name: sc-pop2; }
-@keyframes sc-pop2 { 0%, 7.5% { opacity: 0; transform: translateX(-50%) scale(.6); } 9%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
-.sc-sparkle { position: absolute; left: calc(16% + 118px); top: 64px; font-size: 1.25rem; animation: sc-spark 25s var(--d) infinite both; }
-@keyframes sc-spark { 0%, 9% { opacity: 0; transform: scale(.4); } 10.5% { opacity: 1; transform: scale(1.2); } 12%, 100% { opacity: 1; transform: scale(1); } }
+/* 4. the waiter walks in with the biryani, the guest waves, a heart */
+.sc4-walk { animation: sc4-walk 25s var(--d) infinite both linear; }
+@keyframes sc4-walk { 0% { transform: translateX(-290px); } 7%, 100% { transform: none; } }
+.sc4-bob { animation: sc4-bob 25s var(--d) infinite both; }
+.sc4-legL, .sc4-legR { transform-origin: top center; }
+.sc4-legL { animation: sc4-legL 25s var(--d) infinite both; }
+.sc4-legR { animation: sc4-legR 25s var(--d) infinite both; }
+.sc-steam path { opacity: 0; animation: sc-steam 2.4s ease-out infinite; }
+.sc-steam .sc-st2 { animation-delay: .8s; } .sc-steam .sc-st3 { animation-delay: 1.6s; }
+@keyframes sc-steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px); } }
+.sc4-wave { transform-origin: bottom left; animation: sc4-wave 25s var(--d) infinite both; }
+@keyframes sc4-wave { 0%, 8% { transform: none; } 8.8% { transform: rotate(-22deg); } 9.6% { transform: rotate(10deg); } 10.4% { transform: rotate(-22deg); } 11.2% { transform: rotate(10deg); } 12%, 100% { transform: none; } }
+.sc4-heart { transform-origin: center; animation: sc4-heart 25s var(--d) infinite both cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes sc4-heart { 0%, 9.5% { opacity: 0; transform: translateY(10px) scale(0); } 11%, 100% { opacity: 1; transform: none; } }
+.sc4-spark { transform-origin: center; animation: sc4-spark 25s var(--d) infinite both; }
+@keyframes sc4-spark { 0%, 7.5% { opacity: 0; transform: scale(0) rotate(-40deg); } 9% { opacity: 1; transform: scale(1.3); } 10%, 100% { opacity: 1; transform: none; } }
+.sc-bubble { position: absolute; left: 51%; top: 12px; padding: 8px 14px; border-radius: 16px; background: #fff; color: var(--ink); font-weight: 700; font-size: .875rem; white-space: nowrap; box-shadow: var(--shadow-lg); transform: translateX(-50%); animation: sc4-bubble 25s var(--d) infinite both cubic-bezier(.3, 1.6, .5, 1); }
+.sc-bubble::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -6px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+@keyframes sc4-bubble { 0%, 7.2% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.6); } 8.5%, 100% { opacity: 1; transform: translateX(-50%); } }
 
-/* 5. the bill: pay by bKash, PAID stamp, five stars */
-.sc-bill { padding: 8px 18px; font-size: .875rem; }
-.sc-bl { display: flex; justify-content: space-between; padding: 3px 0; }
-.sc-bl.sc-tot { margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--ink); font-weight: 700; font-size: 1rem; }
-.sc-pay { display: flex; gap: 6px; margin-top: 10px; }
-.sc-pay i { flex: 1; padding: 6px 0; border: 1px solid var(--line-strong); border-radius: 8px; text-align: center; font-style: normal; font-size: .75rem; font-weight: 600; }
-.sc-pay .sc-bkash { animation: sc-bkash 25s var(--d) infinite both; }
-@keyframes sc-bkash { 0%, 4.5% { background: var(--surface); color: var(--ink); border-color: var(--line-strong); } 5.5%, 100% { background: #e2136e; color: #fff; border-color: #e2136e; } }
-.sc-stars { display: flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 1.25rem; color: var(--line-strong); }
-.sc-stars i { font-style: normal; animation: sc-star 25s var(--d) infinite both; }
-.sc-stars i:nth-child(2) { animation-name: sc-star2; } .sc-stars i:nth-child(3) { animation-name: sc-star3; }
-.sc-stars i:nth-child(4) { animation-name: sc-star4; } .sc-stars i:nth-child(5) { animation-name: sc-star5; }
-.sc-stars span { margin-left: 8px; font-size: .875rem; font-weight: 600; color: var(--ok); animation: sc-fade-in2 25s var(--d) infinite both; }
-@keyframes sc-star  { 0%, 11% { color: var(--line-strong); } 11.5%, 100% { color: #f59e0b; } }
-@keyframes sc-star2 { 0%, 12% { color: var(--line-strong); } 12.5%, 100% { color: #f59e0b; } }
-@keyframes sc-star3 { 0%, 13% { color: var(--line-strong); } 13.5%, 100% { color: #f59e0b; } }
-@keyframes sc-star4 { 0%, 14% { color: var(--line-strong); } 14.5%, 100% { color: #f59e0b; } }
-@keyframes sc-star5 { 0%, 15% { color: var(--line-strong); } 15.5%, 100% { color: #f59e0b; } }
-@keyframes sc-fade-in2 { 0%, 16% { opacity: 0; } 17%, 100% { opacity: 1; } }
-.sc-paid { position: absolute; right: 22px; bottom: 16px; padding: 4px 14px; border: 3px solid var(--ok); border-radius: 8px; color: var(--ok); font-weight: 800; font-size: 1.5rem; letter-spacing: .08em; background: color-mix(in srgb, var(--surface) 80%, transparent); animation: sc-stamp 25s var(--d) infinite both; }
-@keyframes sc-stamp { 0%, 7.5% { opacity: 0; transform: rotate(-14deg) scale(2); } 9%, 100% { opacity: 1; transform: rotate(-14deg) scale(1); } }
+/* 5. the receipt prints, bKash pays, PAID stamp, confetti, stars */
+.sc-pay { display: flex; gap: 14px; padding: 14px 16px 0; background: linear-gradient(180deg, #f0fdf4, #ecfdf5); }
+.sc-rcpt-wrap { flex: 1.3; min-width: 0; align-self: flex-start; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .12)); }
+.sc-rcpt { position: relative; padding: 12px 14px 22px; background: #fff; font-size: .75rem; line-height: 1.5; transform: rotate(-1.5deg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px)); }
+.sc-rcpt > b, .sc-rcpt > small { display: block; text-align: center; }
+.sc-rcpt > small { color: var(--muted); margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed var(--line-strong); }
+.sc-rcpt > div.sc-rl { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.sc-vat { color: var(--muted); }
+.sc-rcpt .sc-tot { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line-strong); font-weight: 800; font-size: .875rem; }
+.sc-rcpt > .sc-rl:nth-child(1) { animation: sc5-rl1 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(2) { animation: sc5-rl2 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(3) { animation: sc5-rl3 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(4) { animation: sc5-rl4 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(5) { animation: sc5-rl5 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(6) { animation: sc5-rl6 25s var(--d) infinite both; }
+.sc-rcpt > .sc-rl:nth-child(7) { animation: sc5-rl7 25s var(--d) infinite both; }
+.sc-paid { position: absolute; left: 50%; top: 56%; padding: 2px 12px; border: 3px solid #16a34a; border-radius: 8px; color: #16a34a; font-weight: 900; font-size: 1.375rem; letter-spacing: .1em; background: rgba(255, 255, 255, .8); transform: translate(-50%, -50%) rotate(-16deg); animation: sc5-stamp 25s var(--d) infinite both cubic-bezier(.5, 0, .7, 1.4); }
+@keyframes sc5-stamp { 0%, 8.6% { opacity: 0; transform: translate(-50%, -50%) rotate(-16deg) scale(2.6); } 9.4%, 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-16deg); } }
+.sc-bk { position: relative; flex: none; align-self: flex-start; width: 116px; height: 186px; padding: 0 10px; border: 6px solid #111827; border-radius: 20px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; box-shadow: var(--shadow-lg); }
+.sc-bk-top { align-self: stretch; margin: 0 -10px 10px; padding: 10px 0 8px; background: #e2136e; color: #fff; font-weight: 800; font-size: .875rem; }
+.sc-bk small { font-size: .625rem; color: var(--muted); }
+.sc-bk > b { font-size: 1.375rem; margin: 2px 0 10px; }
+.sc-bk-btn { align-self: stretch; padding: 6px 0; border-radius: 999px; background: #e2136e; color: #fff; font-style: normal; font-weight: 700; font-size: .8125rem; animation: sc5-press 25s var(--d) infinite both; }
+@keyframes sc5-press { 0%, 4.6% { transform: none; } 5% { transform: scale(.88); } 5.6%, 100% { transform: none; } }
+.sc-bk-ok { position: absolute; inset: 38px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #fff; font-size: .75rem; font-weight: 700; color: #16a34a; animation: sc5-ok 25s var(--d) infinite both; }
+@keyframes sc5-ok { 0%, 5.4% { opacity: 0; } 5.6%, 100% { opacity: 1; } }
+.sc-spin { position: absolute; top: calc(50% - 40px); width: 44px; height: 44px; border: 4px solid #fce7f3; border-top-color: #e2136e; border-radius: 50%; opacity: 0; animation: sc-spin2 .7s linear infinite, sc5-spinv 25s var(--d) infinite both; }
+@keyframes sc-spin2 { to { rotate: 360deg; } }
+@keyframes sc5-spinv { 0%, 7% { opacity: 1; } 7.2%, 100% { opacity: 0; } }
+.sc-bk-ok svg { width: 52px; height: 52px; }
+.sc-bk-ok circle { stroke-dasharray: 140; animation: sc5-ring 25s var(--d) infinite both; }
+.sc-bk-ok path { stroke-dasharray: 40; animation: sc5-tick 25s var(--d) infinite both; }
+.sc-bk-ok span { animation: sc5-oktext 25s var(--d) infinite both; }
+@keyframes sc5-ring { 0%, 7.2% { stroke-dashoffset: 140; } 8.2%, 100% { stroke-dashoffset: 0; } }
+@keyframes sc5-tick { 0%, 8% { stroke-dashoffset: 40; } 8.8%, 100% { stroke-dashoffset: 0; } }
+@keyframes sc5-oktext { 0%, 8.4% { opacity: 0; transform: translateY(4px); } 9%, 100% { opacity: 1; transform: none; } }
+.sc-stars { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 3px; font-size: 1.375rem; line-height: 1; }
+.sc-stars i { display: inline-block; font-style: normal; color: #f59e0b; }
+.sc-stars i:nth-child(1) { animation: sc5-star1 25s var(--d) infinite both; }
+.sc-stars i:nth-child(2) { animation: sc5-star2 25s var(--d) infinite both; }
+.sc-stars i:nth-child(3) { animation: sc5-star3 25s var(--d) infinite both; }
+.sc-stars i:nth-child(4) { animation: sc5-star4 25s var(--d) infinite both; }
+.sc-stars i:nth-child(5) { animation: sc5-star5 25s var(--d) infinite both; }
+.sc-stars span { margin-left: 10px; font-size: .875rem; font-weight: 700; color: #15803d; animation: sc5-thx 25s var(--d) infinite both; }
+@keyframes sc5-thx { 0%, 14.5% { opacity: 0; transform: translateX(-6px); } 15.5%, 100% { opacity: 1; transform: none; } }
+.sc-confetti { position: absolute; inset: 0; pointer-events: none; }
+.sc-confetti i { position: absolute; top: -12px; left: var(--x); width: 7px; height: 11px; border-radius: 2px; background: var(--c); opacity: 0; animation: sc5-fall 25s calc(var(--d) + var(--o)) infinite both; }
+@keyframes sc5-fall { 0%, 9% { opacity: 0; transform: none; } 9.6% { opacity: 1; } 17% { opacity: 1; transform: translateY(300px) rotate(540deg); } 17.5%, 100% { opacity: 0; transform: translateY(300px) rotate(540deg); } }
+
+@keyframes sc4-legL { 0% { transform: rotate(14deg); } 1% { transform: rotate(-14deg); } 2% { transform: rotate(14deg); } 3% { transform: rotate(-14deg); } 4% { transform: rotate(14deg); } 5% { transform: rotate(-14deg); } 6% { transform: rotate(14deg); } 7%, 100% { transform: none; } }
+@keyframes sc4-legR { 0% { transform: rotate(-14deg); } 1% { transform: rotate(14deg); } 2% { transform: rotate(-14deg); } 3% { transform: rotate(14deg); } 4% { transform: rotate(-14deg); } 5% { transform: rotate(14deg); } 6% { transform: rotate(-14deg); } 7%, 100% { transform: none; } }
+@keyframes sc4-bob { 0% { transform: translateY(0px); } 0.5% { transform: translateY(-4px); } 1% { transform: translateY(0px); } 1.5% { transform: translateY(-4px); } 2% { transform: translateY(0px); } 2.5% { transform: translateY(-4px); } 3% { transform: translateY(0px); } 3.5% { transform: translateY(-4px); } 4% { transform: translateY(0px); } 4.5% { transform: translateY(-4px); } 5% { transform: translateY(0px); } 5.5% { transform: translateY(-4px); } 6% { transform: translateY(0px); } 6.5% { transform: translateY(-4px); } 7%, 100% { transform: none; } }
+@keyframes sc2-hl1 { 0%, 2.5% { background: var(--surface); } 3% { background: var(--brand-soft); } 6%, 100% { background: var(--surface); } }
+@keyframes sc2-a01 { 0%, 3% { opacity: 1; transform: none; } 3.4%, 100% { opacity: 0; transform: scale(.6); } }
+@keyframes sc2-a11 { 0%, 3% { opacity: 0; transform: scale(.6); } 3.6% { opacity: 1; transform: scale(1.15); } 4%, 100% { opacity: 1; transform: none; } }
+@keyframes sc2-btn1 { 0%, 3% { background: var(--surface); color: var(--brand); } 3.4%, 100% { background: var(--brand); color: #fff; } }
+@keyframes sc2-fly1 { 0%, 3% { opacity: 0; transform: none; } 3.2% { opacity: 1; transform: translateY(-14px) scale(1.2); } 4.1% { opacity: 1; transform: translate(-6px, 214px) scale(.8); } 4.3%, 100% { opacity: 0; transform: translate(-6px, 214px) scale(.4); } }
+@keyframes sc2-hl2 { 0%, 6.5% { background: var(--surface); } 7% { background: var(--brand-soft); } 10%, 100% { background: var(--surface); } }
+@keyframes sc2-a02 { 0%, 7% { opacity: 1; transform: none; } 7.4%, 100% { opacity: 0; transform: scale(.6); } }
+@keyframes sc2-a12 { 0%, 7% { opacity: 0; transform: scale(.6); } 7.6% { opacity: 1; transform: scale(1.15); } 8%, 100% { opacity: 1; transform: none; } }
+@keyframes sc2-btn2 { 0%, 7% { background: var(--surface); color: var(--brand); } 7.4%, 100% { background: var(--brand); color: #fff; } }
+@keyframes sc2-fly2 { 0%, 7% { opacity: 0; transform: none; } 7.2% { opacity: 1; transform: translateY(-14px) scale(1.2); } 8.1% { opacity: 1; transform: translate(-6px, 142px) scale(.8); } 8.3%, 100% { opacity: 0; transform: translate(-6px, 142px) scale(.4); } }
+@keyframes sc2-hl3 { 0%, 10.5% { background: var(--surface); } 11% { background: var(--brand-soft); } 14%, 100% { background: var(--surface); } }
+@keyframes sc2-a03 { 0%, 11% { opacity: 1; transform: none; } 11.4%, 100% { opacity: 0; transform: scale(.6); } }
+@keyframes sc2-a13 { 0%, 11% { opacity: 0; transform: scale(.6); } 11.6% { opacity: 1; transform: scale(1.15); } 12%, 100% { opacity: 1; transform: none; } }
+@keyframes sc2-btn3 { 0%, 11% { background: var(--surface); color: var(--brand); } 11.4%, 100% { background: var(--brand); color: #fff; } }
+@keyframes sc2-fly3 { 0%, 11% { opacity: 0; transform: none; } 11.2% { opacity: 1; transform: translateY(-14px) scale(1.2); } 12.1% { opacity: 1; transform: translate(-6px, 70px) scale(.8); } 12.3%, 100% { opacity: 0; transform: translate(-6px, 70px) scale(.4); } }
+@keyframes sc2-cart { 0% { transform: none; } 4.2% { transform: none; } 4.6% { transform: scale(1.05); } 5.1% { transform: none; } 8.2% { transform: none; } 8.6% { transform: scale(1.05); } 9.1% { transform: none; } 12.2% { transform: none; } 12.6% { transform: scale(1.05); } 13.1% { transform: none; } 100% { transform: none; } }
+@keyframes sc5-star1 { 0%, 11% { color: #d6d3d1; transform: scale(.4); } 11.5% { color: #f59e0b; transform: scale(1.45); } 12%, 100% { color: #f59e0b; transform: none; } }
+@keyframes sc5-star2 { 0%, 11.7% { color: #d6d3d1; transform: scale(.4); } 12.2% { color: #f59e0b; transform: scale(1.45); } 12.7%, 100% { color: #f59e0b; transform: none; } }
+@keyframes sc5-star3 { 0%, 12.4% { color: #d6d3d1; transform: scale(.4); } 12.9% { color: #f59e0b; transform: scale(1.45); } 13.4%, 100% { color: #f59e0b; transform: none; } }
+@keyframes sc5-star4 { 0%, 13.1% { color: #d6d3d1; transform: scale(.4); } 13.6% { color: #f59e0b; transform: scale(1.45); } 14.1%, 100% { color: #f59e0b; transform: none; } }
+@keyframes sc5-star5 { 0%, 13.8% { color: #d6d3d1; transform: scale(.4); } 14.3% { color: #f59e0b; transform: scale(1.45); } 14.8%, 100% { color: #f59e0b; transform: none; } }
+@keyframes sc5-rl1 { 0%, 0.6% { opacity: 0; transform: translateY(-6px); } 1.2%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl2 { 0%, 1.1% { opacity: 0; transform: translateY(-6px); } 1.7%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl3 { 0%, 1.6% { opacity: 0; transform: translateY(-6px); } 2.2%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl4 { 0%, 2.1% { opacity: 0; transform: translateY(-6px); } 2.7%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl5 { 0%, 2.6% { opacity: 0; transform: translateY(-6px); } 3.2%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl6 { 0%, 3.1% { opacity: 0; transform: translateY(-6px); } 3.7%, 100% { opacity: 1; transform: none; } }
+@keyframes sc5-rl7 { 0%, 3.6% { opacity: 0; transform: translateY(-6px); } 4.2%, 100% { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .showcase .scene, .showcase .scene * { animation: none !important; }
@@ -831,7 +932,7 @@ body.print { background: #fff; padding: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
 
 /* Platform admin panel */
@@ -860,3 +961,67 @@ body.print { background: #fff; padding: 16px; }
 .foot .social a:hover { color: #fff; background: var(--brand); border-color: var(--brand); }
 .foot nav { flex-wrap: wrap; }
 .foot nav a { white-space: nowrap; }
+
+/* ---------- motion: gentle movement on every page ----------
+   Only on things that happen once: a page opening, a dialog, a toast, a new card. Screens that
+   refresh by themselves (hx-trigger "every") are left still, so polling never flickers. Reduced
+   motion turns it all off. */
+:root { --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mo-fade { from { opacity: 0; } }
+@keyframes mo-pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes mo-sheet { from { transform: translateY(100%); } }
+@keyframes mo-drop { from { transform: translateY(-100%); } }
+@keyframes mo-fresh { from { opacity: 0; transform: translateY(-14px) scale(.97); } }
+@keyframes mo-glow { 0%, 35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 40%, transparent), var(--shadow-lg); } 100% { box-shadow: var(--shadow); } }
+@keyframes mo-late { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 30%, transparent), var(--shadow); } }
+@keyframes mo-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/* The page's blocks rise in, one after another, when it opens. Refreshing areas, dialogs and the
+   fixed bars are left out (a moving parent would shift a fixed bar for a moment). */
+main > :not([hx-trigger*="every"]):not(dialog):not(.toasts):not(.netbar):not(.bar):not(.scrim):not(script):not(style) {
+  animation: mo-rise .5s var(--ease-out) backwards; animation-delay: calc(var(--mo-i, 8) * 45ms);
+}
+main > :nth-child(1) { --mo-i: 0; } main > :nth-child(2) { --mo-i: 1; } main > :nth-child(3) { --mo-i: 2; }
+main > :nth-child(4) { --mo-i: 3; } main > :nth-child(5) { --mo-i: 4; } main > :nth-child(6) { --mo-i: 5; }
+main > :nth-child(7) { --mo-i: 6; } main > :nth-child(8) { --mo-i: 7; }
+
+/* dialogs, the guest's dish sheet, toasts and the offline banner slide in */
+dialog[open] { animation: mo-pop .25s var(--ease-out); }
+dialog[open]::backdrop { animation: mo-fade .25s ease-out; }
+dialog.sheet[open] { animation: mo-sheet .35s var(--ease-out); }
+@media (min-width: 760px) { dialog.sheet[open] { animation: mo-pop .28s var(--ease-out); } }
+.toast { animation: mo-pop .35s var(--ease-spring) backwards; }
+.netbar:not([hidden]) { animation: mo-drop .3s var(--ease-out); }
+
+/* buttons press in, and the main buttons glow softly in the brand colour on hover */
+.btn { transition: background-color .15s, border-color .15s, color .15s, box-shadow .2s, transform .12s var(--ease-out); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+@media (hover: hover) {
+  .btn:not(.ghost):not(.gold):not(:disabled):hover { box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--brand) 70%, transparent); }
+  a.card, a.dcard, .fcard { transition: transform .2s var(--ease-out), box-shadow .2s, border-color .15s; }
+  a.card:hover, a.dcard:hover, .fcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .stars label { transition: transform .15s var(--ease-spring), color .15s; }
+  .stars label:hover { transform: scale(1.2); }
+}
+a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .langsw, .qty button { transition: background-color .15s, border-color .15s, color .15s; }
+
+/* a new order, call or bill (app.js marks it "fresh") drops in with a short brand glow */
+.fresh { animation: mo-fresh .55s var(--ease-spring) backwards, mo-glow 2.4s ease-out; }
+
+/* kitchen: each column carries its colour, and a late ticket breathes red until it is handled */
+.cols > section { border-top: 3px solid var(--line-strong); }
+.cols > section:nth-child(1) { border-top-color: #f59e0b; }
+.cols > section:nth-child(2) { border-top-color: #f97316; }
+.cols > section:nth-child(3) { border-top-color: #16a34a; }
+.cols > section:nth-child(1) .count { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.cols > section:nth-child(2) .count { background: #ffedd5; border-color: #fed7aa; color: #9a3412; }
+.cols > section:nth-child(3) .count { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok); }
+.kcard.age-late { animation: mo-late 2s ease-in-out infinite; }
+
+/* guest: the cooking bar has a soft moving shine; the paid box arrives with a little bounce */
+.prog span { background-image: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); background-size: 200% 100%; animation: mo-shimmer 2s linear infinite; }
+.paidbox { animation: mo-pop .5s var(--ease-spring) backwards; }
+
+/* owner: summary numbers sit on a faint brand tint */
+.stat { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, var(--surface)), var(--surface) 70%); }

@@ -78,7 +78,8 @@ function markFresh(animate) {
   });
 }
 document.addEventListener('DOMContentLoaded', function () { markFresh(false); });
-document.addEventListener('htmx:afterSettle', function () { markFresh(true); });
+// On afterSwap, not afterSettle: the class must be there before the new card is first painted.
+document.addEventListener('htmx:afterSwap', function () { markFresh(true); });
 
 // ---------- busy buttons ----------
 // While a tap is being sent, its button is disabled and shows a spinner, so a double tap on a
