@@ -50,12 +50,83 @@
         <a class="btn ghost" href="/login">Staff login</a>
       </div>
     </div>
-    <div class="card preview-card" aria-label="Example of the guest menu">
-      <div class="ph">Demo Kitchen <small>Table 4</small></div>
-      <div class="pi"><span>Kacchi Biryani<small>কাচ্চি বিরিয়ানি</small></span><b>৳320</b></div>
-      <div class="pi"><span>Seekh Kebab<small>শিক কাবাব</small></span><b>৳160</b></div>
-      <div class="pi"><span>Borhani<small>বোরহানি</small></span><b>৳60</b></div>
-      <div class="pf"><span>3 items</span><span>৳540</span></div>
+    {{/* Hero showcase: five scenes that take turns in the card (CSS only, see "Hero showcase" in app.css). */}}
+    <div class="showcase" role="img" aria-label="How Bosho works: a guest scans the table QR, orders from the menu, the kitchen cooks, the waiter brings the food, and the guest pays.">
+      <svg width="0" height="0" class="sc-defs" aria-hidden="true"><symbol id="sc-qr" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1z" fill="#111827"/></symbol></svg>
+
+      <div class="card preview-card scene s1" aria-hidden="true">
+        <div class="ph">Demo Kitchen <small>Table 4</small></div>
+        <div class="sc-body sc-scan">
+          <div class="sc-tent"><small>Scan to order</small><svg class="sc-qr"><use href="#sc-qr"/></svg><b>Table 4</b></div>
+          <div class="sc-phone">
+            <div class="sc-screen">
+              <div class="sc-finder"><svg class="sc-qr"><use href="#sc-qr"/></svg><i class="sc-scanline"></i></div>
+              <div class="sc-minimenu"><b>Demo Kitchen</b><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="sc-pop sc-opened">✓ Menu opened. No app needed.</div>
+        </div>
+      </div>
+
+      <div class="card preview-card scene s2" aria-hidden="true">
+        <div class="ph">Demo Kitchen <small>Table 4</small></div>
+        <div class="pi sc-r1"><span>Kacchi Biryani<small>কাচ্চি বিরিয়ানি</small></span><b>৳320</b></div>
+        <div class="pi sc-r2"><span>Seekh Kebab<small>শিক কাবাব</small></span><b>৳160</b></div>
+        <div class="pi sc-r3"><span>Borhani<small>বোরহানি</small></span><b>৳60</b></div>
+        <div class="pf"><span class="sc-cnt"><i class="sc-c0">Tap a dish to add</i><i class="sc-c1">1 item</i><i class="sc-c2">2 items</i><i class="sc-c3">3 items</i></span><span class="sc-cnt sc-amt"><i class="sc-c0">৳0</i><i class="sc-c1">৳320</i><i class="sc-c2">৳480</i><i class="sc-c3">৳540</i></span></div>
+      </div>
+
+      <div class="card preview-card scene s3" aria-hidden="true">
+        <div class="ph">Kitchen screen <small class="sc-live">● Live</small></div>
+        <div class="sc-body sc-kitchen">
+          <div class="sc-kcol"><b>New</b></div><div class="sc-kcol"><b>Cooking</b><i class="sc-old">Table 2 · 2 items</i></div><div class="sc-kcol"><b>Ready</b><i class="sc-old">Table 7 · 1 item</i></div>
+          <div class="sc-kt"><b>Table 4</b><span>1× Kacchi Biryani</span><span>1× Seekh Kebab</span><span>1× Borhani</span><em><i class="sc-k1">New</i><i class="sc-k2">Cooking · 15 min</i><i class="sc-k3">Ready ✓</i></em></div>
+        </div>
+      </div>
+
+      <div class="card preview-card scene s4" aria-hidden="true">
+        <div class="ph">Demo Kitchen <small>Table 4</small></div>
+        <div class="sc-body sc-serve">
+          <div class="sc-pop sc-ready">🔔 Your food is ready!</div>
+          <div class="sc-waiter">
+            <svg viewBox="0 0 140 200" class="sc-bob">
+              <rect x="47" y="138" width="14" height="52" rx="6" fill="#1f2937"/><rect x="67" y="138" width="14" height="52" rx="6" fill="#1f2937"/>
+              <ellipse cx="52" cy="191" rx="11" ry="5" fill="#111827"/><ellipse cx="76" cy="191" rx="11" ry="5" fill="#111827"/>
+              <rect x="38" y="72" width="54" height="76" rx="16" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+              <path d="M40 92q0-18 14-20l11 24 11-24q14 2 14 20v46q0 8-8 8H48q-8 0-8-8z" fill="#1f2937"/>
+              <circle cx="65" cy="112" r="2" fill="#9ca3af"/><circle cx="65" cy="124" r="2" fill="#9ca3af"/>
+              <path d="M57 74l8 5 8-5v10l-8-5-8 5z" fill="#8f1d21"/>
+              <path d="M44 88q-10 26-4 46" stroke="#e0a87c" stroke-width="10" stroke-linecap="round" fill="none"/>
+              <path d="M36 118h14v22H36z" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+              <path d="M86 86q14 0 22-24" stroke="#e0a87c" stroke-width="10" stroke-linecap="round" fill="none"/>
+              <ellipse cx="110" cy="58" rx="28" ry="4.5" fill="#cbd5e1"/>
+              <image href="{{asset "img/biryani.svg"}}" x="84" y="20" width="52" height="40"/>
+              <rect x="59" y="58" width="12" height="16" rx="4" fill="#d4956b"/>
+              <circle cx="65" cy="40" r="22" fill="#e0a87c"/>
+              <path d="M43 38q0-24 22-24t22 22q-6-12-22-12-14 0-22 14z" fill="#1f2937"/>
+              <circle cx="57" cy="40" r="2.4" fill="#1f2937"/><circle cx="73" cy="40" r="2.4" fill="#1f2937"/>
+              <path d="M56 49q9 8 18 0" stroke="#7a2410" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <circle cx="51" cy="48" r="3.5" fill="#f28b82" opacity=".5"/><circle cx="79" cy="48" r="3.5" fill="#f28b82" opacity=".5"/>
+            </svg>
+          </div>
+          <div class="sc-table"><div class="sc-tent sc-mini"><svg class="sc-qr"><use href="#sc-qr"/></svg></div><div class="sc-top"></div><div class="sc-leg"></div></div>
+          <div class="sc-sparkle">✨</div>
+        </div>
+      </div>
+
+      <div class="card preview-card scene s5" aria-hidden="true">
+        <div class="ph">Bill · Table 4 <small>Pay at the table</small></div>
+        <div class="sc-body sc-bill">
+          <div class="sc-bl"><span>Kacchi Biryani</span><span>৳320</span></div>
+          <div class="sc-bl"><span>Seekh Kebab</span><span>৳160</span></div>
+          <div class="sc-bl"><span>Borhani</span><span>৳60</span></div>
+          <div class="sc-bl muted"><span>VAT 5%</span><span>৳27</span></div>
+          <div class="sc-bl sc-tot"><span>Total</span><span>৳567</span></div>
+          <div class="sc-pay"><i>Cash</i><i class="sc-bkash">bKash</i><i>Nagad</i><i>Card</i></div>
+          <div class="sc-stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><span>Thank you!</span></div>
+          <div class="sc-paid">PAID</div>
+        </div>
+      </div>
     </div>
   </section>
 

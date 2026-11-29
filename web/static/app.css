@@ -410,6 +410,129 @@ dialog.sheet {
 .preview-card .pi { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .preview-card .pi span small { display: block; color: var(--muted); font-size: .875rem; }
 .preview-card .pf { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--subtle); font-weight: 600; }
+
+/* Hero showcase: five scenes take turns in the hero card, 5 s each, 25 s in all.
+   Every animation runs 25 s with the scene's delay (--d), so the parts of a scene stay in step;
+   a scene owns 0%-20% of the loop. Hover pauses it; reduced motion shows only the menu (scene 2). */
+.showcase { position: relative; height: 340px; }
+.showcase:hover .scene, .showcase:hover .scene * { animation-play-state: paused; }
+.sc-defs { position: absolute; }
+.showcase .scene { position: absolute; inset: 0; opacity: 0; animation: sc-show 25s var(--d) infinite both; }
+.s1 { --d: 0s; } .s2 { --d: 5s; } .s3 { --d: 10s; } .s4 { --d: 15s; } .s5 { --d: 20s; }
+.scene * { animation-delay: var(--d); }
+@keyframes sc-show { 0% { opacity: 0; transform: translateY(10px); } 2%, 18.5% { opacity: 1; transform: none; } 20%, 100% { opacity: 0; transform: translateY(-6px); } }
+.sc-body { position: relative; height: calc(100% - 53px); overflow: hidden; }
+.sc-pop { position: absolute; left: 50%; padding: 6px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .8125rem; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lg); }
+.sc-qr { display: block; }
+
+/* 1. scan the table QR */
+.sc-scan { background: linear-gradient(180deg, transparent 62%, #c89b6d 62%, #b5865a); }
+.sc-scan .sc-tent { position: absolute; left: 16%; top: 34px; width: 120px; padding: 10px; border-radius: 10px; background: var(--brand); color: #fff; text-align: center; box-shadow: var(--shadow-lg); }
+.sc-tent small { display: block; font-size: .6875rem; font-weight: 600; opacity: .9; }
+.sc-tent .sc-qr { width: 100px; height: 100px; margin: 6px 0; border-radius: 4px; }
+.sc-tent b { font-size: .8125rem; }
+.sc-phone { position: absolute; right: 14%; top: 22px; width: 116px; height: 212px; padding: 8px; border-radius: 20px; background: #111827; box-shadow: var(--shadow-lg); animation: sc-phone 25s var(--d) infinite both; }
+.sc-phone .sc-screen { position: relative; height: 100%; border-radius: 13px; background: #fff; overflow: hidden; }
+.sc-finder { position: absolute; inset: 0; display: grid; place-items: center; background: #1f2937; animation: sc-fade-out 25s var(--d) infinite both; }
+.sc-finder .sc-qr { width: 70px; height: 70px; opacity: .85; outline: 2px solid #22c55e; outline-offset: 6px; border-radius: 2px; }
+.sc-scanline { position: absolute; left: 10%; right: 10%; height: 2px; background: #22c55e; box-shadow: 0 0 10px #22c55e; animation: sc-scanline 25s var(--d) infinite both; }
+.sc-minimenu { position: absolute; inset: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; font-size: .6875rem; animation: sc-fade-in 25s var(--d) infinite both; }
+.sc-minimenu b { color: var(--brand); }
+.sc-minimenu span { height: 26px; border-radius: 6px; background: var(--subtle); }
+.sc-opened { bottom: 14px; animation: sc-pop 25s var(--d) infinite both; }
+@keyframes sc-phone { 0%, 1% { transform: translate(60px, 50px) rotate(10deg); } 5%, 100% { transform: translate(-28px, -6px) rotate(-6deg); } }
+@keyframes sc-scanline { 0%, 5.5% { top: 18%; opacity: 0; } 6% { opacity: 1; } 8.5% { top: 80%; opacity: 1; } 9%, 100% { top: 80%; opacity: 0; } }
+@keyframes sc-fade-out { 0%, 9.5% { opacity: 1; } 10.5%, 100% { opacity: 0; } }
+@keyframes sc-fade-in { 0%, 9.5% { opacity: 0; } 10.5%, 100% { opacity: 1; } }
+@keyframes sc-pop { 0%, 11% { opacity: 0; transform: translateX(-50%) scale(.6); } 12.5%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+
+/* 2. the menu (the original card): dishes go into the cart one by one */
+.s2 .pi { animation: sc-row 25s var(--d) infinite both; }
+.s2 .sc-r2 { animation-name: sc-row2; } .s2 .sc-r3 { animation-name: sc-row3; }
+@keyframes sc-row  { 0%, 3% { background: var(--surface); } 4% { background: var(--brand-soft); } 7%, 100% { background: var(--surface); } }
+@keyframes sc-row2 { 0%, 7% { background: var(--surface); } 8% { background: var(--brand-soft); } 11%, 100% { background: var(--surface); } }
+@keyframes sc-row3 { 0%, 11% { background: var(--surface); } 12% { background: var(--brand-soft); } 15%, 100% { background: var(--surface); } }
+.s2 .sc-cnt { display: grid; }
+.s2 .sc-cnt i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
+.s2 .sc-amt { text-align: right; }
+.s2 .sc-cnt .sc-c3 { opacity: 1; }
+.s2 .sc-cnt .sc-c0 { animation: sc-c0 25s var(--d) infinite both; color: var(--muted); font-weight: 500; }
+.s2 .sc-cnt .sc-c1 { animation: sc-c1 25s var(--d) infinite both; }
+.s2 .sc-cnt .sc-c2 { animation: sc-c2 25s var(--d) infinite both; }
+.s2 .sc-cnt .sc-c3 { animation: sc-c3 25s var(--d) infinite both; }
+@keyframes sc-c0 { 0%, 4% { opacity: 1; } 4.5%, 100% { opacity: 0; } }
+@keyframes sc-c1 { 0%, 4% { opacity: 0; } 4.5%, 8% { opacity: 1; } 8.5%, 100% { opacity: 0; } }
+@keyframes sc-c2 { 0%, 8% { opacity: 0; } 8.5%, 12% { opacity: 1; } 12.5%, 100% { opacity: 0; } }
+@keyframes sc-c3 { 0%, 12% { opacity: 0; } 12.5%, 100% { opacity: 1; } }
+
+/* 3. the kitchen screen: the ticket moves New -> Cooking -> Ready */
+.sc-live { color: var(--ok) !important; font-weight: 600 !important; animation: sc-blink 1.4s infinite !important; }
+@keyframes sc-blink { 50% { opacity: .35; } }
+.sc-kitchen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }
+.sc-kcol { border-radius: 10px; background: var(--subtle); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sc-kcol b { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 128px; }
+.sc-kcol .sc-old { font-style: normal; font-size: .6875rem; padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.sc-kt { --w: calc((100% - 44px) / 3); position: absolute; left: 20px; top: 46px; width: calc(var(--w) - 16px); padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); box-shadow: var(--shadow); display: flex; flex-direction: column; font-size: .6875rem; line-height: 1.45; animation: sc-ticket 25s var(--d) infinite both; }
+.sc-kt b { font-size: .8125rem; }
+.sc-kt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-kt em { display: grid; margin-top: 4px; font-style: normal; font-weight: 700; }
+.sc-kt em i { grid-area: 1 / 1; font-style: normal; opacity: 0; }
+.sc-kt .sc-k1 { color: var(--brand); animation: sc-k1 25s var(--d) infinite both; }
+.sc-kt .sc-k2 { color: var(--warn); animation: sc-k2 25s var(--d) infinite both; }
+.sc-kt .sc-k3 { color: var(--ok); animation: sc-k3 25s var(--d) infinite both; opacity: 1; }
+@keyframes sc-ticket {
+  0%, 1% { opacity: 0; transform: translateY(-24px); border-left-color: var(--brand); }
+  2.5%, 6.5% { opacity: 1; transform: none; border-left-color: var(--brand); }
+  8.5%, 12% { opacity: 1; transform: translateX(calc(100% + 26px)); border-left-color: #d97706; }
+  14%, 100% { opacity: 1; transform: translateX(calc(200% + 52px)); border-left-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-line); }
+}
+@keyframes sc-k1 { 0%, 7.5% { opacity: 1; } 8%, 100% { opacity: 0; } }
+@keyframes sc-k2 { 0%, 7.5% { opacity: 0; } 8%, 13.5% { opacity: 1; } 14%, 100% { opacity: 0; } }
+@keyframes sc-k3 { 0%, 13.5% { opacity: 0; } 14%, 100% { opacity: 1; } }
+
+/* 4. the waiter brings the food, smiling */
+.sc-serve { background: linear-gradient(180deg, #fff 70%, var(--subtle) 70%); }
+.sc-waiter { position: absolute; left: 16%; bottom: 14px; width: 132px; animation: sc-walk 25s var(--d) infinite both; }
+.sc-waiter svg { display: block; width: 100%; height: auto; }
+.sc-bob { animation: sc-bob .5s ease-in-out infinite alternate; }
+@keyframes sc-bob { to { transform: translateY(-4px); } }
+@keyframes sc-walk { 0% { transform: translateX(-200px); } 7%, 100% { transform: none; } }
+.sc-serve .sc-table { position: absolute; right: 12%; bottom: 14px; width: 130px; height: 96px; }
+.sc-table .sc-top { position: absolute; left: 0; right: 0; top: 30px; height: 10px; border-radius: 5px; background: #a16207; }
+.sc-table .sc-leg { position: absolute; left: 50%; top: 40px; bottom: 0; width: 10px; margin-left: -5px; background: #854d0e; }
+.sc-tent.sc-mini { position: absolute; left: 50%; top: 0; margin-left: -18px; width: 36px; padding: 3px; border-radius: 5px; background: var(--brand); }
+.sc-tent.sc-mini .sc-qr { width: 30px; height: 26px; margin: 0; }
+.sc-ready { top: 16px; animation: sc-pop 25s var(--d) infinite both; animation-name: sc-pop2; }
+@keyframes sc-pop2 { 0%, 7.5% { opacity: 0; transform: translateX(-50%) scale(.6); } 9%, 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+.sc-sparkle { position: absolute; left: calc(16% + 118px); top: 64px; font-size: 1.25rem; animation: sc-spark 25s var(--d) infinite both; }
+@keyframes sc-spark { 0%, 9% { opacity: 0; transform: scale(.4); } 10.5% { opacity: 1; transform: scale(1.2); } 12%, 100% { opacity: 1; transform: scale(1); } }
+
+/* 5. the bill: pay by bKash, PAID stamp, five stars */
+.sc-bill { padding: 8px 18px; font-size: .875rem; }
+.sc-bl { display: flex; justify-content: space-between; padding: 3px 0; }
+.sc-bl.sc-tot { margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--ink); font-weight: 700; font-size: 1rem; }
+.sc-pay { display: flex; gap: 6px; margin-top: 10px; }
+.sc-pay i { flex: 1; padding: 6px 0; border: 1px solid var(--line-strong); border-radius: 8px; text-align: center; font-style: normal; font-size: .75rem; font-weight: 600; }
+.sc-pay .sc-bkash { animation: sc-bkash 25s var(--d) infinite both; }
+@keyframes sc-bkash { 0%, 4.5% { background: var(--surface); color: var(--ink); border-color: var(--line-strong); } 5.5%, 100% { background: #e2136e; color: #fff; border-color: #e2136e; } }
+.sc-stars { display: flex; align-items: center; gap: 2px; margin-top: 10px; font-size: 1.25rem; color: var(--line-strong); }
+.sc-stars i { font-style: normal; animation: sc-star 25s var(--d) infinite both; }
+.sc-stars i:nth-child(2) { animation-name: sc-star2; } .sc-stars i:nth-child(3) { animation-name: sc-star3; }
+.sc-stars i:nth-child(4) { animation-name: sc-star4; } .sc-stars i:nth-child(5) { animation-name: sc-star5; }
+.sc-stars span { margin-left: 8px; font-size: .875rem; font-weight: 600; color: var(--ok); animation: sc-fade-in2 25s var(--d) infinite both; }
+@keyframes sc-star  { 0%, 11% { color: var(--line-strong); } 11.5%, 100% { color: #f59e0b; } }
+@keyframes sc-star2 { 0%, 12% { color: var(--line-strong); } 12.5%, 100% { color: #f59e0b; } }
+@keyframes sc-star3 { 0%, 13% { color: var(--line-strong); } 13.5%, 100% { color: #f59e0b; } }
+@keyframes sc-star4 { 0%, 14% { color: var(--line-strong); } 14.5%, 100% { color: #f59e0b; } }
+@keyframes sc-star5 { 0%, 15% { color: var(--line-strong); } 15.5%, 100% { color: #f59e0b; } }
+@keyframes sc-fade-in2 { 0%, 16% { opacity: 0; } 17%, 100% { opacity: 1; } }
+.sc-paid { position: absolute; right: 22px; bottom: 16px; padding: 4px 14px; border: 3px solid var(--ok); border-radius: 8px; color: var(--ok); font-weight: 800; font-size: 1.5rem; letter-spacing: .08em; background: color-mix(in srgb, var(--surface) 80%, transparent); animation: sc-stamp 25s var(--d) infinite both; }
+@keyframes sc-stamp { 0%, 7.5% { opacity: 0; transform: rotate(-14deg) scale(2); } 9%, 100% { opacity: 1; transform: rotate(-14deg) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase .scene, .showcase .scene * { animation: none !important; }
+  .showcase .s2 { opacity: 1; }
+}
 .section { padding: 72px 0; border-top: 1px solid var(--line); }
 .section > h2 { font-size: 1.75rem; margin: 0 0 8px; }
 .section > .lead { margin-bottom: 32px; }
