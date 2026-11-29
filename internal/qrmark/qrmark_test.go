@@ -42,3 +42,26 @@ func TestRenderBadge(t *testing.T) {
 		}
 	}
 }
+
+// The tab icon is the logo in a circle: the corners stay transparent, the middle is the logo.
+func TestRoundIcon(t *testing.T) {
+	logo := image.NewRGBA(image.Rect(0, 0, 90, 60)) // not square: the centre square is used
+	draw.Draw(logo, logo.Bounds(), image.NewUniform(color.RGBA{0, 0x80, 0, 0xff}), image.Point{}, draw.Src)
+	b, err := RoundIcon(logo, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if img.Bounds().Dx() != 64 {
+		t.Fatalf("size %d", img.Bounds().Dx())
+	}
+	if _, _, _, a := img.At(1, 1).RGBA(); a != 0 {
+		t.Error("corner is not transparent")
+	}
+	if r, g, _, a := img.At(32, 32).RGBA(); a == 0 || g>>8 < 0x70 || r>>8 > 0x10 {
+		t.Error("middle is not the logo")
+	}
+}

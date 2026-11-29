@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{themecolor $c}}">
 <title>{{if .}}{{with .Staff}}{{.R.DisplayName}} · {{end}}{{end}}Bosho</title>
-{{template "icons"}}
+{{$logo := ""}}{{if .}}{{with .Staff}}{{$logo = .R.Logo}}{{end}}{{end}}{{template "icons" $logo}}
 {{if .}}{{with .Staff}}<link rel="manifest" href="{{asset "manifest.webmanifest"}}">
 <meta name="apple-mobile-web-app-capable" content="yes">{{end}}{{end}}
 <link rel="stylesheet" href="{{asset "fonts/fonts.css"}}">
@@ -16,11 +16,13 @@
 <script src="{{asset "app.js"}}" defer></script>
 </head>{{end}}
 
-{{/* icons: the browser tab icon (favicon) and the home-screen icon, on every page (ghead too). */}}
-{{define "icons"}}<link rel="icon" href="{{asset "img/favicon.ico"}}" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="{{asset "img/favicon-32.png"}}">
-<link rel="icon" type="image/png" sizes="192x192" href="{{asset "img/icon-192.png"}}">
-<link rel="apple-touch-icon" href="{{asset "img/icon-192.png"}}">{{end}}
+{{/* icons: the browser-tab icon and the home-screen icon, on every page (ghead too). Called with
+   the restaurant's logo file name: with one, the tab shows the logo in a circle (favicon.go);
+   without, Bosho's red ব. */}}
+{{define "icons"}}{{if .}}<link rel="icon" type="image/png" sizes="64x64" href="/icon/{{.}}">
+{{else}}<link rel="icon" href="{{asset "img/favicon.ico"}}" sizes="48x48">
+<link rel="icon" type="image/png" sizes="64x64" href="{{asset "img/favicon-64.png"}}">
+{{end}}<link rel="apple-touch-icon" href="{{asset "img/icon-192.png"}}">{{end}}
 
 {{define "home"}}{{template "phead"}}{{$c := contact}}
 <body class="plain">

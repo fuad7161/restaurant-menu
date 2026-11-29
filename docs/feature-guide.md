@@ -161,6 +161,7 @@ The owner can do everything the other roles can, in every branch of the business
 ### Profile
 - Logo, brand colour (12 ready colours, all easy to read), tagline, and with one branch the restaurant name.
 - For each branch: address, phone, VAT registration number (BIN) for bills and receipts, and Google review link.
+- The logo also shows, in a circle, as the browser-tab icon on the staff and guest pages. Without a logo the tab shows Bosho's red ব.
 - With several branches, the **Business profile** holds the name, logo, colour and tagline of every branch, and a branch's Profile can use the business's branding or its own.
 
 ### Settings

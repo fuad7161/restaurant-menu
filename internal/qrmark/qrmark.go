@@ -104,6 +104,19 @@ func Render(url string, size int, logo image.Image, letter string, brand color.C
 	return out.Bytes(), nil
 }
 
+// RoundIcon is the logo cropped to its centre square and clipped to a circle, size×size, on a
+// transparent background: the restaurant's browser-tab icon.
+func RoundIcon(logo image.Image, size int) ([]byte, error) {
+	img := image.NewRGBA(image.Rect(0, 0, size, size))
+	r := float64(size) / 2
+	drawLogo(img, r, r, r, logo)
+	var out bytes.Buffer
+	if err := png.Encode(&out, img); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
 // roundRect is an anti-aliased rounded-rectangle mask: centre, half width and height, corner
 // radius. With the radius equal to the half sizes it is a circle.
 type roundRect struct{ cx, cy, hw, hh, r float64 }

@@ -92,6 +92,7 @@ func (a *App) Handler() http.Handler {
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		http.ServeFileFS(w, r, static, "img/favicon.ico")
 	})
+	mux.HandleFunc("GET /icon/{name}", a.logoIcon(static))
 	mux.HandleFunc("GET /uploads/{name}", func(w http.ResponseWriter, r *http.Request) {
 		a.photos.Serve(w, r, r.PathValue("name"))
 	})
