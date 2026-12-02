@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 0be4a9c (plus uncommitted demo shops) on 2026-12-02 -->
+<!-- presentation-sync: last synced at commit 9ee2979 (plus uncommitted referral offer) on 2026-12-02 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -91,6 +91,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | A-06 | Manager role: runs one branch like the owner (menu, tables, staff, bills, discounts, settings, reports, closing report, its own activity log), but can't change VAT or service charge, the branding, other branches, or managers and the owner. | `rolePerms` in `perm.go` |
 | A-07 | Platform admin panel at `/admin`, with its own login: email, password and a 6-digit code emailed each time (5 wrong codes end the try, sessions last 12 hours). Lists every business with its owner, branches and orders, searchable; per business the admin sets the number of branches allowed and whether the owner must confirm their email, and every change is logged with the value before and after. Admins are added from the command line (`make create-admin`). | `internal/server/admin.go`, `web/templates/admin.html`, `cmd/bosho` (`create-admin`) |
 | A-08 | How to reach Bosho: phone, WhatsApp, email and the Facebook page on the home page (phone and email in a bar along the top, a "Contact us" section with call, WhatsApp, email and Facebook icons, and Facebook and WhatsApp icons in the footer), under the login, sign-up and forgot-password forms, and in a "Help from Bosho" card on My account. An owner without an email gets back in this way. | `internal/server/contact.go`, `web/templates/staff.html` (`home`, `authhelp`, `staff_account`) |
+| A-09 | Refer & earn: a section just under the home page's top tells visitors that anyone who emails Bosho a restaurant gets ৳500 once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). Its button opens an email to Bosho with the details to fill in. The reward is paid by hand; the app does not track referrals. | `web/templates/staff.html` (`home`, `#refer`), `web/static/app.css` (`.refer`) |
 
 ## Platform and rules
 

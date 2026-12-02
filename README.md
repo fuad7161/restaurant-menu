@@ -164,3 +164,5 @@ Online payment, split bill, tips, kitchen ticket printing, subscription billing,
 - Facebook: [facebook.com/bosho.food](https://www.facebook.com/bosho.food)
 
 The app shows these on the home page, under the login, sign-up and forgot-password forms, and on the staff account page. They are set in `internal/server/contact.go`.
+
+The home page also has a **Refer & earn** offer: anyone who emails a restaurant gets ৳500 once its setup is complete (one reward per restaurant, to the first to refer it). It is paid by hand; the app does not track referrals.

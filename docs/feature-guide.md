@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `0be4a9c` plus the uncommitted demo shops (2026-12-02).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `9ee2979` plus the uncommitted referral offer (2026-12-02).
 
 ---
 
@@ -196,6 +196,7 @@ Each branch has its own settings.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
 - **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (phone and email in the bar at the top, call, WhatsApp, email and Facebook icons in "Contact us", Facebook and WhatsApp in the footer), under the login, sign-up and forgot-password forms, and on My account.
+- **Refer & earn** (anyone): the home page, just under the top, offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
 
 ### Platform admin
 - A separate login at `/admin`: email, password, then a 6-digit code sent to that email (it expires in 10 minutes; 5 wrong codes mean starting again). Admin sessions last 12 hours. A restaurant login never opens it.
