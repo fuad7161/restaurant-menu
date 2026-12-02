@@ -644,6 +644,17 @@ dialog.sheet {
 .how p, .feat p { margin: 0; color: var(--muted); font-size: .9375rem; }
 .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .feat { margin: 0; }
+/* Referral offer, just under the hero: a tinted card with the reward and an email button. */
+.refer { padding: 0 0 56px; }
+.refer-in { display: flex; align-items: center; gap: 32px; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--brand-soft); border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent); }
+.refer-text { flex: 1; }
+.refer h2 { font-size: 1.5rem; margin: 6px 0 6px; }
+.refer-amt { color: var(--brand); }
+.refer p { margin: 0; color: var(--muted); }
+.refer-steps { margin: 14px 0 10px; padding-left: 1.25em; display: grid; gap: 4px; }
+.refer-steps b { color: var(--ink); }
+.refer .refer-note { font-size: .875rem; }
+.refer-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; font-size: 1rem; }
 .band { text-align: center; }
 .band h2 { font-size: 1.75rem; margin: 0 0 8px; }
 .band p { color: var(--muted); }
@@ -928,6 +939,8 @@ body.print { background: #fff; padding: 16px; }
   .topnav .btn { margin-left: auto; }
   .section { padding: 48px 0; }
   .how, .feats { grid-template-columns: 1fr; }
+  .refer-in { flex-direction: column; align-items: stretch; padding: 22px 20px; gap: 18px; }
+  .refer-btn { justify-content: center; }
   .authwrap { margin: 32px auto; }
   .authform { padding: 20px; }
   h1 { font-size: 1.5rem; }
