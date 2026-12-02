@@ -59,6 +59,10 @@ func New(cfg config.Config, db *database.DB, photos *storage.Photos, ver *cache.
 		if cfg.DemoBranches {
 			a.seedDemoBranches()
 		}
+		if cfg.DemoShops {
+			a.seedDemoShops()
+			go a.seedDemoPhotos() // uploads take a while: don't hold up the start
+		}
 	}
 	return a, nil
 }

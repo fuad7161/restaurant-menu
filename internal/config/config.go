@@ -14,6 +14,9 @@ type Config struct {
 	// DemoBranches gives the sample restaurant a second branch, to show the branch switcher and
 	// the all-branches reports. DEMO=1 sets both; tests seed one branch only.
 	DemoBranches bool
+	// DemoShops adds a sample coffee shop and a fast food shop next to the sample restaurant, and
+	// gives the sample dishes photos. DEMO=1 sets it; tests leave it off.
+	DemoShops bool
 
 	S3Endpoint  string // S3-compatible host[:port], for example s3.us-east-005.backblazeb2.com
 	S3AccessKey string
@@ -50,6 +53,7 @@ func Load() Config {
 		DatabaseURL:  os.Getenv("DATABASE_URL"),
 		Demo:         os.Getenv("DEMO") == "1",
 		DemoBranches: os.Getenv("DEMO") == "1",
+		DemoShops:    os.Getenv("DEMO") == "1",
 		S3Endpoint:   os.Getenv("S3_ENDPOINT"),
 		S3AccessKey:  os.Getenv("S3_ACCESS_KEY"),
 		S3SecretKey:  os.Getenv("S3_SECRET_KEY"),
