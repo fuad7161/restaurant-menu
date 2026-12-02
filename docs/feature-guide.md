@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `818fe1d` plus the uncommitted contact details (2026-11-29).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `0be4a9c` plus the uncommitted demo shops (2026-12-02).
 
 ---
 

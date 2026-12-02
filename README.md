@@ -18,11 +18,15 @@ make run                    # run with Go on this machine
 # or: make up               # run in Docker
 ```
 
-Open http://localhost:8081. With `DEMO=1` in `.env`, a sample restaurant is created the first time:
+Open http://localhost:8081. With `DEMO=1` in `.env`, three sample businesses are created the first time, to show clients. Every password is `demo1234`:
 
-- Owner login: phone `01700000000`, password `demo1234` (the demo has two branches, Dhanmondi and Gulshan; the owner starts in "All branches")
-- Guest link for table 1: http://localhost:8081/t/demo-table-1 (Dhanmondi), http://localhost:8081/t/demo-gulshan-1 (Gulshan)
-- Gulshan's cashier: phone `01700000004`, password `demo1234`
+| Sample | Owner login (phone) | Guest link for table 1 |
+| --- | --- | --- |
+| Demo Kitchen (restaurant, two branches; the owner starts in "All branches") | `01700000000` | http://localhost:8081/t/demo-table-1 (Dhanmondi), http://localhost:8081/t/demo-gulshan-1 (Gulshan) |
+| Demo Café (coffee shop) | `01700000010` | http://localhost:8081/t/demo-cafe-1 |
+| Demo Burger House (fast food) | `01700000020` | http://localhost:8081/t/demo-fastfood-1 |
+
+Gulshan's cashier logs in with `01700000004`. Tables 1 to 4 exist in each shop. The dishes get photos (public domain, see `internal/server/demophotos/CREDITS.md`): they are uploaded to the photo store in the background at start, and again at the next start if the store could not be reached.
 
 Set `DEMO=0` and use `/signup` for a real restaurant.
 
@@ -45,7 +49,7 @@ Tables are created by the migrations on the first start. Any S3-compatible store
 | `S3_REGION` | empty | Region from the B2 endpoint, for example `us-east-005` |
 | `S3_USE_SSL` | on | `0` only for a plain-HTTP store such as a local MinIO |
 | `REDIS_URL` | empty | Upstash `rediss://` URL. Optional; without it every refresh queries PostgreSQL |
-| `DEMO` | off | `1` seeds the sample restaurant, with two branches |
+| `DEMO` | off | `1` seeds the sample restaurant (two branches), coffee shop and fast food shop, with dish photos |
 | `BREVO_API_KEY` | empty | Brevo API key for owner emails. Sends over HTTPS, so it works on Render's free plan, which blocks SMTP. The `EMAIL_FROM` address must be a sender verified in Brevo (a Gmail address is fine) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | empty, `587` | SMTP server for owner emails (confirm email, forgot password). Gmail: `smtp.gmail.com`, your Gmail address, and an [app password](https://myaccount.google.com/apppasswords) (needs 2-Step Verification) |
 | `RESEND_API_KEY` | empty | Resend instead of SMTP, once you have your own domain. With neither set, emails are printed in the log |
@@ -90,7 +94,7 @@ internal/
     waiter.go           ordering on behalf of guests
     owner_*.go          dashboard, menu, tables and QR, staff, settings, profile, branches
     admin.go            platform admin panel (/admin): login with an emailed code, businesses, branch limit
-    demo.go             sample data
+    demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
   static/             CSS, htmx, app.js (polling, alerts, dialogs, dish sheet), fonts, icons, staff app manifest

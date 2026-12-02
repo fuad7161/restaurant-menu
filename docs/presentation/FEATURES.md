@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 818fe1d (plus uncommitted contact details) on 2026-11-29 -->
+<!-- presentation-sync: last synced at commit 0be4a9c (plus uncommitted demo shops) on 2026-12-02 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -103,7 +103,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | P-05 | Redis change counter: self-refreshing screens get an empty 204 reply when nothing changed, without touching PostgreSQL. Works without Redis too. | `internal/cache`, `internal/server/poll.go` |
 | P-06 | Runs on free online services: Supabase PostgreSQL, Backblaze B2 photos (any S3 store), Upstash Redis. | `internal/config`, `internal/storage` |
 | P-07 | Docker and Fly.io deploy (Singapore region) with one machine always running and a health check every 30 seconds; schema migrations run at startup. | `Dockerfile`, `fly.toml`, `internal/database/migrations` |
-| P-08 | Demo mode seeds a sample restaurant with two branches (Dhanmondi and Gulshan); local runs put the laptop's Wi-Fi IP into the QR codes so phones can scan them. | `internal/server/demo.go` (`seedDemoBranches`), `Makefile` |
+| P-08 | Demo mode seeds three sample businesses with dish photos, to show clients: a restaurant with two branches (Dhanmondi and Gulshan), a coffee shop and a fast food shop, each with its own owner login; local runs put the laptop's Wi-Fi IP into the QR codes so phones can scan them. | `internal/server/demo.go` (`seedDemoBranches`, `seedDemoShops`, `seedDemoPhotos`), `internal/server/demophotos/`, `Makefile` |
 | P-09 | Made for weak internet and busy hands: a "No internet, reconnecting" banner, buttons that show they are working and cannot send twice, short messages at the bottom of the screen, and questions asked in the page's language instead of browser pop-ups. | `web/static/app.js`, `ui` template |
 | P-10 | Fast on slow phones: fonts served by the app itself, static files cached and versioned, dish photos in two sizes. | `web/static/fonts`, `asset` in `helpers.go`, `internal/storage/resize.go` |
 | P-11 | Safe writes: every database write is checked, money changes (paying, closing, removing items) save in one transaction, a second tap changes nothing, and a background job tidies idle groups, old carts and calls every 10 minutes. The app keeps working when photo storage or Redis is down. | `helpers.go` (`inTx`), `maintenance.go`, `internal/storage` |
