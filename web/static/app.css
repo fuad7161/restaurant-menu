@@ -683,8 +683,23 @@ dialog.sheet {
 .gaccount b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gaccount small { color: var(--muted); font-size: .8125rem; }
 .gaccount a { flex: none; font-size: .875rem; font-weight: 600; }
-.opt { font-weight: 400; font-size: .875rem; }
 .gline { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: .9375rem; }
+/* Signup: one column on phones. From tablet width the fields sit in two columns, the password next
+   to the "Create account" button and "Need help?" beside the logo, so the page fits on one screen. */
+@media (min-width: 720px) {
+  .authwrap.signupwrap { position: relative; max-width: 760px; margin: 20px auto; }
+  .authwrap.signupwrap > .brand { margin-bottom: 14px; }
+  .signupwrap .authform { padding: 24px 32px; }
+  .signupwrap .gbtn { margin-top: 12px; }
+  .signupwrap .orline { margin: 16px 0 0; }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .fgrid > label, .fgrid > div > label { margin: 12px 0 6px; }
+  .fgrid .help { margin: 0; }
+  .fgrid > .fsubmit:nth-child(even) .btn { min-height: 42px; margin-top: 40px; }
+  .fgrid > .fsubmit:nth-child(odd) { grid-column: 1 / -1; }
+  .fsubmit .authfoot { margin: 8px 0 0; text-align: center; font-size: .875rem; }
+  .signupwrap .authhelp { position: absolute; top: 0; right: 0; margin: 0; padding: 0; border: 0; }
+}
 
 /* ---------- staff ---------- */
 /* Sidebar: always open on wide screens; on narrow ones a top bar with a menu button slides it in. */

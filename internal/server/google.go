@@ -52,7 +52,7 @@ func (a *App) googleStart(w http.ResponseWriter, r *http.Request) {
 		MaxAge: 600, HttpOnly: true})
 	q := url.Values{
 		"client_id":     {a.cfg.GoogleClientID},
-		"redirect_uri":  {a.base(r) + googleCallback},
+		"redirect_uri":  {requestBase(r) + googleCallback},
 		"response_type": {"code"},
 		"scope":         {"openid email profile"},
 		"state":         {state},
@@ -91,7 +91,7 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
-	g, err := a.googleUser(ctx, q.Get("code"), a.base(r)+googleCallback)
+	g, err := a.googleUser(ctx, q.Get("code"), requestBase(r)+googleCallback)
 	if err != nil {
 		slog.Warn("google login", "err", err)
 		fail("Google sign-in didn't work. Try again, or use the form below.")

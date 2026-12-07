@@ -162,6 +162,13 @@ func (a *App) base(r *http.Request) string {
 	if a.cfg.BaseURL != "" {
 		return a.cfg.BaseURL
 	}
+	return requestBase(r)
+}
+
+// requestBase is the address the browser used for this request. Google sign-in returns there, not to
+// BASE_URL, so the state cookie set on that host is still there, and so a LAN BASE_URL (which Google
+// refuses as a redirect) doesn't break sign-in on http://localhost.
+func requestBase(r *http.Request) string {
 	scheme := "http"
 	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
 		scheme = "https"

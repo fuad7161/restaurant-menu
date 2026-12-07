@@ -140,9 +140,12 @@ func TestGoogleSignup(t *testing.T) {
 	if a.currentStaffByJar(c) != "" {
 		t.Fatal("logged in before signing up")
 	}
-	// The email typed into the form is ignored: the one Google confirmed is used.
+	if strings.Contains(b, `name="password"`) {
+		t.Error("Google signup asks for a password")
+	}
+	// The email (and any password) sent with the form is ignored: the one Google confirmed is used.
 	c.do("POST", "/signup", url.Values{"restaurant": {"Rahim's Kitchen"}, "name": {"Rahim Uddin"}, "phone": {"01811111111"},
-		"email": {"someone.else@example.com"}})
+		"email": {"someone.else@example.com"}, "password": {"sent-anyway-1"}})
 	if a.currentStaffByJar(c) != "01811111111" {
 		t.Fatal("not logged in after Google signup")
 	}

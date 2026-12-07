@@ -258,17 +258,18 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	rest, name, phone, pass := clean(r.FormValue("restaurant"), 60), clean(r.FormValue("name"), 40), clean(r.FormValue("phone"), 20), r.FormValue("password")
 	email := validEmail(r.FormValue("email"))
 	m := M{"Restaurant": rest, "Name": name, "Phone": phone, "Email": r.FormValue("email"), "Google": a.googleOn()}
-	// Signing up with Google: the email is the one Google confirmed, and the password is optional.
+	// Signing up with Google: the email is the one Google confirmed, and no password is asked for
+	// (Google is their way in; My account lets them set one later).
 	g, viaGoogle := a.googleSignupOf(r)
 	viaGoogle = viaGoogle && a.googleOn()
 	if viaGoogle {
-		email = g.Email
+		email, pass = g.Email, ""
 		m["GoogleEmail"] = g.Email
 	}
-	if rest == "" || name == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) || (viaGoogle && pass != "" && len(pass) < 8) {
+	if rest == "" || name == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) {
 		m["Err"] = "Fill in every field. The password needs at least 8 characters."
 		if viaGoogle {
-			m["Err"] = "Fill in the restaurant name, your name and phone number. A password, if you set one, needs at least 8 characters."
+			m["Err"] = "Fill in the restaurant name, your name and phone number."
 		}
 		a.render(w, "signup", m)
 		return

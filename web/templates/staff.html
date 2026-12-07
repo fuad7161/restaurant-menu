@@ -332,7 +332,8 @@
 {{define "signup"}}{{template "phead"}}
 <body class="plain">
 <main>
-  <div class="authwrap">
+  {{/* Phones: one column. Wider screens: fields in two columns, so the page fits without scrolling. */}}
+  <div class="authwrap signupwrap">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
     <form method="post" action="/signup" class="card form authform">
       {{if .GoogleEmail}}
@@ -341,27 +342,31 @@
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
       <div class="gaccount">{{template "glogo"}}<div><b>{{.GoogleEmail}}</b><small>Google account · email confirmed</small></div>
         <a href="/signup?google=off">Change</a></div>
-      <label>Restaurant name <input name="restaurant" value="{{.Restaurant}}" required maxlength="60" autofocus></label>
-      <label>Your name <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
-      <label>Phone number <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="tel"></label>
-      <label>Password <span class="muted opt">(optional)</span> <input name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="pwhelp"></label>
-      <p class="muted help" id="pwhelp">You'll log in with Google. Add a password (8 or more characters) to also log in with your phone number. You can set one later in My account.</p>
+      <div class="fgrid">
+        <label>Restaurant name <input name="restaurant" value="{{.Restaurant}}" required maxlength="60" autofocus></label>
+        <label>Your name <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
+        <label>Phone number <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="tel"></label>
+        <div class="fsubmit"><button class="btn big">Create account</button>
+          <p class="muted authfoot">Already have an account? <a href="/login">Log in</a></p></div>
+      </div>
       {{else}}
       <h1>Set up your restaurant</h1>
       <p class="sub">Free to start. You can add your menu right after.</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
       {{if .Google}}{{template "gbtn" (dict "From" "signup" "Text" "Sign up with Google")}}
       {{template "orline" "or sign up with your email"}}{{end}}
-      <label>Restaurant name <input name="restaurant" value="{{.Restaurant}}" required maxlength="60"></label>
-      <label>Your name <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
-      <label>Phone number <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username"></label>
-      <label>Email <input name="email" type="email" value="{{.Email}}" required maxlength="120" autocomplete="email" aria-describedby="emhelp"></label>
-      <p class="muted help" id="emhelp">If you forget your password, Bosho sends a link here.</p>
-      <label>Password <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pwhelp"></label>
-      <p class="muted help" id="pwhelp">At least 8 characters.</p>
+      <div class="fgrid">
+        <label>Restaurant name <input name="restaurant" value="{{.Restaurant}}" required maxlength="60"></label>
+        <label>Your name <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
+        <label>Phone number <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username"></label>
+        <div><label>Email <input name="email" type="email" value="{{.Email}}" required maxlength="120" autocomplete="email" aria-describedby="emhelp"></label>
+          <p class="muted help" id="emhelp">Bosho sends password reset links here.</p></div>
+        <div><label>Password <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pwhelp"></label>
+          <p class="muted help" id="pwhelp">At least 8 characters.</p></div>
+        <div class="fsubmit"><button class="btn big">Create account</button>
+          <p class="muted authfoot">Already have an account? <a href="/login">Log in</a></p></div>
+      </div>
       {{end}}
-      <button class="btn big">Create account</button>
-      <p class="muted authfoot">Already have an account? <a href="/login">Log in</a></p>
       {{template "authhelp"}}
     </form>
   </div>
