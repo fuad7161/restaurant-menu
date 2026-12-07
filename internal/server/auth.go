@@ -19,6 +19,7 @@ type Staff struct {
 	Name, Phone, Role string
 	Email             string // owners only, for now
 	EmailVerified     bool
+	HasPassword       bool // false for an owner who signed up with Google and never set a password
 	R                 Restaurant
 	Lang              string // service screens: "en" or "bn" (see i18n.StaffLang)
 	// Owners work across every branch of their business (docs/plans/multi-branch.md).
@@ -34,15 +35,10 @@ func (a *App) staffRoutes(mux *http.ServeMux) {
 		if a.goInside(w, r) {
 			return
 		}
-		a.render(w, "login", M{"Next": safeNext(r.URL.Query().Get("next")), "Done": r.URL.Query().Get("done")})
+		a.render(w, "login", M{"Next": safeNext(r.URL.Query().Get("next")), "Done": r.URL.Query().Get("done"), "Google": a.googleOn()})
 	})
 	mux.HandleFunc("POST /login", a.login)
-	mux.HandleFunc("GET /signup", func(w http.ResponseWriter, r *http.Request) {
-		if a.goInside(w, r) {
-			return
-		}
-		a.render(w, "signup", M{})
-	})
+	mux.HandleFunc("GET /signup", a.signupForm)
 	mux.HandleFunc("POST /signup", a.signup)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /staff/lang", a.need(PermAccount, a.staffLang))
@@ -76,9 +72,9 @@ func (a *App) currentStaff(r *http.Request) *Staff {
 	}
 	var s Staff
 	var homeID, branchID int64
-	err = a.db.QueryRow(`SELECT u.id,u.name,u.phone,u.role,COALESCE(u.email,''),u.email_verified_at>0,u.restaurant_id,ss.branch_id
+	err = a.db.QueryRow(`SELECT u.id,u.name,u.phone,u.role,COALESCE(u.email,''),u.email_verified_at>0,u.password_set,u.restaurant_id,ss.branch_id
 		FROM staff_sessions ss JOIN staff_users u ON u.id=ss.staff_id WHERE ss.token=? AND ss.expires_at>?`, c.Value, now()).
-		Scan(&s.ID, &s.Name, &s.Phone, &s.Role, &s.Email, &s.EmailVerified, &homeID, &branchID)
+		Scan(&s.ID, &s.Name, &s.Phone, &s.Role, &s.Email, &s.EmailVerified, &s.HasPassword, &homeID, &branchID)
 	if err != nil {
 		return nil
 	}
@@ -211,7 +207,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	phone := clean(r.FormValue("phone"), 20)
 	ip, _ := a.clientIP(r)
 	phoneKey, ipKey := "login:"+phone, "loginip:"+ip.String()
-	m := M{"Phone": phone, "Next": safeNext(r.FormValue("next"))}
+	m := M{"Phone": phone, "Next": safeNext(r.FormValue("next")), "Google": a.googleOn()}
 	if a.limits.count(phoneKey, loginLock) >= loginTries || a.limits.count(ipKey, loginLock) >= loginTriesNet {
 		slog.Warn("login locked", "phone", phone, "ip", ip.String())
 		w.WriteHeader(http.StatusTooManyRequests)
@@ -243,12 +239,37 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, to, http.StatusSeeOther)
 }
 
+// signupForm shows the signup page. After "Sign up with Google" it comes with the name and the
+// confirmed email filled in; ?google=off starts again without Google.
+func (a *App) signupForm(w http.ResponseWriter, r *http.Request) {
+	if a.goInside(w, r) {
+		return
+	}
+	m := M{"Google": a.googleOn()}
+	if r.URL.Query().Get("google") == "off" {
+		clearGoogleSignup(w, r)
+	} else if g, ok := a.googleSignupOf(r); ok && a.googleOn() {
+		m["GoogleEmail"], m["Name"] = g.Email, g.Name
+	}
+	a.render(w, "signup", m)
+}
+
 func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	rest, name, phone, pass := clean(r.FormValue("restaurant"), 60), clean(r.FormValue("name"), 40), clean(r.FormValue("phone"), 20), r.FormValue("password")
 	email := validEmail(r.FormValue("email"))
-	m := M{"Restaurant": rest, "Name": name, "Phone": phone, "Email": r.FormValue("email")}
-	if rest == "" || name == "" || len(phone) < 6 || len(pass) < 8 {
+	m := M{"Restaurant": rest, "Name": name, "Phone": phone, "Email": r.FormValue("email"), "Google": a.googleOn()}
+	// Signing up with Google: the email is the one Google confirmed, and the password is optional.
+	g, viaGoogle := a.googleSignupOf(r)
+	viaGoogle = viaGoogle && a.googleOn()
+	if viaGoogle {
+		email = g.Email
+		m["GoogleEmail"] = g.Email
+	}
+	if rest == "" || name == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) || (viaGoogle && pass != "" && len(pass) < 8) {
 		m["Err"] = "Fill in every field. The password needs at least 8 characters."
+		if viaGoogle {
+			m["Err"] = "Fill in the restaurant name, your name and phone number. A password, if you set one, needs at least 8 characters."
+		}
 		a.render(w, "signup", m)
 		return
 	}
@@ -264,7 +285,15 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		a.render(w, "signup", m)
 		return
 	}
+	passwordSet := pass != ""
+	if !passwordSet {
+		pass = randToken(32) // nobody knows it; Google is their way in until they set one
+	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
+	var verifiedAt int64
+	if viaGoogle {
+		verifiedAt = now()
+	}
 	tx, err := a.db.Begin()
 	if err != nil {
 		http.Error(w, "database error", 500)
@@ -282,7 +311,8 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "database error", 500)
 		return
 	}
-	sid, err := database.InsertID(tx, `INSERT INTO staff_users(restaurant_id,name,phone,email,password_hash,role) VALUES(?,?,?,?,?,'owner')`, rid, name, phone, email, string(hash))
+	sid, err := database.InsertID(tx, `INSERT INTO staff_users(restaurant_id,name,phone,email,password_hash,password_set,email_verified_at,role) VALUES(?,?,?,?,?,?,?,'owner')`,
+		rid, name, phone, email, string(hash), passwordSet, verifiedAt)
 	if err != nil {
 		m["Err"] = "That phone number already has an account."
 		a.render(w, "signup", m)
@@ -292,7 +322,8 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "database error", 500)
 		return
 	}
-	if a.cfg.EmailVerify {
+	clearGoogleSignup(w, r)
+	if a.cfg.EmailVerify && !viaGoogle {
 		a.limits.hit(fmt.Sprintf("verifymail:%d", sid), 1, time.Minute)
 		a.limits.hit(fmt.Sprintf("verifymailday:%d", sid), 5, 24*time.Hour)
 		a.sendLink(r, sid, name, email, "verify")
@@ -329,13 +360,14 @@ func (a *App) staffLang(w http.ResponseWriter, r *http.Request, s *Staff) {
 // account lets any staff member change their own password and log out on every device.
 func (a *App) account(w http.ResponseWriter, r *http.Request, s *Staff) {
 	q := r.URL.Query()
-	a.render(w, "staff_account", M{"Staff": s, "Page": "account", "Err": q.Get("err"), "Done": q.Get("done")})
+	a.render(w, "staff_account", M{"Staff": s, "Page": "account", "Err": q.Get("err"), "Done": q.Get("done"), "Google": a.googleOn()})
 }
 
 func (a *App) accountPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
+	// An owner who signed up with Google has no password to type: they set their first one here.
 	var hash string
 	a.db.QueryRow(`SELECT password_hash FROM staff_users WHERE id=?`, s.ID).Scan(&hash)
-	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(r.FormValue("current"))) != nil {
+	if s.HasPassword && bcrypt.CompareHashAndPassword([]byte(hash), []byte(r.FormValue("current"))) != nil {
 		back(w, r, "/staff/account?err=current")
 		return
 	}
@@ -348,7 +380,7 @@ func (a *App) accountPassword(w http.ResponseWriter, r *http.Request, s *Staff) 
 	// The new password ends every other login; this browser stays logged in.
 	cur, _ := r.Cookie("bosho_staff")
 	err := a.inTx(func(q database.Querier) error {
-		if err := exec(q, `UPDATE staff_users SET password_hash=? WHERE id=?`, string(newHash), s.ID); err != nil {
+		if err := exec(q, `UPDATE staff_users SET password_hash=?, password_set=TRUE WHERE id=?`, string(newHash), s.ID); err != nil {
 			return err
 		}
 		return exec(q, `DELETE FROM staff_sessions WHERE staff_id=? AND token!=?`, s.ID, cur.Value)

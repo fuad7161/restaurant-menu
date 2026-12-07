@@ -43,6 +43,10 @@ type Config struct {
 	// the app makes one and keeps it in the database.
 	PasswordKey string
 
+	// "Continue with Google" on the login page, for owners (from Google Cloud Console -> APIs & Services
+	// -> Credentials -> OAuth client ID, type Web application). Both empty: the button is hidden.
+	GoogleClientID, GoogleClientSecret string
+
 	RedisURL string // for example rediss://default:<token>@<name>.upstash.io:6379 (optional: lets refreshing screens skip the database when nothing changed)
 }
 
@@ -73,6 +77,9 @@ func Load() Config {
 		EmailFrom:    os.Getenv("EMAIL_FROM"),
 		EmailVerify:  os.Getenv("EMAIL_VERIFY") == "1",
 		PasswordKey:  os.Getenv("PASSWORD_KEY"),
+
+		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 	}
 }
 

@@ -110,6 +110,7 @@ func (a *App) Handler() http.Handler {
 	})
 	a.guestRoutes(mux)
 	a.staffRoutes(mux)
+	a.googleRoutes(mux)
 	a.emailRoutes(mux)
 	a.ownerRoutes(mux)
 	a.branchRoutes(mux)

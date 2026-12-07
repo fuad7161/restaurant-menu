@@ -26,7 +26,7 @@ const (
 )
 
 func (a *App) emailRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /forgot", func(w http.ResponseWriter, r *http.Request) { a.render(w, "forgot", M{}) })
+	mux.HandleFunc("GET /forgot", func(w http.ResponseWriter, r *http.Request) { a.render(w, "forgot", M{"Google": a.googleOn()}) })
 	mux.HandleFunc("POST /forgot", a.forgot)
 	mux.HandleFunc("GET /reset", a.resetForm)
 	mux.HandleFunc("POST /reset", a.resetSave)
@@ -112,7 +112,7 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 	ip, _ := a.clientIP(r)
 	done := M{"Sent": true}
 	if who == "" {
-		a.render(w, "forgot", M{"Err": "Enter your phone number or email."})
+		a.render(w, "forgot", M{"Err": "Enter your phone number or email.", "Google": a.googleOn()})
 		return
 	}
 	if !a.limits.hit("forgot:"+strings.ToLower(who), 3, time.Hour) || !a.limits.hit("forgotip:"+ip.String(), 20, time.Hour) {
@@ -165,7 +165,7 @@ func (a *App) resetSave(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		// Opening the link proves the owner reads that inbox, so the address counts as confirmed.
-		if err := q.QueryRow(`UPDATE staff_users SET password_hash=?, email_verified_at=CASE WHEN lower(email)=lower(?) AND email_verified_at=0 THEN ? ELSE email_verified_at END
+		if err := q.QueryRow(`UPDATE staff_users SET password_hash=?, password_set=TRUE, email_verified_at=CASE WHEN lower(email)=lower(?) AND email_verified_at=0 THEN ? ELSE email_verified_at END
 			WHERE id=? RETURNING restaurant_id,name`, string(hash), email, now(), staffID).Scan(&rid, &name); err != nil {
 			return err
 		}
@@ -217,6 +217,10 @@ func (a *App) accountEmail(w http.ResponseWriter, r *http.Request, s *Staff) {
 	email := validEmail(r.FormValue("email"))
 	if email == "" {
 		back(w, r, "/staff/account?err=email")
+		return
+	}
+	if !s.HasPassword {
+		back(w, r, "/staff/account?err=nopw") // set a password first: the email is how they get back in
 		return
 	}
 	var hash string

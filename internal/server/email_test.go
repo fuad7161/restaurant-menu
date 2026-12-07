@@ -115,7 +115,7 @@ func TestForgotPasswordByEmail(t *testing.T) {
 		t.Fatalf("reset: status %d", code)
 	}
 	// The reset logged every device out, this one included.
-	if body := c.get("/owner"); !strings.Contains(body, "Staff login") {
+	if body := c.get("/owner"); !strings.Contains(body, "Log in to run your restaurant") {
 		t.Fatal("still logged in after a password reset")
 	}
 	if body := c.get(link); !strings.Contains(body, "doesn't work") {

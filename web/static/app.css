@@ -669,6 +669,22 @@ dialog.sheet {
 .authform .sub { color: var(--muted); margin-bottom: 8px; }
 .authfoot { margin: 16px 0 0; }
 .help { margin: -8px 0 0; font-size: .875rem; }
+/* Google sign-in: Google's branding asks for a white button, a grey border and the four-colour G. */
+.gbtn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; margin-top: 16px; padding: 0 16px; border: 1px solid #747775; border-radius: var(--radius); background: #fff; color: #1f1f1f; font: inherit; font-weight: 600; font-size: 1rem; text-decoration: none; transition: background-color .15s, box-shadow .15s; }
+.gbtn:hover { background: #f8f9fa; color: #1f1f1f; box-shadow: 0 1px 3px rgba(60, 64, 67, .2); }
+.gbtn:focus-visible { outline: none; box-shadow: var(--focus); }
+.gbtn:active { background: #f1f3f4; }
+.glogo { flex: none; }
+.orline { display: flex; align-items: center; gap: 12px; margin: 20px 0 4px; color: var(--muted); font-size: .875rem; }
+.orline::before, .orline::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.gnote { margin: 8px 0 0; }
+.gaccount { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--subtle); }
+.gaccount div { flex: 1; min-width: 0; line-height: 1.35; }
+.gaccount b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gaccount small { color: var(--muted); font-size: .8125rem; }
+.gaccount a { flex: none; font-size: .875rem; font-weight: 600; }
+.opt { font-weight: 400; font-size: .875rem; }
+.gline { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: .9375rem; }
 
 /* ---------- staff ---------- */
 /* Sidebar: always open on wide screens; on narrow ones a top bar with a menu button slides it in. */
