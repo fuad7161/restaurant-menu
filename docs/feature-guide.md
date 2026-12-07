@@ -191,7 +191,7 @@ Each branch has its own settings.
 
 - **Sign up** creates a business, its first branch and the owner account, with the owner's email.
 - Staff log in with phone number and password. Five wrong passwords lock that number for 15 minutes.
-- **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email, they are logged in. Otherwise they land on "Finish setting up" with their name and email filled in from Google, add the restaurant name and phone, and a password only if they want one. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
+- **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email, they are logged in. Otherwise they land on "Finish setting up" with their name and email filled in from Google, and add only the restaurant name and phone; no password is asked for. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
 - **My account**: log out on all devices. The owner also changes their own password and email there.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
@@ -210,7 +210,7 @@ Each branch has its own settings.
 ## 8. Workflows, start to end
 
 ### A. A new restaurant gets set up (owner)
-1. Owner opens `/signup` and enters the restaurant name, their name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone. This makes a business with one branch.
+1. Owner opens `/signup` and enters the restaurant name, their name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone (no password). This makes a business with one branch.
 2. The dashboard opens with a get-started checklist.
 3. **Profile**: logo, brand colour, tagline, address, phone, BIN, Google review link.
 4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally Wi-Fi-only ordering.
