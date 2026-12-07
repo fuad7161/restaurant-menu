@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 9ee2979 (plus uncommitted referral offer) on 2026-12-02 -->
+<!-- presentation-sync: last synced at commit ff856ad (plus uncommitted Google login) on 2026-12-07 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -83,8 +83,8 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 
 | ID | Feature | Where in code |
 | --- | --- | --- |
-| A-01 | Sign up creates a business, its first branch and the owner account, with the owner's email. | `internal/server/auth.go` (`signup`) |
-| A-02 | Staff log in with phone and password (bcrypt). Already logged in skips the login page; after login, staff return to the page they asked for. Five wrong passwords lock that number for 15 minutes. | `login`, `?next=` |
+| A-01 | Sign up creates a business, its first branch and the owner account, with the owner's email (or with Google, see A-10). | `internal/server/auth.go` (`signup`) |
+| A-02 | Staff log in with phone and password (bcrypt); owners can also use Google (A-10). Already logged in skips the login page; after login, staff return to the page they asked for. Five wrong passwords lock that number for 15 minutes. | `login`, `?next=` |
 | A-03 | Each role does only its own tasks, checked by the server on every request, not just hidden on the page. Kitchen accepts, rejects and marks ready; waiter takes orders, marks served and answers calls; cashier takes payment. Discounts, removing an item from a bill and closing without payment are owner and manager only. Refused attempts are logged. | `internal/server/perm.go` (`rolePerms`, `need`), `perm_test.go` |
 | A-04 | Forgot password for owners: a link by email that works once for 1 hour and logs out every device. The page never says whether an account exists. Staff ask their owner instead. | `internal/server/email.go` (`forgot`, `resetSave`), `internal/mail` |
 | A-05 | Email confirmation: the owner gets a link at signup (valid 24 hours; send again once a minute, 5 a day). Off by default, and while off no link is sent and nothing waits on it (the per-restaurant override is ignored too); when switched on, an unconfirmed owner can set up but guests see "Not taking orders yet". Emails go through Brevo, Gmail (SMTP) or Resend, or into the log when none is set. | `email.go` (`verifyEmail`, `awaitingEmail`), `EMAIL_VERIFY` |
@@ -92,6 +92,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | A-07 | Platform admin panel at `/admin`, with its own login: email, password and a 6-digit code emailed each time (5 wrong codes end the try, sessions last 12 hours). Lists every business with its owner, branches and orders, searchable; per business the admin sets the number of branches allowed and whether the owner must confirm their email, and every change is logged with the value before and after. Admins are added from the command line (`make create-admin`). | `internal/server/admin.go`, `web/templates/admin.html`, `cmd/bosho` (`create-admin`) |
 | A-08 | How to reach Bosho: phone, WhatsApp, email and the Facebook page on the home page (phone and email in a bar along the top, a "Contact us" section with call, WhatsApp, email and Facebook icons, and Facebook and WhatsApp icons in the footer), under the login, sign-up and forgot-password forms, and in a "Help from Bosho" card on My account. An owner without an email gets back in this way. | `internal/server/contact.go`, `web/templates/staff.html` (`home`, `authhelp`, `staff_account`) |
 | A-09 | Refer & earn: a section just under the home page's top tells visitors that anyone who emails Bosho a restaurant gets ৳500 once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). Its button opens an email to Bosho with the details to fill in. The reward is paid by hand; the app does not track referrals. | `web/templates/staff.html` (`home`, `#refer`), `web/static/app.css` (`.refer`) |
+| A-10 | Sign in and sign up with Google, for owners. "Continue with Google" on the login and forgot-password pages and "Sign up with Google" on signup, in Google's own button style. A Google account whose email is an owner's account email logs in (and back to the page asked for). Any other Google account goes to "Finish setting up": name and the Google-confirmed email are filled in, the owner adds restaurant name and phone, and a password is optional. The email then counts as confirmed, so guests can order at once. An owner without a password gets "Set a password" on My account (no current password asked) and must set one before changing their email. Staff still log in with phone and password. Shown only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. | `internal/server/google.go`, `auth.go` (`signupForm`, `signup`, `accountPassword`), `web/templates/staff.html` (`gbtn`, `login`, `signup`, `forgot`, `staff_account`), migration `0011_google_signup.sql` |
 
 ## Platform and rules
 
