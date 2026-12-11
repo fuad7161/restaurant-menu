@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit ff856ad (plus uncommitted Google login) on 2026-12-07 -->
+<!-- presentation-sync: last synced at commit 2333fe7 (plus uncommitted live updates) on 2026-12-11 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -39,7 +39,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 
 | ID | Feature | Where in code |
 | --- | --- | --- |
-| K-01 | Kitchen board with New, Cooking and Ready columns, refreshing every 3 seconds. Large text and buttons; each ticket shows how long it has waited and turns amber, then red, after the limits set in Settings. | `internal/server/kitchen.go` (`boardData`, `ageClass`), `k_board` template |
+| K-01 | Kitchen board with New, Cooking and Ready columns, updating as soon as an order arrives or changes. Large text and buttons; each ticket shows how long it has waited and turns amber, then red, after the limits set in Settings. | `internal/server/kitchen.go` (`boardData`, `ageClass`), `k_board` template |
 | K-02 | Kitchen accepts an order with a ready time, or rejects it with a reason typed into an in-page dialog. | `orderAct`, `app.js` (`ask`) |
 | K-03 | Approve or decline guest change requests on accepted items. | `itemAct` |
 | K-04 | Waiter calls (waiter, water, tissue) shown on the board for waiters; mark done. | `callDone` |
@@ -111,10 +111,11 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | P-11 | Safe writes: every database write is checked, money changes (paying, closing, removing items) save in one transaction, a second tap changes nothing, and a background job tidies idle groups, old carts and calls every 10 minutes. The app keeps working when photo storage or Redis is down. | `helpers.go` (`inTx`), `maintenance.go`, `internal/storage` |
 | P-12 | Security: guest phones limited to 60 taps a minute, posts from other websites refused, strict security headers, Secure cookies on HTTPS. | `internal/server/middleware.go` |
 | P-13 | Operations: request ids and structured logs, a time limit on every request, nightly backup and restore-check commands, a busy-evening load test, and tests of the money and order rules run on every push. | `middleware.go`, `scripts/`, `cmd/loadtest`, `flow_test.go`, `.github/workflows/test.yml` |
+| P-14 | Live updates: the kitchen board, the counter and the guest screens (waiting to join, bottom bar, cart, my orders) update within a moment of a change, over one open connection per screen (Server-Sent Events), with no extra service. A guest's change reaches their table and their branch's staff; a staff change reaches the branch; nothing reaches other branches or restaurants. Screens also check once a minute, which keeps a free Render server awake while a screen is open; if the live connection can't open, they check every 3 to 4 seconds as before. | `internal/server/live.go`, `gctx`, `currentStaff`, `web/static/app.js` (`liveStart`) |
 
 ## Not built yet
 
-Online payment (bKash, Nagad, card gateway), split bill, tips, kitchen ticket printing, subscription billing, live push (screens poll every 3 to 4 seconds), allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
+Online payment (bKash, Nagad, card gateway), split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
 
 ## Removed
 

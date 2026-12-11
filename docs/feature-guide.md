@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `ff856ad` plus the uncommitted Google login (2026-12-07).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `2333fe7` plus the uncommitted live updates (2026-12-11).
 
 ---
 
@@ -70,7 +70,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 
 ## 2. Kitchen
 
-- **Kitchen board** with New, Cooking and Ready columns. It refreshes every 3 seconds, with large text and buttons.
+- **Kitchen board** with New, Cooking and Ready columns. New orders and changes appear on it within a moment, with large text and buttons.
 - Each ticket shows how long it has been waiting, and turns amber, then red, after the times set by the owner.
 - **Accept** an order with a ready time, or **Reject** it with a reason.
 - **Mark ready**, with **Undo** for one minute.
@@ -310,6 +310,7 @@ Each branch has its own settings.
 
 - **Money is exact**: amounts are stored in poisha, and prices, discounts, VAT and service charge are always worked out on the server. A dish's name and price are copied onto each order, so old bills never change.
 - **The bill belongs to a group, not a table**, so two groups at one table get separate bills.
+- **Live updates**: the kitchen board, the counter and the guests' cart, order status and bottom bar update within a moment of a change, without reloading the page. Each table hears only its own changes and its restaurant's staff actions; other restaurants never wake its screens. If the live connection fails, the screens check for changes every few seconds instead.
 - **Safe on weak internet**: a "No internet, reconnecting" banner, buttons that can't send twice, and screens that catch up when the connection is back.
 - **Fast on slow phones**: the app serves its own fonts, files are cached, and photos come in two sizes.
 - **Safe writes**: money changes are saved all at once or not at all, a second tap changes nothing, and a cleanup job runs every 10 minutes.
@@ -322,4 +323,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), split bill, tips, kitchen ticket printing, subscription billing, live push updates (screens refresh every 3 to 4 seconds instead), allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Online payment (bKash, Nagad or card through a payment gateway), split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).

@@ -57,7 +57,7 @@ Each item is marked:
 ## 4. Kitchen and staff (must)
 
 1. **Kitchen ticket printing (KOT).** Later. Needs a thermal printer to test with.
-2. **Live updates (Server-Sent Events).** Later. Polling with the Redis shortcut handled the load test well.
+2. **Live updates (Server-Sent Events).** Done. One stream per screen at `/events` (`internal/server/live.go`), scoped to the table and branch; screens reload their part on each change, check once a minute as a backup (this keeps Render's free plan awake), and fall back to 3 to 4 second polling without the stream. Details: `docs/Bosho Live updates (SSE) on the free tier.md`.
 3. **Kitchen sections.** Later.
 4. **Item-level status.** Later.
 5. **Open and close the restaurant on a schedule.** Done. A setting, "Take guest orders only during these hours", uses the opening and last-order times. Waiters can still order for a table.

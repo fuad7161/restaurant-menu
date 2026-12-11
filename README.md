@@ -79,6 +79,7 @@ internal/
     server.go           app wiring, routes, rendering
     middleware.go       request ids and logging, crash recovery, security headers, cross-site check, rate limits, time limit
     maintenance.go      background cleanup every 10 minutes
+    live.go             live updates: one Server-Sent Events stream per screen at /events, per table and branch
     audit.go            activity log
     reports.go          reports, closing report, CSV export
     models.go           shared types
@@ -98,7 +99,7 @@ internal/
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
-  static/             CSS, htmx, app.js (polling, alerts, dialogs, dish sheet), fonts, icons, staff app manifest
+  static/             CSS, htmx, app.js (live updates, polling fallback, alerts, dialogs, dish sheet), fonts, icons, staff app manifest
 Dockerfile, docker-compose.yml, Makefile, .env.example
 ```
 
@@ -152,11 +153,12 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 - Each role does only its own tasks, and the server checks it on every request (`internal/server/perm.go`). One owner per business: nobody can add, remove or reset another owner. A manager runs one branch and can't touch managers, the owner, VAT or service charge.
 - A business may have as many branches (not archived) as the platform admin allows, 3 by default. An archived branch's QR codes and staff logins stop working; its data stays.
 - Login locks for 15 minutes after 5 wrong passwords; guest phones are limited to 60 taps a minute; posts from other websites are refused.
+- Kitchen, counter and guest screens update live over Server-Sent Events (`internal/server/live.go`): a guest's change reaches their table and their branch's staff, a staff change the whole branch, and a refused request no one. Screens check once a minute as a backup, which also keeps a free Render server awake while a screen is open. Without the live connection they check every 3 to 4 seconds.
 - Every write is checked; multi-step changes (paying, closing, removing items) run in one transaction. A background job tidies idle groups, old carts and calls every 10 minutes.
 
 ## Not built yet
 
-Online payment, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). Screens refresh by polling every 3 to 4 seconds. See `docs/missing-features.md` for the full list and status.
+Online payment, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
 
 ## Contact
 
