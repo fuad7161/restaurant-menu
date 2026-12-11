@@ -87,7 +87,7 @@
 <section class="card hello">{{template "g_wait" .}}</section>
 {{template "gfoot" .}}{{end}}
 
-{{define "g_wait"}}<div id="wait"{{if not .Declined}} hx-get="/t/{{.Tok}}/wait" hx-trigger="every 3s" hx-swap="outerHTML"{{end}}>
+{{define "g_wait"}}<div id="wait"{{if not .Declined}} data-live="/events?t={{.Tok}}" hx-get="/t/{{.Tok}}/wait" hx-trigger="refresh" data-every="3" hx-swap="outerHTML"{{end}}>
 {{if .Declined}}
   <p class="warn">{{t .Lang "join_declined"}}</p>
   <a class="btn big" href="/t/{{.Tok}}">{{t .Lang "start_separate"}}</a>
@@ -211,7 +211,7 @@
 
 {{define "g_msg"}}<p class="warn">{{.}}</p>{{end}}
 
-{{define "g_bar"}}<div id="bar" class="bar" hx-get="/t/{{.Tok}}/bar?tab={{.Tab}}" hx-trigger="every 4s" hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
+{{define "g_bar"}}<div id="bar" class="bar" data-live="/events?t={{.Tok}}" hx-get="/t/{{.Tok}}/bar?tab={{.Tab}}" hx-trigger="refresh" data-every="4" hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
   {{range .Joins}}
   <div class="join" data-key="j{{.ID}}"><span><b>{{.Name}}</b> {{t $.Lang "wants_join"}}</span>
     <button class="btn sm" hx-post="/t/{{$.Tok}}/join/{{.ID}}/allow?tab={{$.Tab}}" hx-target="#bar" hx-swap="outerHTML">{{t $.Lang "allow"}}</button>
@@ -251,7 +251,7 @@
 {{template "g_bar" .}}
 {{template "gfoot" .}}{{end}}
 
-{{define "g_cartlist"}}<div id="cartlist" hx-get="/t/{{.Tok}}/cart/list" hx-trigger="every 4s [noFocus()]" hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
+{{define "g_cartlist"}}<div id="cartlist" data-live="/events?t={{.Tok}}" hx-get="/t/{{.Tok}}/cart/list" hx-trigger="refresh" data-every="4" data-typing hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
 {{if not .Cart}}
   <div class="card empty">
   <p class="muted">{{t .Lang "cart_empty"}}</p>
@@ -292,7 +292,7 @@
 {{if not .Paid}}{{template "g_bar" .}}{{end}}
 {{template "gfoot" .}}{{end}}
 
-{{define "g_live"}}<div id="live" data-ready-msg="{{t .Lang "ready_toast"}}"{{if not .Paid}} hx-get="/t/{{.Tok}}/orders/live" hx-trigger="every 4s [noFocus()]" hx-swap="outerHTML"{{end}}>
+{{define "g_live"}}<div id="live" data-ready-msg="{{t .Lang "ready_toast"}}"{{if not .Paid}} data-live="/events?t={{.Tok}}" hx-get="/t/{{.Tok}}/orders/live" hx-trigger="refresh" data-every="4" data-typing hx-swap="outerHTML"{{end}}>
 {{if .Sent}}<div class="sentbox" role="status">✓ {{.Sent}}</div>{{end}}
 {{if .Flash}}<p class="okmsg">{{.Flash}}</p>{{end}}
 {{if .Paid}}<div class="paidbox"><h1>✓ {{t .Lang "paid"}}</h1><p>{{t .Lang "thanks"}}</p>

@@ -31,6 +31,7 @@ type App struct {
 	photos *storage.Photos
 	tpl    *template.Template
 	ver    versionStore   // Redis change counter; nothing configured = no shortcut
+	live   *liveHub       // live-update streams (see live.go)
 	loc    *time.Location // restaurant-local time, used for "today" on the dashboard
 	limits *limiter       // login attempts and guest taps (see middleware.go)
 	mail   mail.Sender    // verify-email and reset-password emails (log only without RESEND_API_KEY)
@@ -47,7 +48,7 @@ func New(cfg config.Config, db *database.DB, photos *storage.Photos, ver *cache.
 	if err != nil {
 		loc = time.FixedZone("BDT", 6*3600)
 	}
-	a := &App{cfg: cfg, db: db, photos: photos, tpl: tpl, loc: loc, ver: ver, limits: newLimiter(),
+	a := &App{cfg: cfg, db: db, photos: photos, tpl: tpl, loc: loc, ver: ver, limits: newLimiter(), live: newLiveHub(),
 		mail: mail.New(mail.Settings{BrevoKey: cfg.BrevoAPIKey, SMTPHost: cfg.SMTPHost, SMTPPort: cfg.SMTPPort, SMTPUser: cfg.SMTPUser,
 			SMTPPassword: cfg.SMTPPassword, ResendKey: cfg.ResendAPIKey, From: cfg.EmailFrom})}
 	slog.Info("email sender", "via", strings.TrimPrefix(fmt.Sprintf("%T", a.mail), "*mail."))
@@ -108,6 +109,7 @@ func (a *App) Handler() http.Handler {
 		}
 		w.Write([]byte("ok"))
 	})
+	mux.HandleFunc("GET "+livePath, a.liveStream)
 	a.guestRoutes(mux)
 	a.staffRoutes(mux)
 	a.googleRoutes(mux)

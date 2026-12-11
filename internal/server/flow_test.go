@@ -24,6 +24,12 @@ import (
 // and drop it afterwards, so existing data in that database is never touched.
 func testApp(t *testing.T) (*App, *httptest.Server) {
 	t.Helper()
+	return testAppWith(t, config.Config{Demo: true})
+}
+
+// testAppWith is testApp with other settings, such as DemoBranches.
+func testAppWith(t *testing.T, cfg config.Config) (*App, *httptest.Server) {
+	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("TEST_DATABASE_URL not set")
@@ -52,7 +58,7 @@ func testApp(t *testing.T) (*App, *httptest.Server) {
 	if err := db.Migrate(); err != nil {
 		t.Fatal(err)
 	}
-	a, err := New(config.Config{Demo: true}, db, nil, nil)
+	a, err := New(cfg, db, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

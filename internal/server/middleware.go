@@ -16,12 +16,12 @@ const handlerTimeout = 20 * time.Second
 
 // protect wraps every route with the safety layers, outermost first:
 // request id and logging, crash recovery, security headers, the cross-site check, the guest
-// rate limit and the time limit.
+// rate limit and the time limit. Photo uploads and live-update streams skip the time limit.
 func (a *App) protect(next http.Handler) http.Handler {
 	timed := http.TimeoutHandler(next, handlerTimeout, "The server is busy. Please try again.")
 	return a.logRequests(recoverPanics(securityHeaders(sameOrigin(a.limitGuests(
 		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") {
+			if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") || r.URL.Path == livePath {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -41,6 +41,9 @@ func (s *statusWriter) WriteHeader(code int) {
 	}
 	s.ResponseWriter.WriteHeader(code)
 }
+
+// Unwrap lets http.ResponseController reach the real writer (flush and time limits for live streams).
+func (s *statusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
 func (s *statusWriter) Write(b []byte) (int, error) {
 	if s.status == 0 {
@@ -65,7 +68,7 @@ func (a *App) logRequests(next http.Handler) http.Handler {
 		if status == 0 { // nothing written: net/http sends 200
 			status = http.StatusOK
 		}
-		notable := status >= 500 || status == http.StatusTooManyRequests || status == http.StatusForbidden || took > 2*time.Second
+		notable := status >= 500 || status == http.StatusTooManyRequests || status == http.StatusForbidden || (took > 2*time.Second && r.URL.Path != livePath)
 		if notable || a.cfg.LogRequests {
 			ip, _ := a.clientIP(r)
 			level := slog.LevelInfo

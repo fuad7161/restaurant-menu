@@ -109,6 +109,7 @@ func (a *App) currentStaff(r *http.Request) *Staff {
 		s.EmailVerified = true
 	}
 	s.Lang = i18n.StaffLang(r)
+	noteStaffLive(r, &s) // a write here concerns this branch's screens (see live.go)
 	return &s
 }
 

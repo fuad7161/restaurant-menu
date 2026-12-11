@@ -69,17 +69,54 @@ func (a *App) poll(h http.HandlerFunc) http.HandlerFunc {
 }
 
 // bumpOnWrite bumps the change counter after every request that can change data (anything but
-// GET and HEAD). It runs after the handler, so the change is already saved in PostgreSQL.
+// GET and HEAD), and tells the live screens the request concerned (see live.go). It runs after
+// the handler, so the change is already saved in PostgreSQL.
 func (a *App) bumpOnWrite(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r)
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			a.changed()
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			next.ServeHTTP(w, r)
+			return
+		}
+		r, note := withLiveNote(r)
+		cw := &codeWriter{ResponseWriter: w}
+		next.ServeHTTP(cw, r)
+		a.ver.Bump(context.Background())
+		if cw.code < 400 { // refused or failed: nothing changed, so no screen needs to reload
+			a.live.publish(note.events()...)
 		}
 	})
 }
 
-// changed tells every refreshing screen to rebuild on its next refresh.
+// codeWriter remembers the status code a handler answered with.
+type codeWriter struct {
+	http.ResponseWriter
+	code int
+}
+
+func (c *codeWriter) WriteHeader(code int) {
+	if c.code == 0 {
+		c.code = code
+	}
+	c.ResponseWriter.WriteHeader(code)
+}
+
+func (c *codeWriter) Write(b []byte) (int, error) {
+	if c.code == 0 {
+		c.code = http.StatusOK
+	}
+	return c.ResponseWriter.Write(b)
+}
+
+func (c *codeWriter) Unwrap() http.ResponseWriter { return c.ResponseWriter }
+
+// changed tells every refreshing screen, in every branch, to rebuild (background cleanup).
 func (a *App) changed() {
 	a.ver.Bump(context.Background())
+	a.live.publish(liveTopic{})
+}
+
+// changedAt is changed for one table of one branch.
+func (a *App) changedAt(branch, table int64) {
+	a.ver.Bump(context.Background())
+	a.live.publish(liveTopic{branch, table})
 }

@@ -1,5 +1,5 @@
-// Polling pauses while someone is typing or answering a question, so a refresh never wipes a
-// half-written note or the button a dialog is about.
+// Refreshes of screens marked data-typing pause while someone is typing or answering a question,
+// so a refresh never wipes a half-written note or the button a dialog is about.
 function noFocus() {
   if (document.querySelector('dialog[open]')) return false;
   var a = document.activeElement;
@@ -46,6 +46,79 @@ document.addEventListener('pointerdown', function () {
     try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* no sound */ }
   }
 }, { once: true });
+
+// ---------- live updates ----------
+// Screens that refresh themselves carry data-live (their stream: a guest's table,
+// /events?t=<token>, or staff's branch, /events), data-every (seconds between checks without
+// the stream) and data-typing (wait while someone types). This code decides when each reloads and
+// fires "refresh" on it (hx-trigger="refresh"). htmx's own trigger filters ("every 3s [...]")
+// can't be used: they need eval, which the page's security policy forbids, and htmx then
+// ignores the filter.
+//
+// With the stream open, a screen reloads when the server says something changed (see live.go),
+// and once a minute as a backup, which also keeps Render's free plan awake. Without it (old
+// browser, refused, reconnecting) it checks every data-every seconds as before.
+var liveStream = null, liveOpen = false, liveWasOpen = false, liveLast = {}, liveMissed = {}, liveWaitUntil = 0;
+function liveEls() { return document.querySelectorAll('[data-live]'); }
+function liveRefresh(el) {
+  if (el.hasAttribute('data-typing') && !noFocus()) { liveMissed[el.id] = true; return; }
+  delete liveMissed[el.id];
+  liveLast[el.id] = Date.now();
+  htmx.trigger(el, 'refresh');
+}
+function liveFire() { liveEls().forEach(liveRefresh); }
+setInterval(function () {
+  var now = Date.now();
+  liveEls().forEach(function (el) {
+    var last = liveLast[el.id];
+    if (last === undefined) { liveLast[el.id] = now; return; } // just shown: count from now
+    var every = liveOpen ? 60000 : (+el.dataset.every || 4) * 1000;
+    if (now - last >= every) liveRefresh(el);
+  });
+}, 1000);
+function liveStart() {
+  var el = document.querySelector('[data-live]');
+  if (liveStream || !el || !window.EventSource || Date.now() < liveWaitUntil) return;
+  liveStream = new EventSource(el.getAttribute('data-live'));
+  // On a reconnect (dropped connection, deploy, coming back to the page): catch up on anything
+  // that changed while the stream was closed. Not on the first connect: the page was just built,
+  // and a change in the moment before the stream opened shows with the next change or the
+  // one-minute check.
+  liveStream.onopen = function () {
+    liveOpen = true;
+    if (liveWasOpen) liveFire();
+    liveWasOpen = true;
+  };
+  liveStream.onmessage = liveFire;
+  liveStream.onerror = function () {
+    liveOpen = false;
+    if (liveStream && liveStream.readyState === EventSource.CLOSED) { // refused: try again in a minute
+      liveStream = null;
+      liveWaitUntil = Date.now() + 60000;
+      setTimeout(liveStart, 60000);
+    }
+  };
+}
+function liveStop() {
+  if (liveStream) liveStream.close();
+  liveStream = null;
+  liveOpen = false;
+}
+document.addEventListener('DOMContentLoaded', liveStart);
+document.addEventListener('htmx:load', liveStart);
+// Leaving the page closes the stream (it would otherwise hold a connection, and keep the page out
+// of the back/forward cache); coming back opens it again and catches up.
+window.addEventListener('pagehide', liveStop);
+window.addEventListener('pageshow', function (e) { if (e.persisted) liveStart(); });
+// A screen that skipped a change because someone was typing catches up when they stop.
+function liveCatchUp() {
+  setTimeout(function () {
+    if (!noFocus()) return;
+    liveEls().forEach(function (el) { if (liveMissed[el.id]) liveRefresh(el); });
+  });
+}
+document.addEventListener('focusout', liveCatchUp);
+document.addEventListener('close', liveCatchUp, true); // a dialog closed
 
 // ---------- polling without flicker ----------
 // The server sends a hash of each refreshed fragment (X-Hash); we send it back (X-Seen) and the

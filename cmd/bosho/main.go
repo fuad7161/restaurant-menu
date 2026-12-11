@@ -66,7 +66,7 @@ func main() {
 	}
 
 	// Generous read time for photo uploads on slow mobile data; handlers themselves are limited
-	// to 20 seconds (server.handlerTimeout).
+	// to 20 seconds (server.handlerTimeout). Live-update streams lift both limits for themselves.
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           app.Handler(),
@@ -80,6 +80,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	go app.Maintain(ctx)
+	srv.RegisterOnShutdown(app.CloseLive) // live-update streams would otherwise hold up the shutdown
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)

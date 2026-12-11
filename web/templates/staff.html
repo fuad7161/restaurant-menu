@@ -522,7 +522,7 @@
 {{template "k_board" .}}
 {{template "sfoot" .}}{{end}}
 
-{{define "k_board"}}{{$L := .Staff.Lang}}<div id="board" class="board" data-alert="{{.Alert}}" hx-get="/staff/kitchen/board" hx-trigger="every 3s [noFocus()]" hx-swap="outerHTML">
+{{define "k_board"}}{{$L := .Staff.Lang}}<div id="board" class="board" data-alert="{{.Alert}}" data-live="/events" hx-get="/staff/kitchen/board" hx-trigger="refresh" data-every="3" data-typing hx-swap="outerHTML">
 {{if or .Calls .Changes}}
 <section class="strip">
   {{if $.Staff.Can "call.done"}}{{range .Calls}}
@@ -595,7 +595,7 @@
 {{template "c_list" .}}
 {{template "sfoot" .}}{{end}}
 
-{{define "c_list"}}{{$L := .Staff.Lang}}<div id="bills" data-alert="{{.Alert}}" hx-get="/staff/counter/list" hx-trigger="every 4s" hx-swap="outerHTML">
+{{define "c_list"}}{{$L := .Staff.Lang}}<div id="bills" data-alert="{{.Alert}}" data-live="/events" hx-get="/staff/counter/list" hx-trigger="refresh" data-every="4" hx-swap="outerHTML">
 {{if not .Bills}}<div class="empty card"><p>{{t $L "s_no_bills"}}</p><p class="muted">{{t $L "s_no_bills_help"}}</p></div>{{end}}
 <div class="cgrid">
 {{range .Bills}}

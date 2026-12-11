@@ -158,13 +158,14 @@ func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
 		return nil, false
 	}
 	c.Dev = deviceToken(w, r)
+	noteLive(r, c.R.ID, c.Tbl.ID) // a write here concerns this table's screens and its branch's staff
 	// Expire abandoned sessions that never ordered anything. This is the one write a GET makes,
 	// so it tells the refreshing screens itself (POSTs are covered by bumpOnWrite).
 	if res, err := a.db.Exec(`UPDATE table_sessions SET status='closed', closed_at=? WHERE table_id=? AND status='open' AND last_activity<?
 		AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.session_id=table_sessions.id AND o.status NOT IN ('rejected','cancelled'))`,
 		now(), c.Tbl.ID, now()-sessionIdle); err == nil {
 		if n, _ := res.RowsAffected(); n > 0 {
-			a.changed()
+			a.changedAt(c.R.ID, c.Tbl.ID)
 		}
 	}
 
