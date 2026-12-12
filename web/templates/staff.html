@@ -1,11 +1,29 @@
 {{define "phead"}}<!doctype html>
-{{$c := ""}}{{$l := "en"}}{{if .}}{{with .Staff}}{{$c = .R.Color}}{{$l = .Lang}}{{end}}{{end}}
+{{$c := ""}}{{$l := "en"}}{{if .}}{{with .Staff}}{{$c = .R.Color}}{{$l = .Lang}}{{end}}{{with .SEO}}{{$l = .Lang}}{{end}}{{end}}
 <html lang="{{$l}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="{{themecolor $c}}">
-<title>{{if .}}{{with .Staff}}{{.R.DisplayName}} · {{end}}{{end}}Bosho</title>
+{{if .}}{{with .SEO}}<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<link rel="canonical" href="{{.Canonical}}">
+<link rel="alternate" hreflang="en" href="{{.AltEn}}">
+<link rel="alternate" hreflang="bn" href="{{.AltBn}}">
+<link rel="alternate" hreflang="x-default" href="{{.AltEn}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bosho">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:url" content="{{.Canonical}}">
+<meta property="og:image" content="{{.Image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bosho: QR menu and table ordering for restaurants">
+<meta property="og:locale" content="{{.LocaleOG}}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{.JSONLD}}</script>
+{{else}}<title>{{with .Staff}}{{.R.DisplayName}} · {{end}}Bosho</title>{{end}}{{else}}<title>Bosho</title>{{end}}
 {{$logo := ""}}{{if .}}{{with .Staff}}{{$logo = .R.Logo}}{{end}}{{end}}{{template "icons" $logo}}
 {{if .}}{{with .Staff}}<link rel="manifest" href="{{asset "manifest.webmanifest"}}">
 <meta name="apple-mobile-web-app-capable" content="yes">{{end}}{{end}}
@@ -24,7 +42,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="{{asset "img/favicon-64.png"}}">
 {{end}}<link rel="apple-touch-icon" href="{{asset "img/icon-192.png"}}">{{end}}
 
-{{define "home"}}{{template "phead"}}{{$c := contact}}
+{{define "home"}}{{template "phead" .}}{{$c := contact}}{{$h := .H}}
 <body class="plain">
 <div class="contactbar">
   <div class="contactbar-in">
@@ -40,28 +58,30 @@
   <header class="topnav">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
     <nav class="links" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#plans">Plans</a>
-      <a href="#refer">Refer &amp; earn</a>
-      <a href="#contact">Contact</a>
-      <a href="/login">Staff login</a>
+      <a href="#how">{{$h.nav_how}}</a>
+      <a href="#features">{{$h.nav_features}}</a>
+      <a href="#plans">{{$h.nav_plans}}</a>
+      <a href="#faq">{{$h.nav_faq}}</a>
+      <a href="#refer">{{$h.nav_refer}}</a>
+      <a href="#contact">{{$h.nav_contact}}</a>
+      <a href="/login">{{$h.nav_login}}</a>
     </nav>
-    <a class="btn" href="/signup">Get started</a>
+    <a class="langlink" href="{{$h.lang_href}}" hreflang="{{if eq .Lang "bn"}}en{{else}}bn{{end}}" lang="{{if eq .Lang "bn"}}en{{else}}bn{{end}}" aria-label="{{$h.lang_switch_label}}">{{$h.lang_switch}}</a>
+    <a class="btn" href="/signup">{{$h.get_started}}</a>
   </header>
 
   <section class="hero">
     <div>
-      <span class="kicker">QR table ordering for restaurants</span>
-      <h1>Guests order from the table. Your staff focus on the food.</h1>
-      <p class="lead">Every table gets a QR code. Guests order from their own phone in Bangla or English, watch their food get ready and ask for the bill. No app to install.</p>
+      <span class="kicker">{{$h.kicker}}</span>
+      <h1>{{$h.h1}}</h1>
+      <p class="lead">{{$h.lead}}</p>
       <div class="ctas">
-        <a class="btn" href="/signup">Set up your restaurant, free</a>
-        <a class="btn ghost" href="/login">Staff login</a>
+        <a class="btn" href="/signup">{{$h.cta_signup}}</a>
+        <a class="btn ghost" href="/login">{{$h.cta_login}}</a>
       </div>
     </div>
     {{/* Hero showcase: five illustrated scenes take turns in the card (CSS only; see "Hero showcase" in app.css). */}}
-    <div class="showcase" role="img" aria-label="How Bosho works: a guest scans the table QR, orders from the menu, the kitchen cooks, the waiter brings the food, and the guest pays.">
+    <div class="showcase" role="img" aria-label="{{$h.showcase}}">
       <svg width="0" height="0" class="sc-defs" aria-hidden="true">
         <symbol id="sc-qr" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1z" fill="#111827"/></symbol>
         <linearGradient id="sc-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99566"/><stop offset="1" stop-color="#a06a3a"/></linearGradient>
@@ -233,73 +253,75 @@
   <section class="refer" id="refer" aria-labelledby="refer-h">
     <div class="refer-in">
       <div class="refer-text">
-        <span class="kicker">Refer &amp; earn</span>
-        <h2 id="refer-h">Know a restaurant? Earn <b class="refer-amt">৳500</b></h2>
-        <p>Email us a restaurant that could use Bosho. When its setup is complete, we send you ৳500.</p>
+        <span class="kicker">{{$h.refer_kicker}}</span>
+        <h2 id="refer-h">{{$h.refer_h}}</h2>
+        <p>{{$h.refer_p}}</p>
         <ol class="refer-steps">
-          <li><b>Email us</b> the restaurant's name and area, the owner's name and phone, and your own phone number.</li>
-          <li><b>We set them up</b>: menu, tables and QR cards.</li>
-          <li><b>You get ৳500</b> as soon as their setup is complete.</li>
+          <li>{{$h.refer_1}}</li>
+          <li>{{$h.refer_2}}</li>
+          <li>{{$h.refer_3}}</li>
         </ol>
-        <p class="refer-note">One reward per restaurant, to the first person who refers it.</p>
+        <p class="refer-note">{{$h.refer_note}}</p>
       </div>
-      <a class="btn refer-btn" href="mailto:{{$c.Email}}?subject=Referral%3A%20a%20restaurant%20for%20Bosho&amp;body=Restaurant%20name%3A%0AArea%3A%0AOwner%27s%20name%20and%20phone%3A%0A%0AMy%20name%3A%0AMy%20phone%20%28to%20receive%20the%20500%20taka%29%3A%0A">{{template "ci_mail"}}<span>Email a referral</span></a>
+      <a class="btn refer-btn" href="mailto:{{$c.Email}}?subject=Referral%3A%20a%20restaurant%20for%20Bosho&amp;body=Restaurant%20name%3A%0AArea%3A%0AOwner%27s%20name%20and%20phone%3A%0A%0AMy%20name%3A%0AMy%20phone%20%28to%20receive%20the%20500%20taka%29%3A%0A">{{template "ci_mail"}}<span>{{$h.refer_btn}}</span></a>
     </div>
   </section>
 
   <section class="section" id="how" aria-labelledby="how-h">
-    <h2 id="how-h">How it works</h2>
-    <p class="lead">Four steps from sitting down to paying.</p>
+    <h2 id="how-h">{{$h.how_h}}</h2>
+    <p class="lead">{{$h.how_lead}}</p>
     <div class="how">
-      <div class="card"><span class="num">1</span><h3>Scan the table</h3><p>Every table has its own printed QR code. The menu opens in the phone's browser.</p></div>
-      <div class="card"><span class="num">2</span><h3>Order together</h3><p>Friends at one table share one cart, each from their own phone.</p></div>
-      <div class="card"><span class="num">3</span><h3>Kitchen cooks</h3><p>Orders appear on the kitchen tablet with a sound. Guests see a live ready time.</p></div>
-      <div class="card"><span class="num">4</span><h3>Pay and review</h3><p>Guests ask for the bill and pay cash, bKash, Nagad or card at the table.</p></div>
+      <div class="card"><span class="num">{{if eq .Lang "bn"}}১{{else}}1{{end}}</span><h3>{{$h.how1_h}}</h3><p>{{$h.how1_p}}</p></div>
+      <div class="card"><span class="num">{{if eq .Lang "bn"}}২{{else}}2{{end}}</span><h3>{{$h.how2_h}}</h3><p>{{$h.how2_p}}</p></div>
+      <div class="card"><span class="num">{{if eq .Lang "bn"}}৩{{else}}3{{end}}</span><h3>{{$h.how3_h}}</h3><p>{{$h.how3_p}}</p></div>
+      <div class="card"><span class="num">{{if eq .Lang "bn"}}৪{{else}}4{{end}}</span><h3>{{$h.how4_h}}</h3><p>{{$h.how4_p}}</p></div>
     </div>
   </section>
 
   <section class="section" id="features" aria-labelledby="feat-h">
-    <h2 id="feat-h">Built for busy restaurants</h2>
-    <p class="lead">Everything runs in the browser on the phones and tablets you already have.</p>
+    <h2 id="feat-h">{{$h.feat_h}}</h2>
+    <p class="lead">{{$h.feat_lead}}</p>
     <div class="feats">
-      <div class="card feat"><h3>Bangla and English</h3><p>Guests switch language at any time. Staff screens work in both too.</p></div>
-      <div class="card feat"><h3>Kitchen screen</h3><p>New, cooking and ready columns, with tickets that change colour as they wait.</p></div>
-      <div class="card feat"><h3>No fake orders</h3><p>Staff accept each order, and ordering can be limited to your Wi-Fi.</p></div>
-      <div class="card feat"><h3>Clear bills</h3><p>VAT and service charge shown up front, and a receipt guests can keep.</p></div>
-      <div class="card feat"><h3>Reports</h3><p>Sales by day, dish and hour, a closing report and CSV export.</p></div>
-      <div class="card feat"><h3>Your brand</h3><p>Your logo and colour on every screen and every printed QR card.</p></div>
+      <div class="card feat"><h3>{{$h.f1_h}}</h3><p>{{$h.f1_p}}</p></div>
+      <div class="card feat"><h3>{{$h.f2_h}}</h3><p>{{$h.f2_p}}</p></div>
+      <div class="card feat"><h3>{{$h.f3_h}}</h3><p>{{$h.f3_p}}</p></div>
+      <div class="card feat"><h3>{{$h.f4_h}}</h3><p>{{$h.f4_p}}</p></div>
+      <div class="card feat"><h3>{{$h.f5_h}}</h3><p>{{$h.f5_p}}</p></div>
+      <div class="card feat"><h3>{{$h.f6_h}}</h3><p>{{$h.f6_p}}</p></div>
     </div>
   </section>
 
   <section class="section" id="plans" aria-labelledby="plans-h">
-    <h2 id="plans-h">Plans</h2>
-    <p class="lead">Every plan has every feature. They differ only in how many dishes and branches you can add.</p>
+    <h2 id="plans-h">{{$h.plans_h}}</h2>
+    <p class="lead">{{$h.plans_lead}}</p>
     <div class="plans">
-      {{range plans}}<div class="card plan{{if eq .Key "pro"}} plan-mid{{end}}">
+      {{range .Plans}}<div class="card plan{{if .Mid}} plan-mid{{end}}">
         <h3>{{.Name}}</h3>
-        <p class="plan-for">{{if eq .Key "free"}}To get started{{else if eq .Key "pro"}}For a growing restaurant{{else}}For restaurant chains{{end}}</p>
-        <ul>
-          <li><b>{{if .Dishes}}Up to {{.Dishes}} dishes{{else}}Unlimited dishes{{end}}</b></li>
-          <li><b>{{if .Branches}}{{.Branches}} {{if eq .Branches 1}}branch{{else}}branches{{end}}{{else}}Unlimited branches{{end}}</b></li>
-          <li>QR ordering, kitchen screen, bills and reports</li>
-          <li>Unlimited tables, staff and orders</li>
-        </ul>
-        {{if eq .Key "free"}}<a class="btn" href="/signup">Start free</a>
-        {{else}}<a class="btn ghost" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">Ask us about {{.Name}}</a>{{end}}
+        <p class="plan-for">{{.For}}</p>
+        <ul>{{range $i, $l := .Lines}}<li>{{if lt $i 2}}<b>{{$l}}</b>{{else}}{{$l}}{{end}}</li>{{end}}</ul>
+        <a class="btn{{if not .Free}} ghost{{end}}" href="{{.Href}}"{{if .External}} rel="noopener" target="_blank"{{end}}>{{.CTA}}</a>
       </div>{{end}}
     </div>
-    <p class="muted plan-note">Contact us to move up: once you have paid, we switch your restaurant to the new plan. Nothing on your menu is ever removed if a plan ends.</p>
+    <p class="muted plan-note">{{$h.plans_note}}</p>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">{{$h.faq_h}}</h2>
+    <p class="lead">{{$h.faq_lead}}</p>
+    <div class="faq">
+      {{range .FAQ}}<details class="card"><summary><h3>{{.Q}}</h3></summary><p>{{.A}}</p></details>{{end}}
+    </div>
   </section>
 
   <section class="section band" aria-labelledby="band-h">
-    <h2 id="band-h">Ready in ten minutes</h2>
-    <p>Add your menu, print the QR cards and put them on the tables.</p>
-    <a class="btn" href="/signup">Create your restaurant</a>
+    <h2 id="band-h">{{$h.band_h}}</h2>
+    <p>{{$h.band_p}}</p>
+    <a class="btn" href="/signup">{{$h.band_btn}}</a>
   </section>
 
   <section class="section" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Contact us</h2>
-    <p class="lead">Want a free demo at your restaurant, or help setting up? Call, WhatsApp, email or message us on Facebook.</p>
+    <h2 id="contact-h">{{$h.contact_h}}</h2>
+    <p class="lead">{{$h.contact_lead}}</p>
     <div class="contacticons">
       <a class="ci" href="tel:{{$c.Phone}}" aria-label="Call {{$c.Phone}}" title="Call {{$c.Phone}}">{{template "ci_phone"}}</a>
       <a class="ci wa" href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp {{$c.Phone}}" title="WhatsApp {{$c.Phone}}">{{template "ci_whatsapp"}}</a>
@@ -316,7 +338,7 @@
         <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp" title="WhatsApp">{{template "ci_whatsapp"}}</a>
       </span>
     </div>
-    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#features">Features</a><a href="#refer">Refer &amp; earn</a><a href="#contact">Contact</a><a href="/login">Staff login</a><a href="/signup">Sign up</a></nav>
+    <nav aria-label="Footer"><a href="#how">{{$h.nav_how}}</a><a href="#features">{{$h.nav_features}}</a><a href="#plans">{{$h.nav_plans}}</a><a href="#faq">{{$h.nav_faq}}</a><a href="#refer">{{$h.nav_refer}}</a><a href="#contact">{{$h.nav_contact}}</a><a href="/login">{{$h.nav_login}}</a><a href="/signup">{{$h.foot_signup}}</a><a href="{{$h.lang_href}}" lang="{{if eq .Lang "bn"}}en{{else}}bn{{end}}">{{$h.lang_switch}}</a></nav>
   </footer>
 </main>
 </body></html>{{end}}

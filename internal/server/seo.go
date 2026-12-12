@@ -1,0 +1,352 @@
+package server
+
+import (
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"net/http"
+	"strings"
+)
+
+// The public home page in English (/) and Bangla (/bn), and what search engines and AI search
+// tools read: robots.txt, sitemap.xml, llms.txt, the title, description, link previews and
+// structured data (JSON-LD). Every other page is marked noindex (see indexable).
+
+// indexable reports whether search engines may list this path. Everything else (guest table
+// links, staff, owner and admin pages, login, signup) gets "X-Robots-Tag: noindex".
+func indexable(path string) bool {
+	switch path {
+	case "/", "/bn", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico":
+		return true
+	}
+	return strings.HasPrefix(path, "/static/")
+}
+
+func (a *App) seoRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /bn", func(w http.ResponseWriter, r *http.Request) {
+		if a.goInside(w, r) {
+			return
+		}
+		a.render(w, "home", a.homeData(r, "bn"))
+	})
+	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		fmt.Fprintf(w, robotsTxt, a.base(r))
+	})
+	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		b := a.base(r)
+		fmt.Fprintf(w, sitemapXML, b, b, b, b, b, b, b, b)
+	})
+	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Write([]byte(a.llmsTxt(r)))
+	})
+}
+
+// robotsTxt: the "*" group covers every crawler, AI search ones (GPTBot, ClaudeBot,
+// PerplexityBot, Google-Extended) included, so they may read the public pages too.
+const robotsTxt = `User-agent: *
+Allow: /
+Disallow: /t/
+Disallow: /staff
+Disallow: /owner
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot
+Disallow: /reset
+Disallow: /verify-email
+Disallow: /auth/
+Disallow: /events
+Disallow: /uploads/
+Disallow: /icon/
+
+Sitemap: %s/sitemap.xml
+`
+
+const sitemapXML = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>%s/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="%s/"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="%s/bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="%s/"/>
+  </url>
+  <url>
+    <loc>%s/bn</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="%s/"/>
+    <xhtml:link rel="alternate" hreflang="bn" href="%s/bn"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="%s/"/>
+  </url>
+</urlset>
+`
+
+// SEO is what a public page puts in its <head> (see "phead").
+type SEO struct {
+	Lang, Title, Description string
+	Canonical, AltEn, AltBn  string // absolute addresses
+	Image                    string // absolute address of the 1200×630 link-preview picture
+	LocaleOG                 string // en_US or bn_BD
+	JSONLD                   template.JS
+}
+
+type faqItem struct{ Q, A string }
+
+type homePlanCard struct {
+	Name, For string
+	Lines     []string
+	CTA, Href string
+	Free, Mid bool
+	External  bool
+}
+
+// homeData is everything the home template needs in one language.
+func (a *App) homeData(r *http.Request, lang string) M {
+	b := a.base(r)
+	t := homeText[lang]
+	faq := homeFAQ[lang]
+	page := b + "/"
+	if lang == "bn" {
+		page = b + "/bn"
+	}
+	seo := SEO{Lang: lang, Title: string(t["title"]), Description: string(t["description"]),
+		Canonical: page, AltEn: b + "/", AltBn: b + "/bn", Image: b + asset("img/og.png"), LocaleOG: "en_US"}
+	if lang == "bn" {
+		seo.LocaleOG = "bn_BD"
+	}
+	seo.JSONLD = jsonLD(b, page, lang, seo.Description, faq)
+	return M{"SEO": seo, "H": t, "FAQ": faq, "Plans": homePlans(lang), "Lang": lang}
+}
+
+// homePlans turns the plans (plans.go) into the home page's cards, so the page always shows the
+// limits the code enforces.
+func homePlans(lang string) []homePlanCard {
+	t := homeText[lang]
+	var out []homePlanCard
+	for _, p := range plans {
+		c := homePlanCard{Name: p.Name, Free: p.Key == freePlan.Key, Mid: p.Key == "pro"}
+		c.For = string(t["plan_for_"+p.Key])
+		if p.Dishes > 0 {
+			c.Lines = append(c.Lines, fmt.Sprintf(string(t["plan_dishes_upto"]), num(lang, p.Dishes)))
+		} else {
+			c.Lines = append(c.Lines, string(t["plan_dishes_unl"]))
+		}
+		switch p.Branches {
+		case 0:
+			c.Lines = append(c.Lines, string(t["plan_branches_unl"]))
+		case 1:
+			c.Lines = append(c.Lines, string(t["plan_branch_1"]))
+		default:
+			c.Lines = append(c.Lines, fmt.Sprintf(string(t["plan_branches_n"]), num(lang, p.Branches)))
+		}
+		c.Lines = append(c.Lines, string(t["plan_feat1"]), string(t["plan_feat2"]))
+		if c.Free {
+			c.CTA, c.Href = string(t["plan_start"]), "/signup"
+		} else {
+			c.CTA, c.Href, c.External = fmt.Sprintf(string(t["plan_ask"]), p.Name), contact.WhatsApp, true
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// num writes a number in Bangla digits on the Bangla page.
+func num(lang string, n int) string {
+	s := fmt.Sprint(n)
+	if lang != "bn" {
+		return s
+	}
+	return strings.NewReplacer("0", "০", "1", "১", "2", "২", "3", "৩", "4", "৪", "5", "৫", "6", "৬", "7", "৭", "8", "৮", "9", "৯").Replace(s)
+}
+
+// jsonLD describes Bosho for search engines and AI tools: the organisation, the website, the
+// app with its free plan, and the questions and answers shown on the page.
+func jsonLD(base, page, lang, desc string, faq []faqItem) template.JS {
+	org := map[string]any{
+		"@type": "Organization", "@id": base + "/#org", "name": "Bosho", "alternateName": "বসো",
+		"url": base + "/", "logo": base + asset("img/icon-512.png"), "email": contact.Email, "telephone": contact.Phone,
+		"sameAs": []string{contact.Facebook},
+		"contactPoint": map[string]any{"@type": "ContactPoint", "telephone": contact.Phone, "email": contact.Email,
+			"contactType": "sales", "areaServed": "BD", "availableLanguage": []string{"en", "bn"}},
+	}
+	site := map[string]any{"@type": "WebSite", "@id": base + "/#website", "name": "Bosho", "url": base + "/",
+		"inLanguage": []string{"en", "bn"}, "publisher": map[string]string{"@id": base + "/#org"}}
+	app := map[string]any{
+		"@type": "SoftwareApplication", "name": "Bosho", "url": page, "description": desc,
+		"applicationCategory": "BusinessApplication", "applicationSubCategory": "Restaurant QR menu and table ordering",
+		"operatingSystem": "Web browser (Android, iPhone, Windows, Mac)", "inLanguage": []string{"bn", "en"},
+		"areaServed": map[string]string{"@type": "Country", "name": "Bangladesh"},
+		"publisher":  map[string]string{"@id": base + "/#org"},
+		"offers": map[string]any{"@type": "Offer", "name": "Free plan", "price": "0", "priceCurrency": "BDT",
+			"description": fmt.Sprintf("Every feature, up to %d dishes and %d branch", freePlan.Dishes, freePlan.Branches)},
+	}
+	var qa []map[string]any
+	for _, f := range faq {
+		qa = append(qa, map[string]any{"@type": "Question", "name": f.Q,
+			"acceptedAnswer": map[string]string{"@type": "Answer", "text": f.A}})
+	}
+	faqPage := map[string]any{"@type": "FAQPage", "@id": page + "#faq", "inLanguage": lang, "mainEntity": qa}
+	out, _ := json.Marshal(map[string]any{"@context": "https://schema.org", "@graph": []any{org, site, app, faqPage}})
+	return template.JS(out) // json.Marshal escapes <, > and &, so this can't close the script tag
+}
+
+// llmsTxt is a plain summary of Bosho for AI tools (https://llmstxt.org).
+func (a *App) llmsTxt(r *http.Request) string {
+	b := a.base(r)
+	var plansText strings.Builder
+	for _, c := range homePlans("en") {
+		fmt.Fprintf(&plansText, "- %s (%s): %s\n", c.Name, strings.ToLower(c.For), strings.Join(c.Lines[:2], ", "))
+	}
+	var faq strings.Builder
+	for _, f := range homeFAQ["en"] {
+		fmt.Fprintf(&faq, "### %s\n%s\n\n", f.Q, f.A)
+	}
+	return fmt.Sprintf(`# Bosho
+
+> Bosho (বসো) is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code; guests scan it, read the menu in Bangla or English, order from their own phone and ask for the bill. Orders go to a kitchen screen. It runs in the web browser, with no app to install.
+
+## What it does
+- Guests: menu with photos, options and search; one shared cart per table; live order status and ready time; call a waiter; bill with VAT and service charge; receipt and review.
+- Kitchen and waiters: a kitchen screen with new, cooking and ready columns and sound alerts; waiters order for guests who don't scan; sold-out list.
+- Cashier: open bills, mark paid (cash, bKash, Nagad or card, recorded by staff), printed bill and receipt with BIN and invoice number, closing report.
+- Owner: menu editor, tables and printable branded QR cards, staff accounts with roles (manager, kitchen, waiter, cashier), reports with CSV export, activity log, several branches with combined reports.
+- Online payment inside Bosho is not built yet: guests pay at the table or counter.
+
+## Plans
+%s
+Every plan has every feature. Contact Bosho for Pro and Business prices.
+
+## Questions
+%s## Links
+- Home (English): %s/
+- Home (Bangla): %s/bn
+- Sign up: %s/signup
+- Facebook: %s
+
+## Contact
+- Phone and WhatsApp: %s
+- Email: %s
+`, plansText.String(), faq.String(), b, b, b, contact.Facebook, contact.Phone, contact.Email)
+}
+
+// homeText is the home page's text in English and Bangla. Both maps must have the same keys
+// (seo_test.go checks).
+var homeText = map[string]map[string]template.HTML{
+	"en": {
+		"title":       "Bosho – QR Menu & Table Ordering for Restaurants in Bangladesh",
+		"description": "Guests scan a QR code at the table, order from their phone in Bangla or English and ask for the bill. Kitchen screen, bills with VAT, reports. Free up to 100 dishes.",
+		"lang_switch": "বাংলা", "lang_href": "/bn", "lang_switch_label": "বাংলায় পড়ুন",
+		"nav_how": "How it works", "nav_features": "Features", "nav_plans": "Plans", "nav_faq": "FAQ",
+		"nav_refer": "Refer &amp; earn", "nav_contact": "Contact", "nav_login": "Staff login", "get_started": "Get started",
+		"kicker":     "QR menu and table ordering for restaurants in Bangladesh",
+		"h1":         "Guests order from the table. Your staff focus on the food.",
+		"lead":       "Every table gets a QR code. Guests order from their own phone in Bangla or English, watch their food get ready and ask for the bill. No app to install.",
+		"cta_signup": "Set up your restaurant, free", "cta_login": "Staff login",
+		"showcase":     "How Bosho works: a guest scans the table QR, orders from the menu, the kitchen cooks, the waiter brings the food, and the guest pays.",
+		"refer_kicker": "Refer &amp; earn",
+		"refer_h":      `Know a restaurant? Earn <b class="refer-amt">৳500</b>`,
+		"refer_p":      "Email us a restaurant that could use Bosho. When its setup is complete, we send you ৳500.",
+		"refer_1":      "<b>Email us</b> the restaurant's name and area, the owner's name and phone, and your own phone number.",
+		"refer_2":      "<b>We set them up</b>: menu, tables and QR cards.",
+		"refer_3":      "<b>You get ৳500</b> as soon as their setup is complete.",
+		"refer_note":   "One reward per restaurant, to the first person who refers it.",
+		"refer_btn":    "Email a referral",
+		"how_h":        "How it works", "how_lead": "Four steps from sitting down to paying.",
+		"how1_h": "Scan the table", "how1_p": "Every table has its own printed QR code. The digital menu opens in the phone's browser.",
+		"how2_h": "Order together", "how2_p": "Friends at one table share one cart, each from their own phone.",
+		"how3_h": "Kitchen cooks", "how3_p": "Orders appear on the kitchen tablet with a sound. Guests see a live ready time.",
+		"how4_h": "Pay and review", "how4_p": "Guests ask for the bill and pay cash, bKash, Nagad or card at the table.",
+		"feat_h": "Built for busy restaurants", "feat_lead": "Everything runs in the browser on the phones and tablets you already have.",
+		"f1_h": "Bangla and English", "f1_p": "Guests switch language at any time. Staff screens work in both too.",
+		"f2_h": "Kitchen screen", "f2_p": "New, cooking and ready columns, with tickets that change colour as they wait.",
+		"f3_h": "No fake orders", "f3_p": "Staff accept each order, and ordering can be limited to your Wi-Fi.",
+		"f4_h": "Clear bills", "f4_p": "VAT and service charge shown up front, with your BIN and invoice number on bills and receipts.",
+		"f5_h": "Reports", "f5_p": "Sales by day, dish and hour, a closing report and CSV export.",
+		"f6_h": "Your brand", "f6_p": "Your logo and colour on every screen and every printed QR card.",
+		"plans_h": "Plans", "plans_lead": "Every plan has every feature. They differ only in how many dishes and branches you can add.",
+		"plan_for_free": "To get started", "plan_for_pro": "For a growing restaurant", "plan_for_business": "For restaurant chains",
+		"plan_dishes_upto": "Up to %s dishes", "plan_dishes_unl": "Unlimited dishes",
+		"plan_branch_1": "1 branch", "plan_branches_n": "%s branches", "plan_branches_unl": "Unlimited branches",
+		"plan_feat1": "QR ordering, kitchen screen, bills and reports", "plan_feat2": "Unlimited tables, staff and orders",
+		"plan_start": "Start free", "plan_ask": "Ask us about %s",
+		"plans_note": "Contact us to move up: once you have paid, we switch your restaurant to the new plan. Nothing on your menu is ever removed if a plan ends.",
+		"faq_h":      "Questions restaurant owners ask", "faq_lead": "Something else? Call or WhatsApp us.",
+		"band_h": "Ready in ten minutes", "band_p": "Add your menu, print the QR cards and put them on the tables.", "band_btn": "Create your restaurant",
+		"contact_h": "Contact us", "contact_lead": "Want a free demo at your restaurant, or help setting up? Call, WhatsApp, email or message us on Facebook.",
+		"foot_signup": "Sign up",
+	},
+	"bn": {
+		"title":       "বসো (Bosho) – রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার সিস্টেম",
+		"description": "টেবিলে বসে QR কোড স্ক্যান করে অতিথিরা নিজের ফোন থেকে বাংলা বা ইংরেজিতে অর্ডার দেন ও বিল চান। কিচেন স্ক্রিন, ভ্যাটসহ বিল, রিপোর্ট। ১০০টি খাবার পর্যন্ত ফ্রি।",
+		"lang_switch": "English", "lang_href": "/", "lang_switch_label": "Read in English",
+		"nav_how": "কীভাবে কাজ করে", "nav_features": "সুবিধা", "nav_plans": "প্ল্যান", "nav_faq": "প্রশ্নোত্তর",
+		"nav_refer": "রেফার করে আয়", "nav_contact": "যোগাযোগ", "nav_login": "স্টাফ লগইন", "get_started": "শুরু করুন",
+		"kicker":     "বাংলাদেশের রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার",
+		"h1":         "অতিথিরা টেবিল থেকেই অর্ডার দেন। আপনার স্টাফ মন দেন রান্না আর সেবায়।",
+		"lead":       "প্রতিটি টেবিলে একটি QR কোড। অতিথিরা নিজের ফোন থেকে বাংলা বা ইংরেজিতে অর্ডার দেন, খাবার কখন তৈরি হবে দেখেন, আর বিল চান। কোনো অ্যাপ নামাতে হয় না।",
+		"cta_signup": "ফ্রিতে আপনার রেস্টুরেন্ট চালু করুন", "cta_login": "স্টাফ লগইন",
+		"showcase":     "বসো যেভাবে কাজ করে: অতিথি টেবিলের QR স্ক্যান করেন, মেনু থেকে অর্ডার দেন, কিচেন রান্না করে, ওয়েটার খাবার দিয়ে যান, আর অতিথি বিল দেন।",
+		"refer_kicker": "রেফার করে আয়",
+		"refer_h":      `কোনো রেস্টুরেন্ট চেনেন? পান <b class="refer-amt">৳৫০০</b>`,
+		"refer_p":      "বসো কাজে লাগবে এমন একটি রেস্টুরেন্টের খবর আমাদের ইমেইল করুন। তাদের সেটআপ শেষ হলেই আমরা আপনাকে ৳৫০০ পাঠাব।",
+		"refer_1":      "<b>ইমেইল করুন</b> রেস্টুরেন্টের নাম ও এলাকা, মালিকের নাম ও ফোন নম্বর, আর আপনার নিজের ফোন নম্বর।",
+		"refer_2":      "<b>আমরা সেটআপ করে দিই</b>: মেনু, টেবিল আর QR কার্ড।",
+		"refer_3":      "<b>আপনি পান ৳৫০০</b>, সেটআপ শেষ হওয়ামাত্র।",
+		"refer_note":   "প্রতিটি রেস্টুরেন্টের জন্য একটিই পুরস্কার, যিনি প্রথম রেফার করবেন তাঁর।",
+		"refer_btn":    "রেফারেল ইমেইল করুন",
+		"how_h":        "কীভাবে কাজ করে", "how_lead": "বসা থেকে বিল দেওয়া পর্যন্ত চারটি ধাপ।",
+		"how1_h": "টেবিলে স্ক্যান", "how1_p": "প্রতিটি টেবিলের নিজস্ব ছাপানো QR কোড। ফোনের ব্রাউজারেই ডিজিটাল মেনু খুলে যায়।",
+		"how2_h": "একসাথে অর্ডার", "how2_p": "এক টেবিলের বন্ধুরা যার যার ফোন থেকে একটি কার্টেই অর্ডার যোগ করেন।",
+		"how3_h": "কিচেনে রান্না", "how3_p": "অর্ডার শব্দসহ কিচেনের ট্যাবলেটে চলে আসে। অতিথিরা দেখেন খাবার কখন তৈরি হবে।",
+		"how4_h": "বিল ও রিভিউ", "how4_p": "অতিথিরা বিল চেয়ে টেবিলেই নগদ, বিকাশ, নগদ বা কার্ডে দাম দেন।",
+		"feat_h": "ব্যস্ত রেস্টুরেন্টের জন্য তৈরি", "feat_lead": "আপনার কাছে থাকা ফোন আর ট্যাবলেটের ব্রাউজারেই সব চলে।",
+		"f1_h": "বাংলা ও ইংরেজি", "f1_p": "অতিথিরা যেকোনো সময় ভাষা বদলাতে পারেন। স্টাফের স্ক্রিনও দুই ভাষাতেই চলে।",
+		"f2_h": "কিচেন স্ক্রিন", "f2_p": "নতুন, রান্না হচ্ছে আর তৈরি—তিন কলাম; অপেক্ষা বাড়লে টিকিটের রং বদলায়।",
+		"f3_h": "ভুয়া অর্ডার নয়", "f3_p": "প্রতিটি অর্ডার স্টাফ গ্রহণ করেন, আর চাইলে শুধু আপনার ওয়াই-ফাই থেকেই অর্ডার নেওয়া যায়।",
+		"f4_h": "পরিষ্কার বিল", "f4_p": "ভ্যাট ও সার্ভিস চার্জ আগেই দেখানো হয়, বিল ও রসিদে আপনার BIN আর ইনভয়েস নম্বর।",
+		"f5_h": "রিপোর্ট", "f5_p": "দিন, খাবার ও ঘণ্টা অনুযায়ী বিক্রি, দিনশেষের রিপোর্ট আর CSV ডাউনলোড।",
+		"f6_h": "আপনার ব্র্যান্ড", "f6_p": "প্রতিটি স্ক্রিনে আর ছাপানো প্রতিটি QR কার্ডে আপনার লোগো ও রং।",
+		"plans_h": "প্ল্যান", "plans_lead": "সব প্ল্যানেই সব সুবিধা। পার্থক্য শুধু কতগুলো খাবার আর শাখা যোগ করা যায়।",
+		"plan_for_free": "শুরু করার জন্য", "plan_for_pro": "বাড়তে থাকা রেস্টুরেন্টের জন্য", "plan_for_business": "রেস্টুরেন্ট চেইনের জন্য",
+		"plan_dishes_upto": "%sটি খাবার পর্যন্ত", "plan_dishes_unl": "যত খুশি খাবার",
+		"plan_branch_1": "১টি শাখা", "plan_branches_n": "%sটি শাখা", "plan_branches_unl": "যত খুশি শাখা",
+		"plan_feat1": "QR অর্ডার, কিচেন স্ক্রিন, বিল ও রিপোর্ট", "plan_feat2": "যত খুশি টেবিল, স্টাফ ও অর্ডার",
+		"plan_start": "ফ্রিতে শুরু করুন", "plan_ask": "%s নিয়ে জানতে চাই",
+		"plans_note": "বড় প্ল্যান নিতে আমাদের সাথে যোগাযোগ করুন: টাকা পাওয়ার পর আমরা আপনার রেস্টুরেন্ট নতুন প্ল্যানে নিয়ে যাই। প্ল্যান শেষ হলেও আপনার মেনু থেকে কিছুই মুছে যায় না।",
+		"faq_h":      "রেস্টুরেন্ট মালিকদের সাধারণ প্রশ্ন", "faq_lead": "আরও কিছু জানতে চান? ফোন বা হোয়াটসঅ্যাপ করুন।",
+		"band_h": "দশ মিনিটেই প্রস্তুত", "band_p": "মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রেখে দিন।", "band_btn": "আপনার রেস্টুরেন্ট তৈরি করুন",
+		"contact_h": "যোগাযোগ", "contact_lead": "আপনার রেস্টুরেন্টে ফ্রি ডেমো বা সেটআপে সাহায্য চান? ফোন, হোয়াটসঅ্যাপ, ইমেইল বা ফেসবুকে মেসেজ দিন।",
+		"foot_signup": "সাইন আপ",
+	},
+}
+
+// homeFAQ is shown on the page and repeated in the FAQPage data and llms.txt. Answers must stay
+// true to the code: no online payment yet, owner pages are in English.
+var homeFAQ = map[string][]faqItem{
+	"en": {
+		{"What is Bosho?", "Bosho is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code. Guests scan it, read the menu with photos in Bangla or English, order from their own phone and ask for the bill. Orders go straight to a kitchen screen."},
+		{"How much does Bosho cost?", "You can start for free. The Free plan has every feature, with up to 100 dishes and 1 branch. Pro has unlimited dishes and up to 10 branches, and Business has unlimited dishes and branches. Call or WhatsApp us for Pro and Business prices."},
+		{"Do guests need to install an app?", "No. The QR code opens the menu in the phone's web browser, on Android or iPhone. Guests do not need an account either."},
+		{"Do I need to buy special devices?", "No. Bosho runs in the browser on the phones, tablets and computers you already have. You can print the QR cards on any printer."},
+		{"Can guests pay with bKash or Nagad?", "Guests pay at the table or the counter by cash, bKash, Nagad or card, and your cashier records how each bill was paid. Online payment inside Bosho is not available yet."},
+		{"Does Bosho handle VAT and service charge?", "Yes. You set your VAT and service charge percentages once. Bills and receipts show them, with your BIN and invoice number, and the server always does the sums."},
+		{"Does it work for a restaurant with several branches?", "Yes. Each branch has its own menu, tables, staff and invoice numbers, and the owner sees all branches together in the dashboard and reports. The Free plan has 1 branch; Pro and Business have more."},
+		{"How long does it take to set up?", "Most restaurants are ready in about ten minutes: add the menu, print the QR cards and put them on the tables. We can also set it up for you."},
+		{"Is Bosho in Bangla?", "Guests can use the menu in Bangla or English and switch at any time. The kitchen, waiter and counter screens work in both languages. The owner's pages are in English."},
+	},
+	"bn": {
+		{"বসো কী?", "বসো হলো বাংলাদেশের রেস্টুরেন্টের জন্য একটি QR মেনু ও টেবিল অর্ডার সিস্টেম। প্রতিটি টেবিলে একটি QR কোড থাকে। অতিথিরা সেটি স্ক্যান করে ছবিসহ মেনু বাংলা বা ইংরেজিতে দেখেন, নিজের ফোন থেকে অর্ডার দেন আর বিল চান। অর্ডার সোজা কিচেন স্ক্রিনে চলে যায়।"},
+		{"বসো ব্যবহারে খরচ কত?", "ফ্রিতেই শুরু করতে পারেন। ফ্রি প্ল্যানে সব সুবিধা আছে, ১০০টি খাবার আর ১টি শাখা পর্যন্ত। প্রো প্ল্যানে যত খুশি খাবার আর ১০টি শাখা পর্যন্ত, বিজনেস প্ল্যানে যত খুশি খাবার ও শাখা। প্রো ও বিজনেসের দাম জানতে ফোন বা হোয়াটসঅ্যাপ করুন।"},
+		{"অতিথিদের কি কোনো অ্যাপ নামাতে হয়?", "না। QR কোড ফোনের ব্রাউজারেই মেনু খুলে দেয়, অ্যান্ড্রয়েড বা আইফোন যেটাই হোক। অতিথিদের কোনো অ্যাকাউন্টও লাগে না।"},
+		{"আলাদা কোনো যন্ত্র কিনতে হবে?", "না। আপনার কাছে থাকা ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই বসো চলে। QR কার্ড যেকোনো প্রিন্টারে ছাপানো যায়।"},
+		{"অতিথিরা কি বিকাশ বা নগদে দাম দিতে পারেন?", "অতিথিরা টেবিলে বা কাউন্টারে নগদ, বিকাশ, নগদ (Nagad) বা কার্ডে দাম দেন, আর ক্যাশিয়ার প্রতিটি বিল কীভাবে পরিশোধ হলো তা লিখে রাখেন। বসোর ভেতরে অনলাইন পেমেন্ট এখনো চালু হয়নি।"},
+		{"ভ্যাট ও সার্ভিস চার্জ কি হিসাব হয়?", "হ্যাঁ। ভ্যাট ও সার্ভিস চার্জের হার একবার ঠিক করে দিলেই হয়। বিল ও রসিদে সেগুলো দেখায়, সাথে আপনার BIN আর ইনভয়েস নম্বর, আর হিসাব সবসময় সার্ভার নিজেই করে।"},
+		{"একাধিক শাখার রেস্টুরেন্টে কি চলে?", "হ্যাঁ। প্রতিটি শাখার নিজস্ব মেনু, টেবিল, স্টাফ আর ইনভয়েস নম্বর থাকে, আর মালিক ড্যাশবোর্ড ও রিপোর্টে সব শাখা একসাথে দেখেন। ফ্রি প্ল্যানে ১টি শাখা; প্রো ও বিজনেসে আরও বেশি।"},
+		{"সেটআপ করতে কত সময় লাগে?", "বেশিরভাগ রেস্টুরেন্ট দশ মিনিটের মতো সময়েই প্রস্তুত: মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রাখুন। চাইলে আমরাই সেটআপ করে দিতে পারি।"},
+		{"বসো কি বাংলায় চলে?", "অতিথিরা মেনু বাংলা বা ইংরেজিতে দেখতে পারেন, যেকোনো সময় ভাষা বদলানো যায়। কিচেন, ওয়েটার আর কাউন্টারের স্ক্রিনও দুই ভাষায় চলে। মালিকের পেজগুলো ইংরেজিতে।"},
+	},
+}

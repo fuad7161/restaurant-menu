@@ -111,6 +111,7 @@ func (a *App) Handler() http.Handler {
 	})
 	mux.HandleFunc("GET "+livePath, a.liveStream)
 	a.guestRoutes(mux)
+	a.seoRoutes(mux)
 	a.staffRoutes(mux)
 	a.googleRoutes(mux)
 	a.emailRoutes(mux)

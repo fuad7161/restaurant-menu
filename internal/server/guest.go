@@ -23,7 +23,7 @@ func (a *App) guestRoutes(mux *http.ServeMux) {
 		if a.goInside(w, r) { // logged-in staff skip the welcome page
 			return
 		}
-		a.render(w, "home", nil)
+		a.render(w, "home", a.homeData(r, "en"))
 	})
 	mux.HandleFunc("GET /t/{tok}", a.gLanding)
 	mux.HandleFunc("POST /t/{tok}/enter", a.gEnter)
