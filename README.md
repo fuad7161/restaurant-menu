@@ -41,7 +41,7 @@ Tables are created by the migrations on the first start. Any S3-compatible store
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `ADDR` | `:8081` | Listen address |
-| `BASE_URL` | request host | Public address printed into QR codes, for example `https://bosho.food` |
+| `BASE_URL` | request host | Public address printed into QR codes and used in the sitemap, canonical links and link previews, for example `https://bosho.food`. Set it in production so search engines always see `https://bosho.food` |
 | `DATABASE_URL` | required | PostgreSQL connection string (Supabase session pooler, `sslmode=require`) |
 | `S3_ENDPOINT` | required | S3-compatible host, for example `s3.us-east-005.backblazeb2.com` |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | required | Object storage credentials |
@@ -98,6 +98,7 @@ internal/
     admin.go            platform admin panel (/admin): login with an emailed code, businesses, branch limit
     admin_detail.go     admin's business page (numbers, people, activity, menus) and plan changes
     plans.go            plans (Free, Pro, Business) and their dish and branch limits
+    seo.go              home page text in English and Bangla, robots.txt, sitemap.xml, llms.txt, structured data
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
@@ -129,6 +130,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 
 | Who | Where | What |
 | --- | --- | --- |
+| Anyone | `/`, `/bn` | Home page in English and Bangla: how it works, features, plans, questions owners ask, refer & earn, contact. With `robots.txt`, `sitemap.xml`, `llms.txt`, link previews and structured data for search (`internal/server/seo.go`); every other page is sent with `X-Robots-Tag: noindex` |
 | Guest | `/t/<token>` (from the QR) | Menu with search, tags and a recommended row; dish sheet with options, quantity and live total; shared cart with full total and suggestions; order status with progress and a ready alert; bill, call waiter, receipt, review. Bangla and English. |
 | Kitchen / waiter | `/staff/kitchen` | New, Cooking, Ready columns with amber and red waiting times; kitchen accepts with a ready time, rejects and marks ready; waiter marks served and answers calls; each can undo their own tap; change requests, sound alert, keeps the screen on |
 | Waiter | `/staff/tables` | Order on behalf of guests who do not scan |

@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `6a6c6cc` plus the uncommitted plans and admin details (2026-12-12).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `65a1e57` plus the uncommitted SEO work (2026-12-12).
 
 ---
 
@@ -199,6 +199,7 @@ Each branch has its own settings.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
 - **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (phone and email in the bar at the top, call, WhatsApp, email and Facebook icons in "Contact us", Facebook and WhatsApp in the footer), under the login, sign-up and forgot-password forms, and on My account.
+- **Home page in English and Bangla** (anyone): `/` in English and `/bn` in Bangla, with a "বাংলা" or "English" button at the top (also on phones). Both have How it works, Features, Plans, a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language), Refer & earn and Contact.
 - **Refer & earn** (anyone): the home page, just under the top, offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
 
 ### Platform admin
@@ -327,6 +328,7 @@ Each branch has its own settings.
 - **Safe writes**: money changes are saved all at once or not at all, a second tap changes nothing, and a cleanup job runs every 10 minutes.
 - **Security**: guest phones are limited to 60 taps a minute, logins lock after 5 wrong passwords, posts from other websites are refused, and strict security headers are set.
 - **Plan limits hold under pressure**: the dish and branch limits are checked again with the business locked, so two dishes added at the same moment can't both take the last place.
+- **Found in search**: the home pages tell Google, Bing and AI search tools what Bosho is (title, description, structured data with the questions and answers, a sitemap and a plain summary at `/llms.txt`), and a shared link shows a picture with a short summary. Guest table links, staff, owner and admin pages, login and signup are kept out of search.
 - **Many restaurants on one installation**: each business and each of its branches is kept apart; an owner can't open another business's branch, and staff can't open another branch's bills.
 - **Keeps working when parts fail**: the app runs on if photo storage or Redis is down.
 - **Operations**: request logs, a time limit on every request, a database backup command with a restore check, a busy-evening load test, and automatic tests on every push.
