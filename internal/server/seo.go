@@ -91,6 +91,7 @@ type SEO struct {
 	Canonical, AltEn, AltBn  string // absolute addresses
 	Image                    string // absolute address of the 1200×630 link-preview picture
 	LocaleOG                 string // en_US or bn_BD
+	FBAppID                  string // FACEBOOK_APP_ID; empty = no fb:app_id tag
 	JSONLD                   template.JS
 }
 
@@ -114,7 +115,7 @@ func (a *App) homeData(r *http.Request, lang string) M {
 		page = b + "/bn"
 	}
 	seo := SEO{Lang: lang, Title: string(t["title"]), Description: string(t["description"]),
-		Canonical: page, AltEn: b + "/", AltBn: b + "/bn", Image: b + asset("img/og.png"), LocaleOG: "en_US"}
+		Canonical: page, AltEn: b + "/", AltBn: b + "/bn", Image: b + asset("img/og.png"), LocaleOG: "en_US", FBAppID: a.cfg.FacebookAppID}
 	if lang == "bn" {
 		seo.LocaleOG = "bn_BD"
 	}

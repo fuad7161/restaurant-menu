@@ -21,7 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bosho: QR menu and table ordering for restaurants">
 <meta property="og:locale" content="{{.LocaleOG}}">
-<meta name="twitter:card" content="summary_large_image">
+{{if .FBAppID}}<meta property="fb:app_id" content="{{.FBAppID}}">
+{{end}}<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{{.JSONLD}}</script>
 {{else}}<title>{{with .Staff}}{{.R.DisplayName}} · {{end}}Bosho</title>{{end}}{{else}}<title>Bosho</title>{{end}}
 {{$logo := ""}}{{if .}}{{with .Staff}}{{$logo = .R.Logo}}{{end}}{{end}}{{template "icons" $logo}}

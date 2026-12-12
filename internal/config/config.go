@@ -47,6 +47,10 @@ type Config struct {
 	// -> Credentials -> OAuth client ID, type Web application). Both empty: the button is hidden.
 	GoogleClientID, GoogleClientSecret string
 
+	// Facebook App ID (developers.facebook.com -> My Apps), shown as fb:app_id in the home page's link
+	// preview tags so Facebook's link statistics work. Empty: the tag is left out (links still preview).
+	FacebookAppID string
+
 	RedisURL string // for example rediss://default:<token>@<name>.upstash.io:6379 (optional: lets refreshing screens skip the database when nothing changed)
 }
 
@@ -77,6 +81,8 @@ func Load() Config {
 		EmailFrom:    os.Getenv("EMAIL_FROM"),
 		EmailVerify:  os.Getenv("EMAIL_VERIFY") == "1",
 		PasswordKey:  os.Getenv("PASSWORD_KEY"),
+
+		FacebookAppID: strings.TrimSpace(os.Getenv("FACEBOOK_APP_ID")),
 
 		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
 		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),

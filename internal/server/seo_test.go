@@ -113,3 +113,14 @@ func TestPublicPagesForSearch(t *testing.T) {
 		}
 	}
 }
+
+func TestFacebookAppIDTag(t *testing.T) {
+	a, srv := testApp(t)
+	if strings.Contains(newTClient(t, srv).get("/"), "fb:app_id") {
+		t.Error("fb:app_id shown without FACEBOOK_APP_ID")
+	}
+	a.cfg.FacebookAppID = "123456789012345"
+	if !strings.Contains(newTClient(t, srv).get("/"), `<meta property="fb:app_id" content="123456789012345">`) {
+		t.Error("fb:app_id missing with FACEBOOK_APP_ID set")
+	}
+}
