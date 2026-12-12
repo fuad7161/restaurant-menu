@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `2333fe7` plus the uncommitted live updates (2026-12-11).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `6a6c6cc` plus the uncommitted plans and admin details (2026-12-12).
 
 ---
 
@@ -16,7 +16,7 @@ This guide lists everything Bosho does, role by role, and then walks through eac
 | **Cashier** | Counter tablet or computer | Counter | Take payment, print bills, closing report |
 | **Manager** | Any device | Dashboard | Runs one branch: everything above, plus discounts, menu, tables, staff, settings, reports |
 | **Owner** | Any device | Dashboard ("All branches" when there are several) | Everything, in every branch of the business, plus branches, VAT and service charge, branding |
-| **Platform admin** | `/admin`, a separate login | Business list | Sets each business's branch limit and email verification |
+| **Platform admin** | `/admin`, a separate login | Business list | Sets each business's plan, branch limit and email verification; sees each business's numbers, people, activity and menus |
 
 Each role sees only the screens it may use, and the server checks the role on every action, so hiding a button is never the only protection. Everyone except the owner and the platform admin works in exactly one branch, and every staff screen shows that branch's name.
 
@@ -125,7 +125,8 @@ On a bill, a manager can give a **discount** (a percent or a taka amount with a 
 The owner can do everything the other roles can, in every branch of the business, plus the following.
 
 ### Branches
-- **Branches page**: every branch with its status, today's sales, tables and staff, and how many branches the plan allows (set by the platform admin; 3 by default).
+- **Branches page**: every branch with its status, today's sales, tables and staff, and the plan line: the plan, dishes used and how many branches it allows.
+- **Plans**: Free (up to 100 dishes, 1 branch), Pro (unlimited dishes, 10 branches) and Business (unlimited dishes and branches). Every new restaurant starts on Free. To move up, the owner pays Bosho and the platform admin changes the plan; a paid plan can have a last paid day, after which the Free limits apply again until it is renewed. Dishes are counted across all branches that are not archived. A limit only stops adding: nothing already on the menu is removed. The home page's **Plans** section shows the three side by side for anyone thinking of signing up: "Start free" opens signup, and "Ask us about Pro" or "Business" opens WhatsApp to Bosho. No prices are shown.
 - **Add a branch**: name, invoice code (up to 6 letters, such as GUL), address, phone. Optionally copy from another branch, with tick boxes: the menu (categories, dishes, prices, photos, options), the settings (VAT, service charge, hours, ticket colours, accept rule), and the logo, colour and tagline. Tables and staff are never copied. After the copy each branch's menu is its own.
 - **Edit** a branch's name, code, address and phone.
 - **Close for now**: guests see "Temporarily closed"; staff can still log in.
@@ -146,6 +147,7 @@ The owner can do everything the other roles can, in every branch of the business
 - Categories, and dishes in Bangla and English with descriptions, price, photo, preparation time, tags and "featured".
 - Photos are resized for phones automatically.
 - Options with extra prices, optionally in groups with rules: required (choose 1), up to N, or any.
+- The top of the page shows the plan and how many dishes are used, with a bar that turns amber near the limit. When the menu is full, "Add a dish" is replaced by a note with WhatsApp and call buttons to reach Bosho; deleting a dish makes room again. The manager sees the same.
 
 ### Tables and QR codes
 - Add tables, or switch one off (it is hidden from guests).
@@ -202,8 +204,10 @@ Each branch has its own settings.
 ### Platform admin
 - A separate login at `/admin`: email, password, then a 6-digit code sent to that email (it expires in 10 minutes; 5 wrong codes mean starting again). Admin sessions last 12 hours. A restaurant login never opens it.
 - The first admin is added on the server with `make create-admin EMAIL=you@example.com`.
-- **Business list**: every business with its owner, phone, email (confirmed or not), branches in use and allowed, orders today and in all; search by name, owner, phone or email.
-- **Per business**: the number of branches allowed (a lower limit never closes a branch, it only stops new ones), and email confirmation (platform setting, always, or never). Every change is logged with the value before and after.
+- **Business list**: every business with its plan, owner, phone, email (confirmed or not), dishes used, branches in use and allowed, orders today and in all, signup date and last activity; search by name, owner, phone or email, and filter by plan: Free, Pro, Business, paid time over, or menu full. The top shows how many businesses are on each plan.
+- **Business page**: the owner's details (phone, email, confirmed or not, Google-only login), signup date, last activity and last order; orders today, in 30 days and in all; paid sales today, in 30 days and in all; reviews and average rating; a table of branches with the same numbers per branch and a **Menu** link to each branch's menu (read only); everyone working there with role, branch, phone and email (never passwords); and the newest 50 entries of the business's activity log.
+- **Plan**: Free, Pro or Business, an optional "paid until" day and a note for the log (for example the bKash transaction id). Changing the plan also sets the branch limit to the plan's; renewing the same plan keeps a limit raised by hand.
+- **Per business also**: the number of branches allowed, or empty for no limit (a lower limit never closes a branch, it only stops new ones), and email confirmation (platform setting, always, or never). Every change is logged with the value before and after.
 
 ---
 
@@ -287,7 +291,7 @@ Each branch has its own settings.
 ### L. Opening a new branch (owner)
 1. **Branches** → Add a branch: name (for example Gulshan), invoice code (GUL), address, phone.
 2. Choose the branch to copy from and tick what to copy: menu, settings, logo and colour.
-3. If the platform's limit is reached, the page says so; the platform admin can raise it.
+3. If the plan's branch limit is reached, or copying the menu would pass its dish limit, the page says so; untick the menu or ask Bosho for a bigger plan.
 4. In the sidebar switcher pick the new branch, then add its **tables** and print their QR cards.
 5. Add its **staff**, usually a **manager** first, who then adds the kitchen, waiter and cashier accounts.
 6. Optionally set its own BIN, Google review link and, in Profile, its own logo or colour.
@@ -304,6 +308,13 @@ Each branch has its own settings.
 2. Find the business in the list and open it.
 3. Set **Branches allowed** and save. The change is in that business's admin log.
 
+### O. Moving a restaurant to Pro (owner and platform admin)
+1. The owner's Menu page shows "100 of 100 dishes" and "Your menu is full"; they tap WhatsApp or call Bosho.
+2. The owner pays by hand (for example bKash).
+3. The admin logs in at `/admin`, filters **Menu full** or searches the business, and opens it.
+4. Under **Plan** they choose **Pro** (or Business), set **Paid until** to the last paid day, write the transaction id in the note, and save. The change and the note are in the admin log.
+5. The owner can add dishes at once. After the last paid day, the Free limits apply again until the admin renews the plan; the admin finds these with the **Paid time over** filter.
+
 ---
 
 ## 9. Built in behind the scenes
@@ -315,6 +326,7 @@ Each branch has its own settings.
 - **Fast on slow phones**: the app serves its own fonts, files are cached, and photos come in two sizes.
 - **Safe writes**: money changes are saved all at once or not at all, a second tap changes nothing, and a cleanup job runs every 10 minutes.
 - **Security**: guest phones are limited to 60 taps a minute, logins lock after 5 wrong passwords, posts from other websites are refused, and strict security headers are set.
+- **Plan limits hold under pressure**: the dish and branch limits are checked again with the business locked, so two dishes added at the same moment can't both take the last place.
 - **Many restaurants on one installation**: each business and each of its branches is kept apart; an owner can't open another business's branch, and staff can't open another branch's bills.
 - **Keeps working when parts fail**: the app runs on if photo storage or Redis is down.
 - **Operations**: request logs, a time limit on every request, a database backup command with a restore check, a busy-evening load test, and automatic tests on every push.

@@ -96,6 +96,8 @@ internal/
     waiter.go           ordering on behalf of guests
     owner_*.go          dashboard, menu, tables and QR, staff, settings, profile, branches
     admin.go            platform admin panel (/admin): login with an emailed code, businesses, branch limit
+    admin_detail.go     admin's business page (numbers, people, activity, menus) and plan changes
+    plans.go            plans (Free, Pro, Business) and their dish and branch limits
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
@@ -135,7 +137,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 | Manager | `/owner` | Runs one branch like the owner, except VAT and service charge, branding, other branches, and managers or the owner |
 | Owner | `/owner` | Sales today, best sellers, reviews, menu (descriptions, tags, featured, option groups), tables and printable QR cards, staff (manager, kitchen, waiter, cashier; the owner sets and can look up their passwords, and moves people between branches), settings (charges, hours, orders only in hours, ticket colours), reports with CSV export, closing report, activity log |
 | Owner | `/owner/branches`, `/owner/business` | Branches: add (copying menu, settings and branding as ticked), edit, close for now, archive, bring back; the sidebar switcher with "All branches" for combined dashboard, reports, closing report and activity log; the business's name and branding, which a branch can override |
-| Platform admin | `/admin` | Separate login with email, password and an emailed 6-digit code; every business with its owner and branches; branch limit and email confirmation per business, with an admin log |
+| Platform admin | `/admin` | Separate login with email, password and an emailed 6-digit code; every business with its plan, owner, dishes and branches, filtered by plan; each business's numbers, branches, people, activity and read-only menus; plan (with paid-until day), branch limit and email confirmation per business, with an admin log |
 | Any staff | `/staff/account` | Log out on all devices; the owner also changes their own password and email here |
 | Owner | `/forgot`, `/reset`, `/verify-email` | Forgot password by email link, and email confirmation |
 
@@ -151,7 +153,8 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 - A discount (percent or taka, with a reason, by the owner or a manager) comes off the subtotal before service charge and VAT. Each paid bill gets the branch's next invoice number.
 - Money and access changes are recorded in the activity log: price changes, removed items, discounts, payments, groups closed without payment, staff and password changes.
 - Each role does only its own tasks, and the server checks it on every request (`internal/server/perm.go`). One owner per business: nobody can add, remove or reset another owner. A manager runs one branch and can't touch managers, the owner, VAT or service charge.
-- A business may have as many branches (not archived) as the platform admin allows, 3 by default. An archived branch's QR codes and staff logins stop working; its data stays.
+- Plans (`internal/server/plans.go`): Free allows 100 dishes and 1 branch, Pro unlimited dishes and 10 branches, Business unlimited dishes and branches. New restaurants start on Free; the platform admin sets the plan by hand with an optional last paid day, after which the Free limits apply again. Dishes count across branches that are not archived. Limits only stop adding (a dish, a menu copy, bringing back a branch), checked with the business locked; nothing is removed.
+- A business may have as many branches (not archived) as the platform admin allows; changing the plan sets it to the plan's. An archived branch's QR codes and staff logins stop working; its data stays.
 - Login locks for 15 minutes after 5 wrong passwords; guest phones are limited to 60 taps a minute; posts from other websites are refused.
 - Kitchen, counter and guest screens update live over Server-Sent Events (`internal/server/live.go`): a guest's change reaches their table and their branch's staff, a staff change the whole branch, and a refused request no one. Screens check once a minute as a backup, which also keeps a free Render server awake while a screen is open. Without the live connection they check every 3 to 4 seconds.
 - Every write is checked; multi-step changes (paying, closing, removing items) run in one transaction. A background job tidies idle groups, old carts and calls every 10 minutes.
