@@ -302,8 +302,9 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback()
-	// A new owner starts a business with its first branch (docs/plans/multi-branch.md).
-	bid, err := database.InsertID(tx, `INSERT INTO businesses(name,created_at) VALUES(?,?)`, rest, now())
+	// A new owner starts a business with its first branch (docs/plans/multi-branch.md), on the
+	// Free plan with its branch limit (internal/server/plans.go).
+	bid, err := database.InsertID(tx, `INSERT INTO businesses(name,plan,max_branches,created_at) VALUES(?,?,?,?)`, rest, freePlan.Key, freePlan.Branches, now())
 	if err != nil {
 		http.Error(w, "database error", 500)
 		return

@@ -193,6 +193,15 @@ var templateFuncs = template.FuncMap{
 	"list": func(v ...int) []int { return v },
 	// words is list for strings: {{range (words "a" "b")}}
 	"words": func(v ...string) []string { return v },
+	// plans is the list of plans (plans.go), for the home page's Plans section.
+	"plans": func() []Plan { return plans },
+	// date is a day and time in Bangladesh: "2 Jan 2006, 3:04 pm"; "–" for 0 (never).
+	"date": func(ts int64) string {
+		if ts == 0 {
+			return "–"
+		}
+		return time.Unix(ts, 0).In(dhaka).Format("2 Jan 2006, 3:04 pm")
+	},
 	// contact is Bosho's own phone, WhatsApp, email and Facebook page: {{contact.Phone}}
 	"contact": func() any { return contact },
 	"div": func(a int64, b int) int64 {

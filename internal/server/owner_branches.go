@@ -86,8 +86,7 @@ type branchRow struct {
 }
 
 func (a *App) ownerBranches(w http.ResponseWriter, r *http.Request, s *Staff) {
-	var max int
-	a.db.QueryRow(`SELECT max_branches FROM businesses WHERE id=?`, s.R.BusinessID).Scan(&max)
+	plan := a.plan(s.R.BusinessID)
 	rows := database.List(a.db, `SELECT r.id,r.branch_name,r.branch_code,r.address,r.phone,r.status,
 		(SELECT COALESCE(SUM(p.amount),0)::BIGINT FROM payments p WHERE p.restaurant_id=r.id AND p.created_at>=?),
 		(SELECT COUNT(*) FROM tables t WHERE t.restaurant_id=r.id),
@@ -97,7 +96,8 @@ func (a *App) ownerBranches(w http.ResponseWriter, r *http.Request, s *Staff) {
 			return rs.Scan(&b.ID, &b.BranchName, &b.Code, &b.Address, &b.Phone, &b.Status, &b.Sales, &b.Tables, &b.People)
 		}, a.dayStart(), s.R.BusinessID)
 	q := r.URL.Query()
-	a.render(w, "owner_branches", M{"Staff": s, "Page": "branches", "Rows": rows, "Max": max, "InUse": len(s.Branches),
+	a.render(w, "owner_branches", M{"Staff": s, "Page": "branches", "Rows": rows, "Max": plan.MaxBranches, "InUse": len(s.Branches),
+		"Plan": plan, "PlanEnd": a.planDay(plan.Until),
 		"Err": q.Get("err"), "Done": q.Get("done")})
 }
 
@@ -136,12 +136,31 @@ func (a *App) codeTaken(bid, except int64, code string) bool {
 }
 
 // atBranchLimit reports whether the business already has as many branches in use (not archived)
-// as the platform admin allows.
-func (a *App) atBranchLimit(bid int64) (bool, int) {
-	var inUse, max int
-	a.db.QueryRow(`SELECT (SELECT COUNT(*) FROM restaurants WHERE business_id=b.id AND status!='archived'),b.max_branches
-		FROM businesses b WHERE b.id=?`, bid).Scan(&inUse, &max)
-	return inUse >= max, max
+// as its plan allows (the platform admin's number; at most Free's once a paid plan has ended).
+// Inside a transaction, call bizPlan with lock first so the answer holds until the commit.
+func atBranchLimit(q database.Querier, bid int64, p BizPlan) (bool, error) {
+	var inUse int
+	if p.MaxBranches == 0 { // no limit
+		return false, nil
+	}
+	err := q.QueryRow(`SELECT COUNT(*) FROM restaurants WHERE business_id=? AND status!='archived'`, bid).Scan(&inUse)
+	return inUse >= p.MaxBranches, err
+}
+
+// errLimit stops a transaction because a plan limit was reached; msg is shown to the owner.
+type errLimit struct{ msg string }
+
+func (e errLimit) Error() string { return e.msg }
+
+func branchLimitMsg(p BizPlan) string {
+	return fmt.Sprintf("Your %s plan allows %d branches in use. Archive a branch you no longer use, or ask Bosho for a bigger plan.", p.Name, p.MaxBranches)
+}
+
+// liveDishes counts a branch's dishes that are not deleted.
+func liveDishes(q database.Querier, rid int64) (int, error) {
+	var n int
+	err := q.QueryRow(`SELECT COUNT(*) FROM menu_items WHERE restaurant_id=? AND NOT deleted`, rid).Scan(&n)
+	return n, err
 }
 
 // branchCreate adds a branch. With a source branch chosen it copies, as ticked: the menu
@@ -161,9 +180,11 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 		branchErr(w, r, "Another branch already uses the code "+code+".")
 		return
 	}
-	if full, max := a.atBranchLimit(s.R.BusinessID); full {
-		branchErr(w, r, fmt.Sprintf("Your plan allows %d branches. Ask Bosho to raise the limit, or archive a branch you no longer use.", max))
-		return
+	if p := a.plan(s.R.BusinessID); p.MaxBranches > 0 {
+		if full, _ := atBranchLimit(a.db, s.R.BusinessID, p); full {
+			branchErr(w, r, branchLimitMsg(p))
+			return
+		}
 	}
 	var from int64
 	fmt.Sscan(r.FormValue("from"), &from)
@@ -181,7 +202,26 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	a.db.QueryRow(`SELECT name FROM businesses WHERE id=?`, s.R.BusinessID).Scan(&bizName)
 	var rid int64
 	err := a.inTx(func(q database.Querier) error {
-		var err error
+		// Check the plan again with the business locked, so two branches added at once can't both
+		// pass the limit, and the copied menu can't take the business past its dish limit.
+		p, err := bizPlan(q, s.R.BusinessID, true)
+		if err != nil {
+			return err
+		}
+		if full, err := atBranchLimit(q, s.R.BusinessID, p); err != nil {
+			return err
+		} else if full {
+			return errLimit{branchLimitMsg(p)}
+		}
+		if copyMenu {
+			n, err := liveDishes(q, from)
+			if err != nil {
+				return err
+			}
+			if !p.Fits(n) {
+				return errLimit{dishLimitMsg(p, n) + " Or untick “Menu” under Copy."}
+			}
+		}
 		// The email verification setting is the platform admin's, per business: the new branch
 		// follows the one the owner is working in.
 		rid, err = database.InsertID(q, `INSERT INTO restaurants(business_id,name,branch_name,branch_code,address,phone,slug,verify_email,sort_order,created_at)
@@ -207,6 +247,11 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		return nil
 	})
+	var lim errLimit
+	if errors.As(err, &lim) {
+		branchErr(w, r, lim.msg)
+		return
+	}
 	if err != nil {
 		serverError(w, err)
 		return
@@ -369,13 +414,26 @@ func (a *App) branchStatus(w http.ResponseWriter, r *http.Request, s *Staff) {
 			return
 		}
 	}
-	if cur == "archived" {
-		if full, max := a.atBranchLimit(s.R.BusinessID); full {
-			branchErr(w, r, fmt.Sprintf("Your plan allows %d branches in use. Archive another branch first, or ask Bosho to raise the limit.", max))
-			return
-		}
-	}
 	err := a.inTx(func(q database.Querier) error {
+		if cur == "archived" { // coming back: it counts again for the branch and dish limits
+			p, err := bizPlan(q, s.R.BusinessID, true)
+			if err != nil {
+				return err
+			}
+			if full, err := atBranchLimit(q, s.R.BusinessID, p); err != nil {
+				return err
+			} else if full {
+				return errLimit{branchLimitMsg(p)}
+			}
+			n, err := liveDishes(q, id)
+			if err != nil {
+				return err
+			}
+			if !p.Fits(n) {
+				return errLimit{fmt.Sprintf("%s has %d dishes, and bringing it back would pass your %s plan's %d (you have %d in use). Ask Bosho to move you to Pro for unlimited dishes.",
+					name, n, p.Name, p.Dishes, p.Used)}
+			}
+		}
 		if err := exec(q, `UPDATE restaurants SET status=? WHERE id=?`, status, id); err != nil {
 			return err
 		}
@@ -384,6 +442,11 @@ func (a *App) branchStatus(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		return nil
 	})
+	var lim errLimit
+	if errors.As(err, &lim) {
+		branchErr(w, r, lim.msg)
+		return
+	}
 	if err != nil {
 		serverError(w, err)
 		return

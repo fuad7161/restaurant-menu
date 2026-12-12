@@ -7,13 +7,16 @@ import (
 	"strconv"
 	"strings"
 
+	"bosho/internal/database"
 	"bosho/internal/money"
 )
 
 func (a *App) ownerMenu(w http.ResponseWriter, r *http.Request, s *Staff) {
 	// ?add=cat or ?add=dish opens that form; ?cat= preselects the dish's category.
+	p := a.plan(s.R.BusinessID)
 	a.render(w, "owner_menu", M{"Staff": s, "Page": "menu", "Cats": a.menu(s.R.ID),
-		"Add": r.URL.Query().Get("add"), "AddCat": queryID(r, "cat")})
+		"Add": r.URL.Query().Get("add"), "AddCat": queryID(r, "cat"),
+		"Plan": p, "PlanEnd": a.planDay(p.Until), "Err": clean(r.URL.Query().Get("err"), 300)})
 }
 
 func (a *App) catCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -99,9 +102,37 @@ func (a *App) itemCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 	r.ParseMultipartForm(6 << 20)
 	d := itemForm(r)
-	if (d.bn != "" || d.en != "") && a.ownsCategory(s.R.ID, d.cat) {
-		a.db.Exec(`INSERT INTO menu_items(restaurant_id,category_id,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes) VALUES(?,?,?,?,?,?,?,?,?)`,
-			s.R.ID, d.cat, d.bn, d.en, d.descBn, d.descEn, d.price, a.savePhoto(r, "photo"), d.prep)
+	if (d.bn == "" && d.en == "") || !a.ownsCategory(s.R.ID, d.cat) {
+		back(w, r, "/owner/menu")
+		return
+	}
+	// The plan's dish limit: checked first so a full menu doesn't upload a photo for nothing, then
+	// again with the business locked, so two dishes added at once can't both take the last place.
+	if p := a.plan(s.R.BusinessID); p.Full() {
+		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(p, 1)))
+		return
+	}
+	photo := a.savePhoto(r, "photo")
+	var full BizPlan
+	err := a.inTx(func(q database.Querier) error {
+		p, err := bizPlan(q, s.R.BusinessID, true)
+		if err != nil {
+			return err
+		}
+		if p.Full() {
+			full = p
+			return nil
+		}
+		return exec(q, `INSERT INTO menu_items(restaurant_id,category_id,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes) VALUES(?,?,?,?,?,?,?,?,?)`,
+			s.R.ID, d.cat, d.bn, d.en, d.descBn, d.descEn, d.price, photo, d.prep)
+	})
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if full.Full() {
+		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(full, 1)))
+		return
 	}
 	back(w, r, "/owner/menu")
 }

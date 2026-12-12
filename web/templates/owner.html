@@ -43,8 +43,22 @@
 </div>{{else}}<p class="muted">No reviews yet.</p>{{end}}
 {{template "sfoot" .}}{{end}}
 
+{{/* planline: the business's plan and how much of it is used, on the menu and branches pages.
+     Needs .Plan (BizPlan) and .PlanEnd (last paid day, or ""). */}}
+{{define "planline"}}{{$p := .Plan}}
+<div class="planline{{if $p.Near}} near{{end}}">
+  <span><span class="badge">{{$p.Name}} plan</span>
+  {{if $p.Dishes}}<b>{{$p.Used}} of {{$p.Dishes}} dishes</b>{{else}}Unlimited dishes ({{$p.Used}} now){{end}} · {{if $p.MaxBranches}}up to {{$p.MaxBranches}} {{if eq $p.MaxBranches 1}}branch{{else}}branches{{end}}{{else}}unlimited branches{{end}}
+  {{if $p.Ended}}<span class="planwarn">Your {{$p.Chosen.Name}} plan ended on {{.PlanEnd}}, so the Free limits apply. Pay Bosho to renew it.</span>
+  {{else if .PlanEnd}}<span class="muted">· paid until {{.PlanEnd}}</span>{{end}}</span>
+  {{if $p.Dishes}}<span class="meter" role="img" aria-label="{{$p.Percent}}% of the dish limit used"><i style="width:{{$p.Percent}}%"></i></span>{{end}}
+</div>
+{{end}}
+
 {{define "owner_menu"}}{{template "shead" .}}
 <h1>Menu</h1>
+{{template "planline" .}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 {{if .Cats}}<nav class="chips" aria-label="Categories">{{range .Cats}}<a href="#cat-{{.ID}}">{{pick "en" .NameBn .NameEn}} <span>{{len .Items}}</span></a>{{end}}</nav>{{end}}
 
 <details class="card addpanel" id="addcat"{{if or (eq .Add "cat") (not .Cats)}} open{{end}}>
@@ -55,7 +69,13 @@
     <button class="btn">Add category</button>
   </form>
 </details>
-{{if .Cats}}
+{{if and .Cats .Plan.Full}}
+<div class="card planfull" id="adddish">
+  <b>Your menu is full: {{.Plan.Used}} of {{.Plan.Dishes}} dishes on the {{.Plan.Name}} plan.</b>
+  <p class="muted">Everything on it keeps working. To add more, delete dishes you no longer sell, or move to Pro for unlimited dishes. We change your plan as soon as you pay.</p>
+  <p><a class="btn sm" href="{{contact.WhatsApp}}" target="_blank" rel="noopener">WhatsApp Bosho</a> <a class="btn sm ghost" href="tel:{{contact.Phone}}">Call {{contact.Phone}}</a></p>
+</div>
+{{else if .Cats}}
 <details class="card addpanel" id="adddish"{{if eq .Add "dish"}} open{{end}}>
   <summary>Add a dish</summary>
   <form method="post" action="/owner/items" enctype="multipart/form-data" class="form rowform">
@@ -77,8 +97,8 @@
   <header class="pagehead"><h2>{{pick "en" .NameBn .NameEn}} <span class="muted">{{.NameBn}} · {{len .Items}} {{if eq (len .Items) 1}}dish{{else}}dishes{{end}}</span></h2>
     {{if not .Items}}<form method="post" action="/owner/categories/{{.ID}}/delete" data-confirm="Delete this empty category?"><button class="btn sm ghost">Delete category</button></form>{{end}}</header>
   <div class="cgrid dgrid">
-    <a class="dcard dadd" href="?add=dish&amp;cat={{.ID}}#adddish">
-      <span class="dplus" aria-hidden="true">+</span><b>Add a dish</b><span class="muted small1">to {{pick "en" .NameBn .NameEn}}</span></a>
+    {{if not $.Plan.Full}}<a class="dcard dadd" href="?add=dish&amp;cat={{.ID}}#adddish">
+      <span class="dplus" aria-hidden="true">+</span><b>Add a dish</b><span class="muted small1">to {{pick "en" .NameBn .NameEn}}</span></a>{{end}}
     {{range .Items}}
     <a class="dcard{{if not .Available}} soldout{{end}}" href="/owner/items/{{.ID}}">
       <div class="dpic">{{if .Photo}}<img src="/uploads/{{small .Photo}}" alt="" loading="lazy">{{else}}<img class="art" src="/static/img/{{dishart .NameEn .NameBn $c.NameEn $c.NameBn}}.svg" alt="">{{end}}
@@ -554,7 +574,8 @@
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_branches"}}{{template "shead" .}}
-<div class="pagehead"><h1>Branches</h1><span class="muted">{{.InUse}} of {{.Max}} in use</span></div>
+<div class="pagehead"><h1>Branches</h1><span class="muted">{{if .Max}}{{.InUse}} of {{.Max}} in use{{else}}{{.InUse}} in use, no limit{{end}}</span></div>
+{{template "planline" .}}
 {{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
 {{if eq .Done "added"}}<p class="okmsg">Branch added. Pick it in “Working in” to add its tables and staff.</p>
 {{else if eq .Done "saved"}}<p class="okmsg">Saved.</p>

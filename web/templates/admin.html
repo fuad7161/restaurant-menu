@@ -41,35 +41,82 @@
   <form method="post" action="/admin/logout" class="inline"><span class="muted">{{.Admin.Email}}</span> <button class="btn sm ghost">Log out</button></form></header>
 {{end}}
 
+{{/* planbadge: a business row's plan, marked when its paid time is over. */}}
+{{define "planbadge"}}<span class="badge plan-{{.PlanKey}}{{if .PlanEnded}} plan-ended{{end}}">{{.Plan.Name}}{{if .PlanEnded}} (ended){{end}}</span>{{end}}
+
 {{define "admin_home"}}{{template "ahead" .}}
 <div class="stats">
   <div class="stat"><span>Businesses</span><b>{{.Businesses}}</b></div>
   <div class="stat"><span>Branches in use</span><b>{{.BranchCount}}</b></div>
+  <div class="stat"><span>Free · Pro · Business</span><b>{{.Free}} · {{.Pro}} · {{.BusinessPlan}}</b></div>
+  <div class="stat"><span>Paid plans ended</span><b>{{.Ended}}</b></div>
   <div class="stat"><span>Email verification (EMAIL_VERIFY)</span><b>{{if .EmailVerify}}On{{else}}Off{{end}}</b></div>
 </div>
-<form method="get" class="rowform"><label>Search <input type="search" name="q" value="{{.Q}}" placeholder="Business, owner, phone or email"></label><button class="btn">Search</button></form>
+<form method="get" class="rowform"><label>Search <input type="search" name="q" value="{{.Q}}" placeholder="Business, owner, phone or email"></label>
+  {{if .PlanFilter}}<input type="hidden" name="plan" value="{{.PlanFilter}}">{{end}}<button class="btn">Search</button></form>
+<nav class="filters" aria-label="Filter by plan">
+  {{range $f := (words "" "free" "pro" "business" "ended" "full")}}<a class="btn sm ghost{{if eq $f $.PlanFilter}} on{{end}}" href="/admin?plan={{$f}}{{if $.Q}}&amp;q={{$.Q}}{{end}}">
+    {{if eq $f ""}}All{{else if eq $f "free"}}Free{{else if eq $f "pro"}}Pro{{else if eq $f "business"}}Business{{else if eq $f "ended"}}Paid time over{{else}}Menu full{{end}}</a>{{end}}
+</nav>
 <div class="list">
 {{range .Rows}}<a class="lrow wrap" href="/admin/businesses/{{.ID}}">
-  <span class="grow"><b>{{.Name}}</b><br><span class="muted small1">{{.Owner}} · {{.Phone}}{{if .Email}} · {{.Email}}{{if .Verified}} ✓{{else}} (not confirmed){{end}}{{end}}</span></span>
-  <span class="muted">{{.Branches}} of {{.Max}} branches</span>
+  <span class="grow"><b>{{.Name}}</b> {{template "planbadge" .}}<br><span class="muted small1">{{.Owner}} · {{.Phone}}{{if .Email}} · {{.Email}}{{if .Verified}} ✓{{else}} (not confirmed){{end}}{{end}}</span></span>
+  <span class="muted">{{.Dishes}}{{if .DishLimit}} of {{.DishLimit}}{{end}} dishes</span>
+  <span class="muted">{{.Branches}}{{if .Max}} of {{.Max}}{{end}} branches</span>
   <span class="muted">{{.OrdersToday}} orders today · {{.Orders}} in all</span>
-  <span class="muted small1">since {{ago .Created}}</span></a>
-{{else}}<div class="lrow"><span class="muted">No businesses{{if .Q}} match “{{.Q}}”{{end}}.</span></div>{{end}}
+  <span class="muted small1">joined {{date .Created}}<br>last active {{date .LastActive}}</span></a>
+{{else}}<div class="lrow"><span class="muted">No businesses{{if or .Q .PlanFilter}} match{{end}}.</span></div>{{end}}
 </div>
 </main></body></html>{{end}}
 
 {{define "admin_business"}}{{template "ahead" .}}
 {{$b := .B}}
 <p><a href="/admin">← All businesses</a></p>
-<h1>{{$b.Name}}</h1>
-<p class="muted">Owner: {{$b.Owner}} · {{$b.Phone}}{{if $b.Email}} · {{$b.Email}}{{if $b.Verified}} (confirmed){{else}} (not confirmed){{end}}{{end}} · signed up {{ago $b.Created}}</p>
+<header class="pagehead"><h1>{{$b.Name}} {{template "planbadge" $b}}</h1></header>
 {{if .Saved}}<p class="okmsg">Saved.</p>{{end}}
-{{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
+
+<div class="stats">
+  <div class="stat"><span>Dishes</span><b>{{$b.Dishes}}{{if $b.DishLimit}} / {{$b.DishLimit}}{{end}}</b></div>
+  <div class="stat"><span>Orders today · 30 days · all</span><b>{{.Total.OrdersToday}} · {{.Total.Orders30}} · {{.Total.Orders}}</b></div>
+  <div class="stat"><span>Paid sales, last 30 days</span><b>{{money .Total.Sales30}}</b></div>
+  <div class="stat"><span>Paid sales, all time</span><b>{{money .Total.Sales}}</b></div>
+</div>
+
+<div class="two">
+  <section class="card">
+    <h2>Owner and business</h2>
+    <dl class="kv">
+      <dt>Owner</dt><dd>{{$b.Owner}}</dd>
+      <dt>Phone</dt><dd>{{if $b.Phone}}<a href="tel:{{$b.Phone}}">{{$b.Phone}}</a>{{else}}–{{end}}</dd>
+      <dt>Email</dt><dd>{{if $b.Email}}<a href="mailto:{{$b.Email}}">{{$b.Email}}</a> {{if $b.Verified}}(confirmed){{else}}(not confirmed){{end}}{{else}}–{{end}}</dd>
+      <dt>Login</dt><dd>{{if $b.GoogleOnly}}Google only (no password set){{else}}Phone and password{{end}}</dd>
+      <dt>Signed up</dt><dd>{{date $b.Created}}</dd>
+      <dt>Last active</dt><dd>{{date $b.LastActive}}</dd>
+      <dt>Last order</dt><dd>{{date .Total.LastOrder}}</dd>
+      <dt>Tagline</dt><dd>{{if .Tagline}}{{.Tagline}}{{else}}–{{end}}</dd>
+      <dt>Colour</dt><dd><span class="badge" style="background:{{.Color}};color:#fff">{{.Color}}</span>{{if .Logo}} · has a logo{{end}}</dd>
+      <dt>Reviews</dt><dd>{{.Total.Reviews}}{{if .Total.Reviews}}, average {{printf "%.1f" .Total.Rating}} ★{{end}}</dd>
+      <dt>Size</dt><dd>{{$b.Branches}} branches in use · {{.Total.Tables}} tables · {{.Total.Staff}} staff · {{.Total.Cats}} categories</dd>
+    </dl>
+  </section>
+  <form method="post" action="/admin/businesses/{{$b.ID}}/plan" class="card form" id="plan">
+    <h2>Plan</h2>
+    <p class="muted">Now: <b>{{$b.Plan.Name}}</b>{{if .PlanEnd}}{{if $b.PlanEnded}}, ended on {{.PlanEnd}}: the Free limits apply until you renew it{{else}}, paid until {{.PlanEnd}}{{end}}{{else if ne $b.PlanKey "free"}}, no end date{{end}}.</p>
+    {{range .Plans}}<label class="choice"><input type="radio" name="plan" value="{{.Key}}"{{if eq .Key $b.PlanKey}} checked{{end}}>
+      <span><b>{{.Name}}</b>: {{if .Dishes}}up to {{.Dishes}} dishes{{else}}unlimited dishes{{end}}, {{if .Branches}}{{.Branches}} {{if eq .Branches 1}}branch{{else}}branches{{end}}{{else}}unlimited branches{{end}}</span></label>{{end}}
+    <label>Paid until (last day; empty = no end date; not used for Free) <input type="date" name="until" value="{{.UntilField}}" min="{{.MinDay}}"></label>
+    <label>Note for the admin log (optional) <input name="note" maxlength="200" placeholder="e.g. bKash 1,500 Tk, TrxID 9KX2..."></label>
+    <p class="muted small1">Changing the plan also sets the branch limit to the plan's; renewing the same plan keeps it. Lower limits never remove anything: they only stop new dishes and branches.</p>
+    <button class="btn">Save plan</button>
+  </form>
+</div>
+
 <div class="two">
   <form method="post" action="/admin/businesses/{{$b.ID}}/branches" class="card form">
     <h2>Branch limit</h2>
-    <p class="muted">{{$b.Branches}} branches in use. A lower limit never closes a branch; it only stops new ones.</p>
-    <label>Branches allowed <input name="max_branches" type="number" min="1" max="100" value="{{$b.Max}}" required></label>
+    <p class="muted">{{$b.Branches}} branches in use. A lower limit never closes a branch; it only stops new ones.{{if $b.PlanEnded}} The paid time is over, so at most {{$.FreePlan.Branches}} can be in use until you renew.{{end}}</p>
+    <label>Branches allowed (empty = no limit) <input name="max_branches" type="number" min="1" max="100" value="{{if $b.Max}}{{$b.Max}}{{end}}" placeholder="No limit"></label>
     <button class="btn">Save</button>
   </form>
   <form method="post" action="/admin/businesses/{{$b.ID}}/verify" class="card form">
@@ -81,13 +128,66 @@
     <button class="btn">Save</button>
   </form>
 </div>
+
 <section class="card">
   <h2>Branches</h2>
-  {{range .Branches}}<div class="lrow wrap"><span class="grow"><b>{{.Label}}</b>{{if .Code}} <span class="badge">{{.Code}}</span>{{end}}</span><span class="muted">{{.Status}}</span></div>{{end}}
+  <div class="tscroll"><table class="dtable">
+    <thead><tr><th>Branch</th><th>Status</th><th class="num">Dishes</th><th class="num">Tables</th><th class="num">Staff</th>
+      <th class="num">Orders today</th><th class="num">Orders 30 days</th><th class="num">Sales today</th><th class="num">Sales 30 days</th><th class="num">Sales all time</th><th>Last order</th><th>Rating</th><th></th></tr></thead>
+    <tbody>
+    {{range .Branches}}<tr>
+      <td><b>{{.Label}}</b>{{if .Code}} <span class="badge">{{.Code}}</span>{{end}}{{if or .Address .Phone}}<br><span class="muted small1">{{.Address}}{{if and .Address .Phone}} · {{end}}{{.Phone}}</span>{{end}}<br><span class="muted small1">since {{date .Created}}</span></td>
+      <td>{{if eq .Status "closed"}}Closed for now{{else if eq .Status "archived"}}Archived{{else}}Open{{end}}</td>
+      <td class="num">{{.Dishes}}<br><span class="muted small1">{{.Cats}} categories</span></td>
+      <td class="num">{{.Tables}}</td><td class="num">{{.Staff}}</td>
+      <td class="num">{{.OrdersToday}}</td><td class="num">{{.Orders30}}</td>
+      <td class="num">{{money .SalesToday}}</td><td class="num">{{money .Sales30}}</td><td class="num">{{money .Sales}}</td>
+      <td>{{date .LastOrder}}</td>
+      <td>{{if .Reviews}}{{printf "%.1f" .Rating}} ★ ({{.Reviews}}){{else}}–{{end}}</td>
+      <td><a href="/admin/businesses/{{$b.ID}}/menu/{{.ID}}">Menu</a></td>
+    </tr>{{end}}
+    </tbody>
+  </table></div>
 </section>
+
+<section class="card">
+  <h2>People ({{len .Staff}})</h2>
+  <div class="tscroll"><table class="dtable">
+    <thead><tr><th>Name</th><th>Role</th><th>Branch</th><th>Phone</th><th>Email</th></tr></thead>
+    <tbody>
+    {{range .Staff}}<tr><td>{{.Name}}</td><td>{{title .Role}}{{if and (eq .Role "owner") (not .PasswordSet)}} <span class="muted small1">(Google only)</span>{{end}}</td><td>{{.Branch}}</td>
+      <td>{{.Phone}}</td><td>{{if .Email}}{{.Email}}{{if .Verified}} ✓{{end}}{{else}}–{{end}}</td></tr>{{end}}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Owner and staff activity</h2>
+  <p class="muted small1">The newest 50 entries of the business's activity log: prices, removed items, discounts, payments, staff and branch changes.</p>
+  {{range .Activity}}<div class="lrow wrap"><span class="muted small1">{{date .At}}</span><span class="muted">{{.Branch}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
+  {{else}}<p class="muted">Nothing logged yet.</p>{{end}}
+</section>
+
 <section class="card">
   <h2>Admin changes</h2>
-  {{range .Log}}<div class="lrow wrap"><span class="muted">{{ago .At}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
+  {{range .Log}}<div class="lrow wrap"><span class="muted small1">{{date .At}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
   {{else}}<p class="muted">No changes by an admin yet.</p>{{end}}
 </section>
+</main></body></html>{{end}}
+
+{{define "admin_menu"}}{{template "ahead" .}}
+<p><a href="/admin/businesses/{{.BizID}}">← {{.Business}}</a></p>
+<header class="pagehead"><h1>Menu: {{.Branch}}</h1><span class="muted">{{.Dishes}} dishes · {{len .Cats}} categories{{if ne .Status "active"}} · {{.Status}}{{end}} · read only</span></header>
+{{range .Cats}}
+<section class="card">
+  <h2>{{pick "en" .NameBn .NameEn}} <span class="muted">{{.NameBn}} · {{len .Items}}</span></h2>
+  {{range .Items}}<div class="lrow wrap">
+    <span class="grow"><b>{{pick "en" .NameBn .NameEn}}</b> <span class="muted">{{.NameBn}}</span>
+      {{if not .Available}} <span class="badge">Sold out</span>{{end}}{{if .Featured}} <span class="badge">★ Featured</span>{{end}}
+      {{if or .DescEn .DescBn}}<br><span class="muted small1">{{pick "en" .DescBn .DescEn}}</span>{{end}}</span>
+    <span class="muted small1">{{.Prep}} min{{if .Options}} · {{len .Options}} options{{end}}{{if .Photo}} · photo{{end}}</span>
+    <b>{{money .Price}}</b>
+  </div>{{else}}<p class="muted">No dishes.</p>{{end}}
+</section>
+{{else}}<p class="muted">This branch has no menu yet.</p>{{end}}
 </main></body></html>{{end}}

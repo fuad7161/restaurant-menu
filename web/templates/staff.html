@@ -42,6 +42,7 @@
     <nav class="links" aria-label="Main">
       <a href="#how">How it works</a>
       <a href="#features">Features</a>
+      <a href="#plans">Plans</a>
       <a href="#refer">Refer &amp; earn</a>
       <a href="#contact">Contact</a>
       <a href="/login">Staff login</a>
@@ -268,6 +269,26 @@
       <div class="card feat"><h3>Reports</h3><p>Sales by day, dish and hour, a closing report and CSV export.</p></div>
       <div class="card feat"><h3>Your brand</h3><p>Your logo and colour on every screen and every printed QR card.</p></div>
     </div>
+  </section>
+
+  <section class="section" id="plans" aria-labelledby="plans-h">
+    <h2 id="plans-h">Plans</h2>
+    <p class="lead">Every plan has every feature. They differ only in how many dishes and branches you can add.</p>
+    <div class="plans">
+      {{range plans}}<div class="card plan{{if eq .Key "pro"}} plan-mid{{end}}">
+        <h3>{{.Name}}</h3>
+        <p class="plan-for">{{if eq .Key "free"}}To get started{{else if eq .Key "pro"}}For a growing restaurant{{else}}For restaurant chains{{end}}</p>
+        <ul>
+          <li><b>{{if .Dishes}}Up to {{.Dishes}} dishes{{else}}Unlimited dishes{{end}}</b></li>
+          <li><b>{{if .Branches}}{{.Branches}} {{if eq .Branches 1}}branch{{else}}branches{{end}}{{else}}Unlimited branches{{end}}</b></li>
+          <li>QR ordering, kitchen screen, bills and reports</li>
+          <li>Unlimited tables, staff and orders</li>
+        </ul>
+        {{if eq .Key "free"}}<a class="btn" href="/signup">Start free</a>
+        {{else}}<a class="btn ghost" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">Ask us about {{.Name}}</a>{{end}}
+      </div>{{end}}
+    </div>
+    <p class="muted plan-note">Contact us to move up: once you have paid, we switch your restaurant to the new plan. Nothing on your menu is ever removed if a plan ends.</p>
   </section>
 
   <section class="section band" aria-labelledby="band-h">

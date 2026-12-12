@@ -53,6 +53,8 @@ func (a *App) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /admin/businesses/{id}", a.admin(a.adminBusiness))
 	mux.HandleFunc("POST /admin/businesses/{id}/branches", a.admin(a.adminSetBranches))
 	mux.HandleFunc("POST /admin/businesses/{id}/verify", a.admin(a.adminSetVerify))
+	mux.HandleFunc("POST /admin/businesses/{id}/plan", a.admin(a.adminSetPlan))
+	mux.HandleFunc("GET /admin/businesses/{id}/menu/{rid}", a.admin(a.adminMenu))
 }
 
 // CreateAdmin adds a platform admin, or sets a new password for an existing one. It is run from
@@ -230,6 +232,32 @@ type adminBizRow struct {
 	Created                   int64
 	OrdersToday, Orders       int
 	Verify                    string // global | required | off, or "mixed" when its branches differ
+	PlanKey                   string // free | pro | business, as the admin set it
+	PlanUntil                 int64  // end of the last paid day; 0 = no end date
+	Dishes                    int    // dishes in use (branches not archived)
+	LastActive                int64  // the newest order or activity log entry; 0 = none
+	GoogleOnly                bool   // the owner signed up with Google and has set no password
+}
+
+// Plan is the plan the admin set (shown even when its paid time is over; see PlanEnded).
+func (x adminBizRow) Plan() Plan {
+	if p, ok := planByKey(x.PlanKey); ok {
+		return p
+	}
+	return freePlan
+}
+
+// PlanEnded reports whether a paid plan's last paid day has passed, so Free limits apply.
+func (x adminBizRow) PlanEnded() bool {
+	return x.PlanKey != freePlan.Key && planEnded(x.PlanUntil, now())
+}
+
+// DishLimit is the dish limit in force now; 0 = no limit.
+func (x adminBizRow) DishLimit() int {
+	if x.PlanEnded() {
+		return freePlan.Dishes
+	}
+	return x.Plan().Dishes
 }
 
 // adminBizSQL lists businesses with their owner and counts; add a WHERE on b and the arguments.
@@ -237,61 +265,71 @@ const adminBizSQL = `SELECT b.id,b.name,COALESCE(o.name,''),COALESCE(o.phone,'')
 	(SELECT COUNT(*) FROM restaurants r WHERE r.business_id=b.id AND r.status!='archived'),b.max_branches,b.created_at,
 	(SELECT COUNT(*) FROM orders x JOIN restaurants r ON r.id=x.restaurant_id WHERE r.business_id=b.id AND x.placed_at>=?),
 	(SELECT COUNT(*) FROM orders x JOIN restaurants r ON r.id=x.restaurant_id WHERE r.business_id=b.id),
-	(SELECT CASE WHEN COUNT(DISTINCT r.verify_email)=1 THEN MIN(r.verify_email) ELSE 'mixed' END FROM restaurants r WHERE r.business_id=b.id)
-	FROM businesses b LEFT JOIN LATERAL (SELECT u.name,u.phone,u.email,u.email_verified_at FROM staff_users u JOIN restaurants r ON r.id=u.restaurant_id
+	(SELECT CASE WHEN COUNT(DISTINCT r.verify_email)=1 THEN MIN(r.verify_email) ELSE 'mixed' END FROM restaurants r WHERE r.business_id=b.id),
+	b.plan,b.plan_until,
+	(SELECT COUNT(*) FROM menu_items m JOIN restaurants r ON r.id=m.restaurant_id WHERE r.business_id=b.id AND r.status!='archived' AND NOT m.deleted),
+	GREATEST((SELECT COALESCE(MAX(x.placed_at),0) FROM orders x JOIN restaurants r ON r.id=x.restaurant_id WHERE r.business_id=b.id),
+		(SELECT COALESCE(MAX(l.created_at),0) FROM audit_log l JOIN restaurants r ON r.id=l.restaurant_id WHERE r.business_id=b.id)),
+	COALESCE(NOT o.password_set,false)
+	FROM businesses b LEFT JOIN LATERAL (SELECT u.name,u.phone,u.email,u.email_verified_at,u.password_set FROM staff_users u JOIN restaurants r ON r.id=u.restaurant_id
 		WHERE r.business_id=b.id AND u.role='owner' ORDER BY u.id LIMIT 1) o ON true`
 
 func scanAdminBiz(rs *sql.Rows, x *adminBizRow) error {
-	return rs.Scan(&x.ID, &x.Name, &x.Owner, &x.Phone, &x.Email, &x.Verified, &x.Branches, &x.Max, &x.Created, &x.OrdersToday, &x.Orders, &x.Verify)
+	return rs.Scan(&x.ID, &x.Name, &x.Owner, &x.Phone, &x.Email, &x.Verified, &x.Branches, &x.Max, &x.Created, &x.OrdersToday, &x.Orders, &x.Verify,
+		&x.PlanKey, &x.PlanUntil, &x.Dishes, &x.LastActive, &x.GoogleOnly)
 }
 
-// adminHome lists every business, newest first, optionally searched by name, owner, phone or email.
+// adminHome lists every business, newest first, optionally searched by name, owner, phone or
+// email, and filtered by plan: free, pro, business, ended (a paid plan past its last paid day) or
+// full (at the dish limit now).
 func (a *App) adminHome(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	q := clean(r.URL.Query().Get("q"), 60)
-	where, args := "", []any{a.dayStart()}
+	plan := r.URL.Query().Get("plan")
+	var conds []string
+	args := []any{a.dayStart()}
 	if q != "" {
-		where = ` WHERE b.name ILIKE ? OR o.name ILIKE ? OR o.phone LIKE ? OR o.email ILIKE ?`
+		conds = append(conds, `(b.name ILIKE ? OR o.name ILIKE ? OR o.phone LIKE ? OR o.email ILIKE ?)`)
 		like := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(q) + "%"
 		args = append(args, like, like, like, like)
 	}
-	rows := database.List(a.db, adminBizSQL+where+` ORDER BY b.id DESC LIMIT 500`, scanAdminBiz, args...)
-	var businesses, branches int
-	a.db.QueryRow(`SELECT (SELECT COUNT(*) FROM businesses),(SELECT COUNT(*) FROM restaurants WHERE status!='archived')`).Scan(&businesses, &branches)
-	a.render(w, "admin_home", M{"Admin": ad, "Rows": rows, "Q": q, "Businesses": businesses, "BranchCount": branches, "EmailVerify": a.cfg.EmailVerify})
-}
-
-type adminAuditRow struct {
-	Who, Action, Detail string
-	At                  int64
-}
-
-func (a *App) adminBusiness(w http.ResponseWriter, r *http.Request, ad *Admin) {
-	id := pathID(r, "id")
-	biz := database.List(a.db, adminBizSQL+` WHERE b.id=?`, scanAdminBiz, a.dayStart(), id)
-	if len(biz) == 0 {
-		http.NotFound(w, r)
-		return
+	switch plan {
+	case "free", "pro", "business":
+		conds = append(conds, `b.plan=?`)
+		args = append(args, plan)
+	case "ended":
+		conds = append(conds, `b.plan!='free' AND b.plan_until>0 AND b.plan_until<=?`)
+		args = append(args, now())
+	case "full":
+		conds = append(conds, `(b.plan='free' OR (b.plan_until>0 AND b.plan_until<=?)) AND (`+strings.ReplaceAll(liveDishesSQL, "r.business_id=?", "r.business_id=b.id")+`)>=?`)
+		args = append(args, now(), freePlan.Dishes)
+	default:
+		plan = ""
 	}
-	branches := database.List(a.db, `SELECT r.id,CASE WHEN r.branch_name!='' THEN r.branch_name ELSE r.name END,r.branch_code,r.status FROM restaurants r
-		WHERE r.business_id=? ORDER BY r.sort_order,r.id`,
-		func(rs *sql.Rows, b *Branch) error { return rs.Scan(&b.ID, &b.Label, &b.Code, &b.Status) }, id)
-	log := database.List(a.db, `SELECT a.email,l.action,l.detail,l.created_at FROM admin_audit l JOIN admins a ON a.id=l.admin_id
-		WHERE l.business_id=? ORDER BY l.id DESC LIMIT 50`,
-		func(rs *sql.Rows, x *adminAuditRow) error { return rs.Scan(&x.Who, &x.Action, &x.Detail, &x.At) }, id)
-	q := r.URL.Query()
-	a.render(w, "admin_business", M{"Admin": ad, "B": biz[0], "Branches": branches, "Log": log, "EmailVerify": a.cfg.EmailVerify,
-		"Saved": q.Get("saved") != "", "Err": q.Get("err")})
+	where := ""
+	if len(conds) > 0 {
+		where = " WHERE " + strings.Join(conds, " AND ")
+	}
+	rows := database.List(a.db, adminBizSQL+where+` ORDER BY b.id DESC LIMIT 500`, scanAdminBiz, args...)
+	var businesses, branches, pro, biz, ended int
+	a.db.QueryRow(`SELECT (SELECT COUNT(*) FROM businesses),(SELECT COUNT(*) FROM restaurants WHERE status!='archived'),
+		(SELECT COUNT(*) FROM businesses WHERE plan='pro'),(SELECT COUNT(*) FROM businesses WHERE plan='business'),
+		(SELECT COUNT(*) FROM businesses WHERE plan!='free' AND plan_until>0 AND plan_until<=?)`, now()).Scan(&businesses, &branches, &pro, &biz, &ended)
+	a.render(w, "admin_home", M{"Admin": ad, "Rows": rows, "Q": q, "PlanFilter": plan, "Businesses": businesses, "BranchCount": branches,
+		"Pro": pro, "BusinessPlan": biz, "Ended": ended, "Free": businesses - pro - biz, "EmailVerify": a.cfg.EmailVerify})
 }
 
-// adminSetBranches sets how many branches (not archived) the business may have. A lower limit
-// never closes branches that are already in use; it only stops new ones.
+// adminSetBranches sets how many branches (not archived) the business may have; an empty field
+// means no limit (stored as 0). A lower limit never closes branches that are already in use; it
+// only stops new ones.
 func (a *App) adminSetBranches(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	id := pathID(r, "id")
 	page := fmt.Sprintf("/admin/businesses/%d", id)
 	var n int
-	if _, err := fmt.Sscan(r.FormValue("max_branches"), &n); err != nil || n < 1 || n > maxBranchLimit {
-		http.Redirect(w, r, page+"?err="+urlQuery(fmt.Sprintf("The limit must be a number from 1 to %d.", maxBranchLimit)), http.StatusSeeOther)
-		return
+	if v := strings.TrimSpace(r.FormValue("max_branches")); v != "" {
+		if _, err := fmt.Sscan(v, &n); err != nil || n < 1 || n > maxBranchLimit {
+			http.Redirect(w, r, page+"?err="+urlQuery(fmt.Sprintf("The limit must be a number from 1 to %d, or empty for no limit.", maxBranchLimit)), http.StatusSeeOther)
+			return
+		}
 	}
 	var old int
 	if a.db.QueryRow(`SELECT max_branches FROM businesses WHERE id=?`, id).Scan(&old) != nil {
@@ -303,9 +341,17 @@ func (a *App) adminSetBranches(w http.ResponseWriter, r *http.Request, ad *Admin
 			serverError(w, err)
 			return
 		}
-		a.adminAudit(ad, id, "branch limit", fmt.Sprintf("%d → %d", old, n))
+		a.adminAudit(ad, id, "branch limit", limitText(old)+" → "+limitText(n))
 	}
 	http.Redirect(w, r, page+"?saved=1", http.StatusSeeOther)
+}
+
+// limitText is a stored branch limit for the admin log: the number, or "no limit" for 0.
+func limitText(n int) string {
+	if n == 0 {
+		return "no limit"
+	}
+	return fmt.Sprint(n)
 }
 
 // adminSetVerify sets email verification for every branch of the business: global (follow
