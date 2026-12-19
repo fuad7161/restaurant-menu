@@ -1,0 +1,535 @@
+{{/* The public home page, in English (/) and Bangla (/bn); its data comes from homeData in seo.go.
+   Styles: web/static/home.css. Motion: web/static/home.js (GSAP, ScrollTrigger and Lenis from
+   web/static/vendor), loaded only here through "home_head".
+   The page reads fully without JavaScript and with reduced motion: every hidden starting state is
+   set by home.js, except the hero intro, which waits on the "motion" class the inline script sets.
+   The product pictures are drawn in HTML (aria-hidden) and use the app's own words (t) so they read
+   like the real screens in both languages. */}}
+
+{{define "home_head"}}<link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset "home.css"}}">
+<script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.boshoHome)d.classList.remove('motion')},2500)}})(document.documentElement)</script>
+<script src="{{asset "vendor/gsap.min.js"}}" defer></script>
+<script src="{{asset "vendor/ScrollTrigger.min.js"}}" defer></script>
+<script src="{{asset "vendor/lenis.min.js"}}" defer></script>
+<script src="{{asset "home.js"}}" defer></script>
+{{end}}
+
+{{define "home"}}{{template "phead" .}}{{$h := .H}}
+<body class="home">
+<a class="skip" href="#main">{{$h.skip}}</a>
+{{template "h_defs"}}
+{{template "h_header" .}}
+<main id="main">
+{{template "h_hero" .}}
+{{template "h_proof" .}}
+{{template "h_why" .}}
+{{template "h_how" .}}
+{{template "h_features" .}}
+{{template "h_setup" .}}
+{{template "h_refer" .}}
+{{template "h_plans" .}}
+{{template "h_faq" .}}
+{{template "h_cta" .}}
+</main>
+{{template "h_footer" .}}
+</body></html>{{end}}
+
+{{/* ---------- icons (20 px line icons, like the staff sidebar's) ---------- */}}
+{{define "hi_open"}}<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{end}}
+{{define "hi_arrow"}}{{template "hi_open"}}<path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
+{{define "hi_check"}}{{template "hi_open"}}<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{end}}
+{{define "hi_bell"}}{{template "hi_open"}}<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>{{end}}
+{{define "hi_globe"}}{{template "hi_open"}}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{{end}}
+{{define "hi_shield"}}{{template "hi_open"}}<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>{{end}}
+{{define "hi_receipt"}}{{template "hi_open"}}<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>{{end}}
+{{define "hi_palette"}}{{template "hi_open"}}<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.6 3.6 0 0 0 21 10.7C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>{{end}}
+{{define "hi_wifi"}}{{template "hi_open"}}<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></svg>{{end}}
+{{define "hi_phone"}}{{template "hi_open"}}<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>{{end}}
+{{define "hi_tablet"}}{{template "hi_open"}}<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/></svg>{{end}}
+{{define "hi_laptop"}}{{template "hi_open"}}<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/></svg>{{end}}
+{{define "hi_coin"}}{{template "hi_open"}}<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/></svg>{{end}}
+{{define "hi_lang"}}{{template "hi_open"}}<path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5"/><path d="M6 9c1 2 3 3.5 6 4"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>{{end}}
+{{define "hi_user"}}{{template "hi_open"}}<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>{{end}}
+{{define "hi_book"}}{{template "hi_open"}}<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>{{end}}
+{{define "hi_search"}}{{template "hi_open"}}<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>{{end}}
+{{define "hi_star"}}<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>{{end}}
+
+{{/* the QR drawn on the cards (a real, scannable pattern), used by every picture on the page */}}
+{{define "h_defs"}}<svg width="0" height="0" class="h-defs" aria-hidden="true"><symbol id="h-qr" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1z" fill="#111827"/></symbol></svg>{{end}}
+
+{{/* ---------- 1. header ---------- */}}
+{{define "h_header"}}{{$h := .H}}{{$c := contact}}{{$L := or .Lang "en"}}
+<header class="hdr" data-hdr>
+  <div class="wrap hdr-in">
+    <a class="brand" href="{{if eq $L "bn"}}/bn{{else}}/{{end}}"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
+    <nav class="hdr-nav" aria-label="Main">
+      <a href="#how">{{$h.nav_how}}</a>
+      <a href="#features">{{$h.nav_features}}</a>
+      <a href="#plans">{{$h.nav_plans}}</a>
+      <a href="#faq">{{$h.nav_faq}}</a>
+      <a href="#refer">{{$h.nav_refer}}</a>
+    </nav>
+    <div class="hdr-end">
+      <a class="langlink" href="{{$h.lang_href}}" hreflang="{{if eq $L "bn"}}en{{else}}bn{{end}}" lang="{{if eq $L "bn"}}en{{else}}bn{{end}}" aria-label="{{$h.lang_switch_label}}">{{$h.lang_switch}}</a>
+      <a class="hdr-login" href="/login">{{$h.nav_login}}</a>
+      <a class="hbtn hbtn-primary hbtn-sm hdr-cta" href="/signup">{{$h.get_started}}</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{{$h.menu_open}}" data-open="{{$h.menu_open}}" data-close="{{$h.menu_close}}"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+<div class="mnav" id="mnav" hidden>
+  <nav class="mnav-links" aria-label="Menu">
+    <a href="#how">{{$h.nav_how}}</a>
+    <a href="#features">{{$h.nav_features}}</a>
+    <a href="#plans">{{$h.nav_plans}}</a>
+    <a href="#faq">{{$h.nav_faq}}</a>
+    <a href="#refer">{{$h.nav_refer}}</a>
+    <a href="#contact">{{$h.nav_contact}}</a>
+    <a href="/login">{{$h.nav_login}}</a>
+  </nav>
+  <div class="mnav-foot">
+    <a class="hbtn hbtn-primary hbtn-lg" href="/signup">{{$h.get_started}}{{template "hi_arrow"}}</a>
+    <div class="mnav-row">
+      <a class="hbtn hbtn-ghost" href="tel:{{$c.Phone}}">{{template "ci_phone"}}{{$h.c_call}}</a>
+      <a class="hbtn hbtn-ghost" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">{{template "ci_whatsapp"}}{{$h.c_wa}}</a>
+    </div>
+  </div>
+</div>{{end}}
+
+{{/* ---------- 2. hero: the guest's phone with the kitchen ticket, ready time and payment around it ---------- */}}
+{{define "h_hero"}}{{$h := .H}}{{$c := contact}}{{$L := or .Lang "en"}}
+<section class="hero" aria-labelledby="hero-h" data-hero-sec>
+  <div class="hero-bg" aria-hidden="true"><i class="glow glow-a" data-speed=".18"></i><i class="glow glow-b" data-speed=".32"></i><i class="hero-grid"></i></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow" data-intro><span class="eyebrow-dot" aria-hidden="true"></span>{{$h.kicker}}</p>
+    <h1 id="hero-h" class="hero-title" data-intro data-split>{{$h.h1}}</h1>
+    <p class="hero-lead" data-intro>{{$h.lead}}</p>
+    <div class="hero-ctas" data-intro>
+      <a class="hbtn hbtn-primary hbtn-lg" href="/signup"><span>{{$h.cta_signup}}</span>{{template "hi_arrow"}}</a>
+      <a class="hbtn hbtn-ghost hbtn-lg" href="#how">{{$h.cta_tour}}</a>
+    </div>
+    <p class="hero-call" data-intro>{{$h.hero_call}} <a href="tel:{{$c.Phone}}">{{$c.Phone}}</a></p>
+  </div>
+
+  <div class="hero-stage" role="img" aria-label="{{$h.showcase}}" data-stage>
+    <div class="stage-phone" data-intro-phone>{{template "h_phone_menu" .}}</div>
+
+    <div class="fc fc-ticket" data-speed="-.10"><div class="fc-in" data-intro-card>
+      <div class="tk">
+        <div class="tk-top"><span class="tk-badge">{{template "hi_bell"}}{{$h.ui_new}}</span><b>{{printf (t $L "s_table") "4"}}</b></div>
+        <ul class="tk-lines">
+          <li><b>1×</b>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি{{else}}Kacchi Biryani{{end}}</li>
+          <li><b>1×</b>{{if eq $L "bn"}}শিক কাবাব{{else}}Seekh Kebab{{end}}<em>{{$h.ui_note}}</em></li>
+          <li class="tk-live"><b>1×</b>{{if eq $L "bn"}}বোরহানি{{else}}Borhani{{end}}</li>
+        </ul>
+        <div class="tk-foot"><span class="tk-time">0:42</span><span class="tk-btn">{{t $L "s_accept"}}</span></div>
+      </div>
+    </div></div>
+
+    <div class="fc fc-ready" data-speed=".14"><div class="fc-in" data-intro-card>
+      <div class="rd">
+        <span class="rd-st"><i class="rd-dot"></i>{{t $L "st_cooking"}}</span>
+        <p>{{t $L "ready_in"}} <b>{{$h.ui_minutes}}</b></p>
+        <i class="rd-bar"><i></i></i>
+      </div>
+    </div></div>
+
+    <div class="fc fc-paid" data-speed=".22"><div class="fc-in" data-intro-card>
+      <div class="pd"><span class="pd-ic">{{template "hi_check"}}</span><span><b>{{$h.ui_paid}}</b><small>৳567 · {{printf (t $L "invoice_no") "1042"}}</small></span></div>
+    </div></div>
+
+    <div class="fc fc-qr" data-speed="-.06"><div class="fc-in" data-intro-card>
+      <div class="qrc"><span>{{$h.ui_scan}}</span><svg viewBox="-1 -1 23 23"><use href="#h-qr"/></svg><b>{{printf (t $L "s_table") "4"}}</b></div>
+    </div></div>
+
+    <div class="fc fc-review" data-speed=".08"><div class="fc-in" data-intro-card>
+      <div class="rv"><span class="rv-stars">{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}</span><small>{{t $L "rate_visit"}}</small></div>
+    </div></div>
+  </div>
+</section>{{end}}
+
+{{/* the guest menu on a phone; the third dish is added and removed again by home.js (class is-added on the stage) */}}
+{{define "h_phone_menu"}}{{$h := .H}}{{$L := or .Lang "en"}}
+<div class="phone"><div class="phone-scr">
+  <div class="ps-bar"><span>9:41</span><i class="ps-notch"></i><span class="ps-sig"><i></i><i></i><i></i></span></div>
+  <div class="ps-head"><span class="ps-mark">D</span><span class="ps-rn"><b>Demo Kitchen</b><small>{{printf (t $L "s_table") "4"}}</small></span><span class="ps-lang"><i{{if ne $L "bn"}} class="on"{{end}}>EN</i><i{{if eq $L "bn"}} class="on"{{end}}>বাং</i></span></div>
+  <div class="ps-search">{{template "hi_search"}}<span>{{t $L "search_ph"}}</span></div>
+  <div class="ps-chips"><i class="on">{{t $L "tag_popular"}}</i><i>{{$h.ui_c1}}</i><i>{{$h.ui_c2}}</i><i>{{$h.ui_c3}}</i></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/biryani.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>কাচ্চি বিরিয়ানি</b><small>Kacchi Biryani</small>{{else}}<b>Kacchi Biryani</b><small>কাচ্চি বিরিয়ানি</small>{{end}}<em>৳320</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/kebab.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>শিক কাবাব</b><small>Seekh Kebab</small>{{else}}<b>Seekh Kebab</b><small>শিক কাবাব</small>{{end}}<em>৳160</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/drink.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>বোরহানি</b><small>Borhani</small>{{else}}<b>Borhani</b><small>বোরহানি</small>{{end}}<em>৳60</em></span><span class="ps-add ps-add-live"><span class="ps-plus">+</span>{{template "hi_check"}}</span></div>
+  <div class="ps-dish ps-dish-dim"><span class="ps-pic"><img src="{{asset "img/thali.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>ভর্তা থালি</b><small>Bhorta Thali</small>{{else}}<b>Bhorta Thali</b><small>ভর্তা থালি</small>{{end}}<em>৳220</em></span><span class="ps-add"><span class="ps-plus">+</span></span></div>
+  <div class="ps-cart"><span class="ps-swap"><i class="a">{{$h.ui_items2}}</i><i class="b">{{$h.ui_items}}</i></span><span class="ps-swap ps-tot"><i class="a">৳480</i><i class="b">৳540</i></span></div>
+</div></div>{{end}}
+
+{{/* ---------- 3. proof: what it runs on, and four true numbers ---------- */}}
+{{define "h_mq_items"}}{{$h := .H}}{{$L := or .Lang "en"}}
+<li>{{template "hi_phone"}}{{$h.pi_android}}</li><li>{{template "hi_phone"}}{{$h.pi_iphone}}</li><li>{{template "hi_tablet"}}{{$h.pi_tablet}}</li><li>{{template "hi_laptop"}}{{$h.pi_laptop}}</li><li>{{template "i_print"}}{{$h.pi_printer}}</li><li>{{template "hi_coin"}}{{t $L "m_cash"}}</li><li>{{template "hi_coin"}}{{t $L "m_bkash"}}</li><li>{{template "hi_coin"}}{{t $L "m_nagad"}}</li><li>{{template "hi_coin"}}{{t $L "m_card"}}</li><li lang="bn">{{template "hi_lang"}}{{$h.pi_bangla}}</li><li lang="en">{{template "hi_lang"}}{{$h.pi_english}}</li><li>{{template "hi_receipt"}}{{$h.pi_vat}}</li>{{end}}
+
+{{define "h_proof"}}{{$h := .H}}{{$n := .Nums}}
+<section class="proof" aria-labelledby="proof-h">
+  <div class="wrap"><h2 id="proof-h" class="proof-h" data-reveal>{{$h.proof_h}}</h2></div>
+  <div class="marquee" data-marquee>
+    <div class="mq-track">
+      <ul class="mq-list">{{template "h_mq_items" .}}</ul>
+      <ul class="mq-list" aria-hidden="true">{{template "h_mq_items" .}}</ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="stats" data-stagger>
+      <li><b class="stat-n">{{$n.zero}}</b><span class="stat-l">{{$h.stat1_l}}</span></li>
+      <li><b class="stat-n"><span data-count="10">{{$n.ten}}</span> <small>{{$h.stat2_u}}</small></b><span class="stat-l">{{$h.stat2_l}}</span></li>
+      <li><b class="stat-n"><span data-count="{{$n.free_n}}">{{$n.free}}</span></b><span class="stat-l">{{$h.stat3_l}}</span></li>
+      <li><b class="stat-n"><span data-count="2">{{$n.two}}</span></b><span class="stat-l">{{$h.stat4_l}}</span></li>
+    </ul>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 4. problem and solution: three rows, text and picture alternating ---------- */}}
+{{define "h_why"}}{{$h := .H}}{{$L := or .Lang "en"}}
+<section class="sec why" id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="kicker">{{$h.why_kicker}}</p>
+      <h2 id="why-h">{{$h.why_h}}</h2>
+      <p class="sec-lead">{{$h.why_lead}}</p>
+    </header>
+
+    <article class="why-row">
+      <div class="why-text" data-reveal>
+        <p class="before"><span>{{$h.why_before}}</span>{{$h.why1_bad}}</p>
+        <h3>{{$h.why1_h}}</h3>
+        <p>{{$h.why1_p}}</p>
+      </div>
+      <div class="why-vis" data-clip aria-hidden="true"><div class="why-vis-in" data-drift>
+        <div class="v-calls">
+          <div class="v-head"><b>Demo Kitchen</b><small>{{printf (t $L "s_table") "4"}}</small></div>
+          <div class="v-callrow">
+            <span class="v-call is-on">{{template "hi_bell"}}{{t $L "call_waiter"}}<i class="v-ripple"></i></span>
+            <span class="v-call">{{t $L "call_water"}}</span>
+            <span class="v-call">{{t $L "call_tissue"}}</span>
+          </div>
+          <div class="v-toast">{{template "hi_check"}}{{t $L "waiter_coming"}}</div>
+          <div class="v-sent"><span class="v-sent-ic">{{template "hi_check"}}</span>{{printf (t $L "order_sent") 12}}</div>
+        </div>
+      </div></div>
+    </article>
+
+    <article class="why-row why-row--flip">
+      <div class="why-text" data-reveal>
+        <p class="before"><span>{{$h.why_before}}</span>{{$h.why2_bad}}</p>
+        <h3>{{$h.why2_h}}</h3>
+        <p>{{$h.why2_p}}</p>
+      </div>
+      <div class="why-vis why-vis--dark" data-clip aria-hidden="true"><div class="why-vis-in" data-drift>
+        <div class="v-board">
+          <div class="v-col v-col-new"><b>{{t $L "s_new"}} <i>2</i></b>
+            <div class="v-tk"><span>{{printf (t $L "s_table") "4"}}</span><small>0:42</small><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি · শিক কাবাব{{else}}Kacchi Biryani · Seekh Kebab{{end}}</p><em>{{$h.ui_note}}</em></div>
+            <div class="v-tk"><span>{{printf (t $L "s_table") "9"}}</span><small>1:10</small><p>{{if eq $L "bn"}}চা ×২{{else}}Tea ×2{{end}}</p></div>
+          </div>
+          <div class="v-col v-col-cook"><b>{{t $L "s_cooking"}} <i>2</i></b>
+            <div class="v-tk v-tk-amber"><span>{{printf (t $L "s_table") "2"}}</span><small>9:15</small><p>{{if eq $L "bn"}}ফুচকা · বোরহানি{{else}}Fuchka · Borhani{{end}}</p></div>
+            <div class="v-tk v-tk-red"><span>{{printf (t $L "s_table") "6"}}</span><small>16:40</small><p>{{if eq $L "bn"}}ভর্তা থালি{{else}}Bhorta Thali{{end}}</p></div>
+          </div>
+          <div class="v-col v-col-ready"><b>{{t $L "st_ready"}} <i>1</i></b>
+            <div class="v-tk v-tk-ok"><span>{{printf (t $L "s_table") "7"}}</span><small>{{template "hi_check"}}</small><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি ×৩{{else}}Kacchi Biryani ×3{{end}}</p></div>
+          </div>
+        </div>
+      </div></div>
+    </article>
+
+    <article class="why-row">
+      <div class="why-text" data-reveal>
+        <p class="before"><span>{{$h.why_before}}</span>{{$h.why3_bad}}</p>
+        <h3>{{$h.why3_h}}</h3>
+        <p>{{$h.why3_p}}</p>
+      </div>
+      <div class="why-vis" data-clip aria-hidden="true"><div class="why-vis-in" data-drift>
+        <div class="v-money">
+          <div class="v-bill">
+            <b>Demo Kitchen</b><small>{{printf (t $L "invoice_no") "1042"}} · {{t $L "bin"}} 000123456-0101</small>
+            <p><span>{{t $L "subtotal"}}</span><span>৳540</span></p>
+            <p><span>{{t $L "vat"}} 5%</span><span>৳27</span></p>
+            <p class="v-total"><span>{{t $L "total"}}</span><span>৳567</span></p>
+          </div>
+          <div class="v-close">
+            <b>{{$h.ui_closing}}</b>
+            <p><span>{{t $L "m_cash"}}</span><i style="--w:.86"></i><em>৳18,450</em></p>
+            <p><span>{{t $L "m_bkash"}}</span><i style="--w:.64"></i><em>৳13,720</em></p>
+            <p><span>{{t $L "m_nagad"}}</span><i style="--w:.32"></i><em>৳6,890</em></p>
+            <p><span>{{t $L "m_card"}}</span><i style="--w:.24"></i><em>৳5,140</em></p>
+          </div>
+        </div>
+      </div></div>
+    </article>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 5. product showcase: the guest's four steps beside one phone; on wide screens the
+   phone stays in place while the steps scroll past, on phones the steps are tabs ---------- */}}
+{{define "h_how"}}{{$h := .H}}{{$L := or .Lang "en"}}{{$bn := eq $L "bn"}}
+<section class="sec how" id="how" aria-labelledby="how-h" data-story>
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="kicker">{{$h.how_kicker}}</p>
+      <h2 id="how-h">{{$h.how_h}}</h2>
+      <p class="sec-lead">{{$h.how_lead}}</p>
+    </header>
+    <div class="story">
+      <ol class="story-steps">
+        <li class="story-step is-active"><button class="story-tab" type="button" aria-pressed="true" data-step="0"><span class="story-n">{{if $bn}}১{{else}}1{{end}}</span><span>{{$h.how1_h}}</span></button><p>{{$h.how1_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="1"><span class="story-n">{{if $bn}}২{{else}}2{{end}}</span><span>{{$h.how2_h}}</span></button><p>{{$h.how2_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="2"><span class="story-n">{{if $bn}}৩{{else}}3{{end}}</span><span>{{$h.how3_h}}</span></button><p>{{$h.how3_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="3"><span class="story-n">{{if $bn}}৪{{else}}4{{end}}</span><span>{{$h.how4_h}}</span></button><p>{{$h.how4_p}}</p></li>
+      </ol>
+      <div class="story-stage" aria-hidden="true">
+        <div class="story-pin">
+          <div class="phone phone-story"><div class="phone-scr" data-screens data-active="0">
+            <div class="ps-bar"><span>9:41</span><i class="ps-notch"></i><span class="ps-sig"><i></i><i></i><i></i></span></div>
+
+            <div class="scr scr-scan">
+              <div class="cam">
+                <svg class="cam-qr" viewBox="-1 -1 23 23"><use href="#h-qr"/></svg>
+                <i class="cam-c c1"></i><i class="cam-c c2"></i><i class="cam-c c3"></i><i class="cam-c c4"></i>
+                <i class="cam-line"></i>
+              </div>
+              <p class="cam-tip">{{$h.ui_point}}</p>
+              <div class="cam-done">{{template "hi_check"}}<span>Demo Kitchen · {{printf (t $L "s_table") "4"}}</span></div>
+            </div>
+
+            <div class="scr scr-cart">
+              <div class="s-title"><b>{{t $L "cart"}}</b><small>{{printf (t $L "s_table") "4"}}</small></div>
+              <div class="s-line"><span class="av av-a">R</span><span class="s-nm"><b>{{if $bn}}কাচ্চি বিরিয়ানি{{else}}Kacchi Biryani{{end}}</b><small>Rafi</small></span><em>৳320</em></div>
+              <div class="s-line"><span class="av av-b">N</span><span class="s-nm"><b>{{if $bn}}শিক কাবাব{{else}}Seekh Kebab{{end}}</b><small>Nadia · {{$h.ui_note}}</small></span><em>৳160</em></div>
+              <div class="s-line"><span class="av av-c">{{if $bn}}আ{{else}}Y{{end}}</span><span class="s-nm"><b>{{if $bn}}বোরহানি{{else}}Borhani{{end}}</b><small>{{$h.ui_you}}</small></span><em>৳60</em></div>
+              <div class="s-sum"><span>{{t $L "subtotal"}}</span><b>৳540</b></div>
+              <div class="s-btn">{{t $L "place_order"}}</div>
+            </div>
+
+            <div class="scr scr-live">
+              <div class="s-title"><b>{{t $L "orders"}}</b><small>{{printf (t $L "s_table") "4"}}</small></div>
+              <div class="live-big"><small>{{t $L "ready_in"}}</small><b>{{$h.ui_minutes}}</b><i class="rd-bar"><i></i></i></div>
+              <ol class="live-steps">
+                <li class="done">{{template "hi_check"}}{{t $L "st_placed"}}</li>
+                <li class="now"><i></i>{{t $L "st_cooking"}}</li>
+                <li><i></i>{{t $L "st_ready"}}</li>
+                <li><i></i>{{t $L "st_served"}}</li>
+              </ol>
+              <div class="s-call">{{template "hi_bell"}}{{t $L "call_waiter"}}</div>
+            </div>
+
+            <div class="scr scr-pay">
+              <div class="s-title"><b>{{t $L "bill"}}</b><small>{{printf (t $L "s_table") "4"}}</small></div>
+              <div class="pay-lines">
+                <p><span>{{t $L "subtotal"}}</span><span>৳540</span></p>
+                <p><span>{{t $L "vat"}} 5%</span><span>৳27</span></p>
+                <p class="v-total"><span>{{t $L "total"}}</span><span>৳567</span></p>
+              </div>
+              <div class="pay-ok">{{template "hi_check"}}<span><b>{{t $L "paid"}}</b><small>{{t $L "m_bkash"}}</small></span></div>
+              <div class="pay-rate"><small>{{t $L "rate_visit"}}</small><span class="rv-stars">{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}{{template "hi_star"}}</span></div>
+            </div>
+          </div></div>
+          <div class="story-dots"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 6. features: a bento grid, each card with a small live picture ---------- */}}
+{{define "h_features"}}{{$h := .H}}{{$L := or .Lang "en"}}
+<section class="sec feats" id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="kicker">{{$h.feat_kicker}}</p>
+      <h2 id="feat-h">{{$h.feat_h}}</h2>
+      <p class="sec-lead">{{$h.feat_lead}}</p>
+    </header>
+    <div class="bento" data-stagger>
+      <article class="bx bx-wide">
+        <div class="bx-vis" aria-hidden="true">
+          <div class="age">
+            <div class="age-tk"><span>{{printf (t $L "s_table") "4"}}</span><b class="age-time"><i class="a">0:42</i><i class="b">9:15</i><i class="c">16:40</i></b><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি · শিক কাবাব{{else}}Kacchi Biryani · Seekh Kebab{{end}}</p><span class="age-btn">{{t $L "s_mark_ready"}}</span></div>
+            <div class="age-legend"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
+          </div>
+        </div>
+        <div class="bx-text"><span class="bx-ic">{{template "si_kitchen"}}</span><h3>{{$h.f2_h}}</h3><p>{{$h.f2_p}}</p></div>
+      </article>
+      <article class="bx">
+        <div class="bx-vis" aria-hidden="true">
+          <div class="lang-demo" data-lang-demo><span class="lang-sw"><i>EN</i><i>বাংলা</i></span><b class="lang-dish"><i class="en">Kacchi Biryani</i><i class="bn">কাচ্চি বিরিয়ানি</i></b><small class="lang-dish"><i class="en">{{t "en" "add"}}</i><i class="bn">{{t "bn" "add"}}</i></small></div>
+        </div>
+        <div class="bx-text"><span class="bx-ic">{{template "hi_globe"}}</span><h3>{{$h.f1_h}}</h3><p>{{$h.f1_p}}</p></div>
+      </article>
+      <article class="bx">
+        <div class="bx-vis" aria-hidden="true">
+          <div class="trust"><div class="trust-row"><span>{{printf (t $L "s_table") "4"}} · ৳540</span><span class="trust-btn">{{t $L "s_accept"}}</span></div><span class="trust-wifi">{{template "hi_wifi"}}{{$h.ui_wifi}}</span></div>
+        </div>
+        <div class="bx-text"><span class="bx-ic">{{template "hi_shield"}}</span><h3>{{$h.f3_h}}</h3><p>{{$h.f3_p}}</p></div>
+      </article>
+      <article class="bx">
+        <div class="bx-vis" aria-hidden="true">
+          <div class="mini-bill"><p><span>{{t $L "vat"}}</span><b>5%</b></p><p><span>{{t $L "service_charge"}}</span><b>5%</b></p><p><span>{{t $L "bin"}}</span><b>000123456-0101</b></p><p><span>{{printf (t $L "invoice_no") "GUL-0042"}}</span><b>{{template "hi_check"}}</b></p></div>
+        </div>
+        <div class="bx-text"><span class="bx-ic">{{template "hi_receipt"}}</span><h3>{{$h.f4_h}}</h3><p>{{$h.f4_p}}</p></div>
+      </article>
+      <article class="bx">
+        <div class="bx-vis" aria-hidden="true">
+          <div class="chart"><small>{{$h.ui_sales}}</small><div class="chart-bars"><i style="--h:.42"></i><i style="--h:.58"></i><i style="--h:.5"></i><i style="--h:.72"></i><i style="--h:.64"></i><i style="--h:.9"></i><i style="--h:1"></i></div></div>
+        </div>
+        <div class="bx-text"><span class="bx-ic">{{template "si_chart"}}</span><h3>{{$h.f5_h}}</h3><p>{{$h.f5_p}}</p></div>
+      </article>
+      <article class="bx bx-full bx-brand" data-brand style="--pick:#8f1d21">
+        <div class="bx-text"><span class="bx-ic">{{template "hi_palette"}}</span><h3>{{$h.f6_h}}</h3><p>{{$h.f6_p}}</p>
+          <div class="swatches" role="group" aria-label="{{$h.ui_colour}}">
+            <span class="swatch-label">{{$h.ui_colour}}</span>
+            {{range $i, $s := .Swatches}}<button class="swatch" type="button" style="--sw:{{$s.Hex}}" data-color="{{$s.Hex}}" aria-label="{{$s.Name}}" aria-pressed="{{if eq $i 0}}true{{else}}false{{end}}"></button>{{end}}
+          </div>
+        </div>
+        <div class="bx-vis brand-vis" aria-hidden="true">
+          <div class="brand-card"><span class="brand-mark">K</span><b>Kacchi Ghar</b><svg viewBox="-1 -1 23 23"><use href="#h-qr"/></svg><small>{{printf (t $L "s_table") "4"}}</small></div>
+          <div class="brand-phone"><div class="brand-top"><span class="brand-mark">K</span><b>Kacchi Ghar</b></div><div class="brand-row"><i></i><span></span><em>{{t $L "add"}}</em></div><div class="brand-row"><i></i><span></span><em>{{t $L "add"}}</em></div><div class="brand-cart">{{t $L "cart"}} · ৳480</div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 7. how to get started: four steps on a line that fills as you scroll ---------- */}}
+{{define "h_setup"}}{{$h := .H}}{{$L := or .Lang "en"}}{{$bn := eq $L "bn"}}
+<section class="sec setup" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="kicker">{{$h.setup_kicker}}</p>
+      <h2 id="setup-h">{{$h.setup_h}}</h2>
+      <p class="sec-lead">{{$h.setup_lead}}</p>
+    </header>
+    <div class="su-steps" data-steps>
+      <div class="steps-line" aria-hidden="true"><i></i></div>
+      <ol>
+        <li class="stp"><span class="stp-dot">{{template "si_store"}}</span><span class="stp-n">{{if $bn}}০১{{else}}01{{end}}</span><h3>{{$h.setup1_h}}</h3><p>{{$h.setup1_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "hi_book"}}</span><span class="stp-n">{{if $bn}}০২{{else}}02{{end}}</span><h3>{{$h.setup2_h}}</h3><p>{{$h.setup2_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "i_print"}}</span><span class="stp-n">{{if $bn}}০৩{{else}}03{{end}}</span><h3>{{$h.setup3_h}}</h3><p>{{$h.setup3_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "si_people"}}</span><span class="stp-n">{{if $bn}}০৪{{else}}04{{end}}</span><h3>{{$h.setup4_h}}</h3><p>{{$h.setup4_p}}</p></li>
+      </ol>
+    </div>
+  </div>
+</section>{{end}}
+
+{{/* ---------- refer and earn: someone emails us a restaurant; once it is set up on Bosho we pay them ৳500 by hand ---------- */}}
+{{define "h_refer"}}{{$h := .H}}{{$c := contact}}
+<section class="sec refer" id="refer" aria-labelledby="refer-h">
+  <div class="wrap">
+    <div class="refer-card" data-clip>
+      <div class="refer-glow" aria-hidden="true"></div>
+      <div class="refer-main">
+        <p class="kicker">{{$h.refer_kicker}}</p>
+        <h2 id="refer-h">{{$h.refer_h}}</h2>
+        <p>{{$h.refer_p}}</p>
+        <a class="hbtn hbtn-light hbtn-lg" href="mailto:{{$c.Email}}?subject=Referral%3A%20a%20restaurant%20for%20Bosho&amp;body=Restaurant%20name%3A%0AArea%3A%0AOwner%27s%20name%20and%20phone%3A%0A%0AMy%20name%3A%0AMy%20phone%20%28to%20receive%20the%20500%20taka%29%3A%0A">{{template "ci_mail"}}<span>{{$h.refer_btn}}</span></a>
+      </div>
+      <div class="refer-side">
+        <ol class="refer-steps">
+          <li>{{$h.refer_1}}</li>
+          <li>{{$h.refer_2}}</li>
+          <li>{{$h.refer_3}}</li>
+        </ol>
+        <p class="refer-note">{{$h.refer_note}}</p>
+      </div>
+    </div>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 9. plans, made from the same plan list the limits use (homePlans) ---------- */}}
+{{define "h_plans"}}{{$h := .H}}
+<section class="sec plans-sec" id="plans" aria-labelledby="plans-h">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2 id="plans-h">{{$h.plans_h}}</h2>
+      <p class="sec-lead">{{$h.plans_lead}}</p>
+    </header>
+    <div class="plans" data-stagger>
+      {{range .Plans}}<article class="plan{{if .Mid}} plan-mid{{end}}">
+        <h3>{{.Name}}</h3>
+        <p class="plan-for">{{.For}}</p>
+        <ul>{{range $i, $l := .Lines}}<li>{{template "hi_check"}}{{if lt $i 2}}<b>{{$l}}</b>{{else}}<span>{{$l}}</span>{{end}}</li>{{end}}</ul>
+        <a class="hbtn {{if .Free}}hbtn-primary{{else if .Mid}}hbtn-dark{{else}}hbtn-ghost{{end}}" href="{{.Href}}"{{if .External}} rel="noopener" target="_blank"{{end}}>{{.CTA}}{{template "hi_arrow"}}</a>
+      </article>{{end}}
+    </div>
+    <p class="plan-note" data-reveal>{{$h.plans_note}}</p>
+  </div>
+</section>{{end}}
+
+{{/* ---------- FAQ (also in the page's structured data, see jsonLD) ---------- */}}
+{{define "h_faq"}}{{$h := .H}}{{$c := contact}}
+<section class="sec faq-sec" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <header class="sec-head sec-head-left" data-reveal>
+      <p class="kicker">{{$h.nav_faq}}</p>
+      <h2 id="faq-h">{{$h.faq_h}}</h2>
+      <p class="sec-lead">{{$h.faq_lead}}</p>
+      <div class="faq-contact">
+        <a class="hbtn hbtn-ghost" href="tel:{{$c.Phone}}">{{template "ci_phone"}}{{$h.c_call}}</a>
+        <a class="hbtn hbtn-ghost" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">{{template "ci_whatsapp"}}{{$h.c_wa}}</a>
+      </div>
+    </header>
+    <div class="faq" data-stagger>
+      {{range .FAQ}}<details class="qa"><summary><h3>{{.Q}}</h3><i class="qa-ic" aria-hidden="true"></i></summary><div class="qa-a"><p>{{.A}}</p></div></details>{{end}}
+    </div>
+  </div>
+</section>{{end}}
+
+{{/* ---------- 10. closing call to action, with every way to reach us ---------- */}}
+{{define "h_cta"}}{{$h := .H}}{{$c := contact}}
+<div class="cta-block">
+  <div class="cta-bg" aria-hidden="true"><i class="glow glow-c" data-speed=".2"></i><i class="glow glow-d" data-speed="-.15"></i><svg class="cta-qr" viewBox="-1 -1 23 23"><use href="#h-qr"/></svg></div>
+  <section class="cta" aria-labelledby="band-h">
+    <div class="wrap cta-in" data-reveal>
+      <h2 id="band-h">{{$h.band_h}}</h2>
+      <p>{{$h.band_p}}</p>
+      <div class="cta-btns">
+        <a class="hbtn hbtn-light hbtn-lg" href="/signup"><span>{{$h.band_btn}}</span>{{template "hi_arrow"}}</a>
+        <a class="hbtn hbtn-outline-light hbtn-lg" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">{{template "ci_whatsapp"}}<span>{{$h.band_wa}}</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="contact-head" data-reveal><h2 id="contact-h">{{$h.contact_h}}</h2><p>{{$h.contact_lead}}</p></div>
+      <ul class="contact-list" data-stagger>
+        <li><a href="tel:{{$c.Phone}}" aria-label="{{$h.c_call}} {{$c.Phone}}"><span class="cl-ic">{{template "ci_phone"}}</span><span><small>{{$h.c_call}}</small><b>{{$c.Phone}}</b></span></a></li>
+        <li><a href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp {{$c.Phone}}"><span class="cl-ic cl-wa">{{template "ci_whatsapp"}}</span><span><small>{{$h.c_wa}}</small><b>{{$c.Phone}}</b></span></a></li>
+        <li><a href="mailto:{{$c.Email}}" aria-label="{{$h.c_mail}} {{$c.Email}}"><span class="cl-ic">{{template "ci_mail"}}</span><span><small>{{$h.c_mail}}</small><b>{{$c.Email}}</b></span></a></li>
+        <li><a href="{{$c.Facebook}}" rel="noopener" target="_blank" aria-label="Facebook"><span class="cl-ic cl-fb">{{template "ci_facebook"}}</span><span><small>{{$h.c_fb}}</small><b>bosho.food</b></span></a></li>
+      </ul>
+    </div>
+  </section>
+</div>{{end}}
+
+{{/* ---------- 11. footer ---------- */}}
+{{define "h_footer"}}{{$h := .H}}{{$c := contact}}{{$L := or .Lang "en"}}
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a class="brand" href="{{if eq $L "bn"}}/bn{{else}}/{{end}}"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
+        <p>{{$h.kicker}}</p>
+        <span class="ft-social">
+          <a href="{{$c.Facebook}}" rel="noopener" target="_blank" aria-label="Facebook" title="Facebook">{{template "ci_facebook"}}</a>
+          <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp" title="WhatsApp">{{template "ci_whatsapp"}}</a>
+          <a href="mailto:{{$c.Email}}" aria-label="{{$h.c_mail}}" title="{{$c.Email}}">{{template "ci_mail"}}</a>
+        </span>
+      </div>
+      <nav class="ft-cols" aria-label="Footer">
+        <div><h3>{{$h.foot_product}}</h3><a href="#how">{{$h.nav_how}}</a><a href="#features">{{$h.nav_features}}</a><a href="#plans">{{$h.nav_plans}}</a><a href="#faq">{{$h.nav_faq}}</a></div>
+        <div><h3>{{$h.foot_company}}</h3><a href="#refer">{{$h.nav_refer}}</a><a href="#contact">{{$h.nav_contact}}</a><a href="{{$c.Facebook}}" rel="noopener" target="_blank">Facebook</a></div>
+        <div><h3>{{$h.foot_account}}</h3><a href="/login">{{$h.nav_login}}</a><a href="/signup">{{$h.foot_signup}}</a><a href="{{$h.lang_href}}" lang="{{if eq $L "bn"}}en{{else}}bn{{end}}">{{$h.lang_switch}}</a></div>
+      </nav>
+    </div>
+    <div class="ft-bottom">
+      <span>© Bosho · বসো</span>
+      <span class="ft-contact"><a href="tel:{{$c.Phone}}">{{$c.Phone}}</a><a href="mailto:{{$c.Email}}">{{$c.Email}}</a></span>
+    </div>
+  </div>
+</footer>{{end}}
