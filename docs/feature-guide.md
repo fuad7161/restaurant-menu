@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `090dfe4` plus the uncommitted home page redesign (2026-12-19).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `030b4dd` plus the uncommitted owner pages redesign (2026-12-19).
 
 ---
 
@@ -179,7 +179,7 @@ Each branch has its own settings.
 - Reports for the last 7, 30 or 90 days: sales and bills per day, average bill, sales per dish, orders per hour.
 - CSV downloads for any dates: orders, payments (with invoice number and discount) and reviews. They open in Excel with Bangla intact.
 - **Closing report**: money by payment method, bills paid, discounts, items removed by staff, rejected orders, groups closed without payment, bills still open. Printable.
-- **Activity log**: price changes, deleted dishes, items removed from bills, discounts, payments, bills closed without payment, rejected orders, changes to staff, passwords and charges, and branches added, closed or archived.
+- **Activity log**: price changes, deleted dishes, items removed from bills, discounts, payments, bills closed without payment, rejected orders, changes to staff, passwords and charges, and branches added, closed or archived. Grouped by day with the time of each entry and a coloured label (green for payments, red for things taken away or refused, amber for discounts and price or charge changes). Pick Today, Last 7 days, Last 30 days or All time, or any From and To day; the page says how many entries the period has.
 - In "All branches", the reports, closing report and activity log cover every branch: sales by branch, dishes counted across branches, and a branch column. Every CSV has a branch column.
 
 ### Owner and manager actions on a bill
@@ -219,7 +219,7 @@ Each branch has its own settings.
 2. The dashboard opens with a get-started checklist.
 3. **Profile**: logo, brand colour, tagline, address, phone, BIN, Google review link.
 4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally Wi-Fi-only ordering.
-5. **Menu**: add categories, then dishes with photos, prices, tags and options.
+5. **Menu**: add categories, then dishes with photos, prices, tags and options. Each category has its own **+ Dish** button, and the search box finds a dish by its Bangla or English name.
 6. **Tables**: add tables and print the QR cards; place one card on each table.
 7. **Staff**: add manager, kitchen, waiter and cashier accounts and give them their passwords.
 8. Open the Kitchen board on the kitchen tablet and turn on its sound.
@@ -274,7 +274,7 @@ Each branch has its own settings.
 1. **Reports**: sales per day, average bill, best and worst dishes, busiest hours.
 2. **Dashboard**: ratings and the latest reviews.
 3. Download CSVs for the accountant.
-4. **Activity log**: check price changes, discounts and removed items.
+4. **Activity log**: pick "Today" and check price changes, discounts and removed items.
 
 ### J. Staff changes (owner or manager)
 1. **New staff**: Staff → add a name, phone, role and password, then tell them the password. A manager adds kitchen, waiter and cashier only.
