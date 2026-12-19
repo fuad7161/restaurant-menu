@@ -74,6 +74,7 @@ type SEO struct {
 	Lang, Title, Description string
 	Canonical, AltEn, AltBn  string // absolute addresses
 	Image                    string // absolute address of the 1200×630 link-preview picture
+	ImageAlt                 string // what Image shows; empty = the home page's picture text
 	LocaleOG                 string // en_US or bn_BD
 	FBAppID                  string // FACEBOOK_APP_ID; empty = no fb:app_id tag
 	OGType                   string // og:type: "website" when empty, "article" for blog articles

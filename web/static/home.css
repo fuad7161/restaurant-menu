@@ -757,3 +757,12 @@ body.home main.bl { padding-top: calc(var(--hdr) + clamp(24px, 4vw, 48px)); }
   .bl-card { padding: 20px; }
   .bl-cta-btns, .bl-cta-btns .hbtn { width: 100%; }
 }
+/* banners: one 1200×630 picture per article (web/static/img/blog) */
+.bl-banner { margin: 0 0 clamp(32px, 5vw, 48px); }
+.bl-banner img { display: block; width: 100%; height: auto; border-radius: var(--r-lg); box-shadow: var(--sh-md); }
+.bl-card-pic { display: grid; grid-template-columns: 220px 1fr; column-gap: 24px; align-content: start; }
+.bl-card-pic img { grid-row: 1 / span 3; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: var(--r-sm); }
+@media (max-width: 640px) {
+  .bl-card-pic { grid-template-columns: 1fr; }
+  .bl-card-pic img { grid-row: auto; margin-bottom: 14px; }
+}

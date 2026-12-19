@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"bosho/internal/config"
+	"bosho/web"
 )
 
 // blogApp is an App with only what the blog needs: templates and the public address. No database.
@@ -65,6 +67,12 @@ func TestBlogPostsAreComplete(t *testing.T) {
 				t.Errorf("%s: date %q is not YYYY-MM-DD", key, d)
 			}
 		}
+		if p.ImageAlt == "" {
+			t.Errorf("%s: ImageAlt is required (what the banner shows)", key)
+		}
+		if _, err := fs.Stat(web.Static, "static/img/blog/"+p.Slug+"-"+p.Lang+".jpg"); err != nil {
+			t.Errorf("%s: banner web/static/img/blog/%s-%s.jpg is missing (business/tools/blog-images/render.sh)", key, p.Slug, p.Lang)
+		}
 		body := string(p.Body())
 		if strings.TrimSpace(body) == "" {
 			t.Errorf("%s: web/blog/%s/%s.html is missing or empty", key, p.Lang, p.Slug)
@@ -103,7 +111,8 @@ func TestBlogPages(t *testing.T) {
 				t.Fatalf("%s: %d, X-Robots-Tag %q", p.Path(), code, hdr.Get("X-Robots-Tag"))
 			}
 			for _, want := range []string{`<meta property="og:type" content="article">`, `"@type":"BlogPosting"`, `"@type":"BreadcrumbList"`,
-				`rel="canonical" href="https://bosho.food` + p.Path() + `"`, `<time datetime="` + p.Published + `">`} {
+				`rel="canonical" href="https://bosho.food` + p.Path() + `"`, `<time datetime="` + p.Published + `">`,
+				`<meta property="og:image" content="https://bosho.food` + p.Image() + `">`, `<img src="` + p.Image() + `"`} {
 				if !strings.Contains(page, want) {
 					t.Errorf("%s lacks %s", p.Path(), want)
 				}

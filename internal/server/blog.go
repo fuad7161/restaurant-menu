@@ -17,12 +17,17 @@ import (
 // web/blog/<lang>/<slug>.html; this list says what exists. An article usually has the same slug in
 // both languages, so each one links to its translation; one language alone is fine too.
 //
-// To add an article: write web/blog/bn/<slug>.html (and en), add a blogPost at the top of
-// blogPosts, and run the tests (blog_test.go checks the files and fields).
+// Each article has a 1200×630 banner, web/static/img/blog/<slug>-<lang>.jpg, shown at the top, on
+// its card and in link previews. The banners are made by business/tools/blog-images (on the
+// laptop, not in git).
+//
+// To add an article: write web/blog/bn/<slug>.html (and en), make its banners, add a blogPost at
+// the top of blogPosts, and run the tests (blog_test.go checks the files and fields).
 
 type blogPost struct {
 	Slug, Lang         string
 	Title, Description string // the page title and search snippet; also the card on the index
+	ImageAlt           string // what the banner shows, for screen readers and link previews
 	Published, Updated string // YYYY-MM-DD; Updated may be empty
 	ReadMin            int
 }
@@ -31,15 +36,19 @@ type blogPost struct {
 var blogPosts = []blogPost{
 	{Slug: "reduce-wrong-orders", Lang: "bn", Published: "2026-12-19", ReadMin: 5,
 		Title:       "রেস্টুরেন্টে ভুল অর্ডার কমানোর ৫টি উপায়",
+		ImageAlt:    "শিক কাবাবের ছবির ওপর কাটা দেওয়া হাতে লেখা অর্ডার স্লিপ, আর তার পাশে কিচেন স্ক্রিনের পরিষ্কার অর্ডার: ২টি শিক কাবাব কম ঝাল, ১টি কাচ্চি পেঁয়াজ ছাড়া, ২টি বোরহানি।",
 		Description: "ব্যস্ত সন্ধ্যায় ভুল খাবার, হারানো অর্ডার আর দেরি কেন হয়, আর কীভাবে কমাবেন: লিখিত অর্ডার, নোট, কিচেনে সরাসরি অর্ডার, স্টক-আউট আর অতিথির নিজের ফোনে অর্ডার।"},
 	{Slug: "reduce-wrong-orders", Lang: "en", Published: "2026-12-19", ReadMin: 5,
 		Title:       "5 Ways to Cut Wrong Orders in Your Restaurant",
+		ImageAlt:    "Over a photo of seekh kebabs, a crossed-out handwritten order slip next to a clear kitchen-screen ticket: 2 Seekh Kebab less spicy, 1 Kacchi Biryani no onion, 2 Borhani.",
 		Description: "Why wrong dishes, lost orders and delays happen on busy evenings, and how to cut them: written orders, notes, orders straight to the kitchen, sold-out dishes and guests ordering from their own phone."},
 	{Slug: "qr-menu-for-restaurant", Lang: "bn", Published: "2026-12-19", ReadMin: 6,
 		Title:       "রেস্টুরেন্টের জন্য QR মেনু কীভাবে বানাবেন: ধাপে ধাপে",
+		ImageAlt:    "কাচ্চি বিরিয়ানির ছবির ওপর টেবিল ৪-এর QR কার্ড আর একটি ফোনে ছবিসহ রেস্টুরেন্টের মেনু।",
 		Description: "QR মেনু কী, শুধু PDF মেনু আর অর্ডার নেওয়া QR মেনুর পার্থক্য, আর ১০ মিনিটে নিজের রেস্টুরেন্টের QR মেনু বানানোর ধাপ: মেনু লেখা, ছবি, দাম, QR কার্ড প্রিন্ট।"},
 	{Slug: "qr-menu-for-restaurant", Lang: "en", Published: "2026-12-19", ReadMin: 6,
 		Title:       "How to Make a QR Menu for Your Restaurant, Step by Step",
+		ImageAlt:    "Over a photo of kacchi biryani, a table 4 QR card and a phone showing a restaurant menu with dish photos.",
 		Description: "What a QR menu is, the difference between a PDF menu and a QR menu that takes orders, and the steps to set one up for your restaurant in about ten minutes: dishes, photos, prices, printed QR cards."},
 }
 
@@ -104,6 +113,9 @@ func (p blogPost) Body() template.HTML {
 	return template.HTML(b)
 }
 
+// Image is the banner's address (versioned, see asset).
+func (p blogPost) Image() string { return asset("img/blog/" + p.Slug + "-" + p.Lang + ".jpg") }
+
 func findPost(lang, slug string) (blogPost, bool) {
 	for _, p := range blogPosts {
 		if p.Lang == lang && p.Slug == slug {
@@ -140,9 +152,12 @@ func (a *App) blogRoutes(mux *http.ServeMux) {
 }
 
 // blogPage is what the header, footer and <head> need on every blog page.
-func (a *App) blogPage(r *http.Request, lang, title, desc, page, altEn, altBn, ogType string, ld template.JS) M {
+func (a *App) blogPage(r *http.Request, lang, title, desc, page, altEn, altBn, ogType, image, imageAlt string, ld template.JS) M {
 	b := a.base(r)
-	seo := SEO{Lang: lang, Title: title, Description: desc, Canonical: b + page, Image: b + asset("img/og.png"),
+	if image == "" {
+		image = asset("img/og.png")
+	}
+	seo := SEO{Lang: lang, Title: title, Description: desc, Canonical: b + page, Image: b + image, ImageAlt: imageAlt,
 		LocaleOG: "en_US", FBAppID: a.cfg.FacebookAppID, OGType: ogType, JSONLD: ld}
 	if lang == "bn" {
 		seo.LocaleOG = "bn_BD"
@@ -180,7 +195,7 @@ func (a *App) blogIndexData(r *http.Request, lang string) M {
 			"publisher": map[string]string{"@id": b + "/#org"}, "blogPost": postRefs(b, posts)},
 		breadcrumbs(b, lang, string(t["blog_h1"]), page, "", ""),
 	})
-	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, "/blog", "/bn/blog", "website", ld)
+	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, "/blog", "/bn/blog", "website", "", "", ld)
 	d["Posts"] = posts
 	return d
 }
@@ -197,12 +212,13 @@ func (a *App) blogPostData(r *http.Request, p blogPost) M {
 	}
 	article := map[string]any{"@type": "BlogPosting", "@id": b + p.Path() + "#article", "headline": p.Title,
 		"description": p.Description, "inLanguage": p.Lang, "url": b + p.Path(), "mainEntityOfPage": b + p.Path(),
-		"datePublished": p.Published, "dateModified": p.LastMod(), "image": b + asset("img/og.png"),
+		"datePublished": p.Published, "dateModified": p.LastMod(),
+		"image":  map[string]any{"@type": "ImageObject", "url": b + p.Image(), "width": 1200, "height": 630},
 		"author": map[string]string{"@id": b + "/#org"}, "publisher": map[string]string{"@id": b + "/#org"},
 		"isPartOf": map[string]string{"@id": b + blogBase(p.Lang) + "#blog"}}
 	ld := blogLD(b, p.Lang, []any{article,
 		breadcrumbs(b, p.Lang, string(t["blog_h1"]), blogBase(p.Lang), p.Title, p.Path())})
-	d := a.blogPage(r, p.Lang, p.Title+" | Bosho", p.Description, p.Path(), altEn, altBn, "article", ld)
+	d := a.blogPage(r, p.Lang, p.Title+" | Bosho", p.Description, p.Path(), altEn, altBn, "article", p.Image(), p.ImageAlt, ld)
 	d["Post"] = p
 	var more []blogPost
 	for _, o := range postsIn(p.Lang) {

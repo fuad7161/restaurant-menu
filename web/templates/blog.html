@@ -15,7 +15,8 @@
       <p class="sec-lead">{{$h.blog_lead}}</p>
     </header>
     <ul class="bl-list">{{range .Posts}}
-      <li><article class="bl-card">
+      <li><article class="bl-card bl-card-pic">
+        <img src="{{.Image}}" alt="" width="1200" height="630" loading="lazy" decoding="async">
         <h2><a href="{{.Path}}">{{.Title}}</a></h2>
         <p>{{.Description}}</p>
         <p class="bl-meta"><time datetime="{{.Published}}">{{.DateText}}</time><span aria-hidden="true">·</span>{{.ReadText}}</p>
@@ -38,6 +39,7 @@
       <h1>{{$p.Title}}</h1>
       <p class="bl-meta"><time datetime="{{$p.Published}}">{{$p.DateText}}</time><span aria-hidden="true">·</span>{{$p.ReadText}}{{with $p.Other}}<span aria-hidden="true">·</span><a href="{{.Path}}" hreflang="{{.Lang}}" lang="{{.Lang}}">{{$h.blog_other}}</a>{{end}}</p>
     </header>
+    <figure class="bl-banner"><img src="{{$p.Image}}" alt="{{$p.ImageAlt}}" width="1200" height="630" fetchpriority="high"></figure>
     <div class="bl-prose">
 {{$p.Body}}
     </div>
