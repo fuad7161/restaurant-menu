@@ -55,6 +55,7 @@ func (a *App) adminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/businesses/{id}/verify", a.admin(a.adminSetVerify))
 	mux.HandleFunc("POST /admin/businesses/{id}/plan", a.admin(a.adminSetPlan))
 	mux.HandleFunc("GET /admin/businesses/{id}/menu/{rid}", a.admin(a.adminMenu))
+	a.outreachRoutes(mux)
 }
 
 // CreateAdmin adds a platform admin, or sets a new password for an existing one. It is run from

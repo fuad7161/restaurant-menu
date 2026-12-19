@@ -1062,6 +1062,46 @@ details[open] > :not(summary) { animation: mo-rise .3s var(--ease-out); }
 .badge.plan-pro { background: var(--brand-soft); color: var(--brand-deep); border-color: transparent; }
 .badge.plan-business { background: var(--ink); color: #fff; border-color: transparent; }
 .badge.plan-ended { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
+.adminmain .anav { display: flex; gap: 4px; margin-right: auto; margin-left: 16px; }
+.adminmain .anav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.adminmain .anav a:hover { background: var(--subtle); color: var(--ink); }
+
+/* Admin outreach: restaurants to contact on WhatsApp */
+.adminmain .stat.over b { color: var(--brand); }
+.adminmain .filters .cnt { opacity: .7; font-weight: 500; margin-left: 2px; }
+.ow-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ow-row label { margin: 0; }
+.btn.wa { background: #25d366; border-color: #25d366; color: #fff; }
+.btn.wa:hover { background: #1fb457; border-color: #1fb457; }
+.ow-send { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-start; }
+.ow-send h2 { font-size: 1rem; margin: 0 0 4px; }
+.ow-send p { margin: 0 0 10px; }
+.ow-send .grow { flex: 1 1 280px; }
+.ow-thumb img { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.ow-up { margin-top: 10px; }
+.ow-up input[type=file] { max-width: 240px; font-size: .8125rem; }
+.ow-test { flex: 0 1 260px; padding-left: 24px; border-left: 1px solid var(--line); }
+.ow-lead { align-items: flex-start; gap: 8px 12px; }
+.ow-lead .grow { flex: 1 1 260px; min-width: 0; }
+.ow-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+.ow-acts form { margin: 0; }
+.ow-more { flex: 1 0 100%; font-size: .875rem; }
+.ow-more summary { cursor: pointer; color: var(--muted); width: max-content; }
+.ow-more[open] { padding: 10px 12px 12px; border-radius: var(--radius); background: var(--subtle); }
+.ow-more > form { margin: 10px 0 0; }
+.ow-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 12px; }
+.ow-edit .wide { grid-column: 1 / -1; }
+.ow-st { margin-left: 4px; }
+.st-due .ow-st { background: var(--brand-soft); color: var(--brand-deep); border-color: transparent; }
+.st-sent .ow-st, .st-follow .ow-st { background: var(--subtle); }
+.st-replied .ow-st { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.st-client .ow-st { background: var(--ok); color: #fff; border-color: transparent; }
+.st-no { opacity: .65; }
+@media (max-width: 640px) {
+  .ow-test { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 12px; flex-basis: 100%; }
+  .ow-acts { justify-content: flex-start; }
+  .adminmain .anav { margin-left: 0; order: 3; flex-basis: 100%; }
+}
 
 /* Owner: the business's plan and how much of it is used (menu and branches pages) */
 .planline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 12px; font-size: .9375rem; }

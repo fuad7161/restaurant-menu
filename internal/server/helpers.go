@@ -133,13 +133,14 @@ func back(w http.ResponseWriter, r *http.Request, to string) {
 }
 
 var templateFuncs = template.FuncMap{
-	"money": money.Format,
-	"taka":  money.Taka,
-	"t":     i18n.T,
-	"ago":   ago,
-	"agoIn": agoIn,
-	"asset": asset,
-	"pct":   pct,
+	"money":     money.Format,
+	"taka":      money.Taka,
+	"t":         i18n.T,
+	"ago":       ago,
+	"agoIn":     agoIn,
+	"showPhone": showPhone,
+	"asset":     asset,
+	"pct":       pct,
 	// small is the menu-card size of a dish photo; srcset offers both sizes when the photo has them.
 	"small": storage.SmallName,
 	"srcset": func(name string) string {

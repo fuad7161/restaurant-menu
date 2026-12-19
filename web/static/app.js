@@ -529,3 +529,50 @@ document.addEventListener('input', function (e) {
   var none = document.getElementById('nomatch');
   if (none) none.classList.toggle('on', !!q && !any);
 });
+
+// Admin outreach: the picture sent after the first message. "Copy picture" puts it on the
+// clipboard (paste it in WhatsApp with Ctrl+V); "Share picture" (phones that can share files)
+// opens the share sheet, where the admin picks WhatsApp and the chat.
+(function () {
+  var box = document.querySelector('[data-outreach-pic]');
+  if (!box || !box.dataset.outreachPic) return;
+  var url = box.dataset.outreachPic, cache = null;
+  function png() {
+    if (cache) return Promise.resolve(cache);
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      if (b.type === 'image/png') return b;
+      return createImageBitmap(b).then(function (bmp) { // the clipboard takes PNG only
+        var c = document.createElement('canvas');
+        c.width = bmp.width; c.height = bmp.height;
+        c.getContext('2d').drawImage(bmp, 0, 0);
+        return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+      });
+    }).then(function (b) { cache = b; return b; });
+  }
+  function say(btn, text) {
+    var old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old; btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 2500);
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-copy-pic]');
+    if (!btn) return;
+    if (!navigator.clipboard || !window.ClipboardItem) { window.open(url, '_blank'); return; }
+    // Safari wants the ClipboardItem made inside the click, with a promise for the picture
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]).then(
+      function () { say(btn, 'Copied: paste in the chat'); },
+      function () { say(btn, 'Could not copy'); window.open(url, '_blank'); });
+  });
+  var share = box.querySelector('[data-share-pic]');
+  if (share && navigator.canShare) {
+    var probe = new File([new Blob()], 'bosho.png', { type: 'image/png' });
+    if (navigator.canShare({ files: [probe] })) {
+      share.hidden = false;
+      share.addEventListener('click', function () {
+        png().then(function (b) {
+          return navigator.share({ files: [new File([b], 'bosho.png', { type: 'image/png' })] });
+        }).catch(function () {});
+      });
+    }
+  }
+})();

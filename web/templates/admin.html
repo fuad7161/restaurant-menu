@@ -38,6 +38,7 @@
 <body class="plain admin">
 <main class="adminmain">
 <header class="pagehead"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">ব</span><b>Bosho admin</b></a>
+  <nav class="anav" aria-label="Admin"><a href="/admin">Businesses</a><a href="/admin/outreach">Outreach</a></nav>
   <form method="post" action="/admin/logout" class="inline"><span class="muted">{{.Admin.Email}}</span> <button class="btn sm ghost">Log out</button></form></header>
 {{end}}
 
@@ -190,4 +191,104 @@
   </div>{{else}}<p class="muted">No dishes.</p>{{end}}
 </section>
 {{else}}<p class="muted">This branch has no menu yet.</p>{{end}}
+</main></body></html>{{end}}
+
+{{/* Outreach (internal/server/outreach.go): restaurants to contact on WhatsApp. The admin opens
+     each chat (message already typed), sends it by hand and marks it sent. */}}
+{{define "obk"}}<input type="hidden" name="tab" value="{{.Tab}}">{{if .Q}}<input type="hidden" name="q" value="{{.Q}}">{{end}}{{end}}
+
+{{define "admin_outreach"}}{{template "ahead" .}}
+<header class="pagehead"><h1>Outreach</h1>
+  <div class="acts"><a class="btn sm ghost" href="/admin/outreach/export">Download CSV</a></div></header>
+{{if .Msg}}<p class="okmsg" role="status">{{.Msg}}</p>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
+
+<div class="stats">
+  <div class="stat{{if ge .Today .Daily}} over{{end}}"><span>Sent today</span><b>{{.Today}} / {{.Daily}}</b></div>
+  <div class="stat"><span>To send</span><b>{{index .Counts "todo"}}</b></div>
+  <div class="stat"><span>Follow-up due</span><b>{{index .Counts "due"}}</b></div>
+  <div class="stat"><span>Replied or client</span><b>{{index .Counts "replied"}}</b></div>
+</div>
+{{if ge .Today .Daily}}<p class="warn">{{.Today}} messages today. Stop here: many messages a day to new numbers can get your WhatsApp banned.</p>{{end}}
+
+<section class="card ow-send" data-outreach-pic="{{.Picture}}">
+  {{if .Picture}}<a href="{{.Picture}}" target="_blank" rel="noopener" class="ow-thumb"><img src="{{.Picture}}" alt="The picture sent with the first message" width="96" height="96"></a>{{end}}
+  <div class="grow">
+    <h2>Picture for the first message</h2>
+    {{if .Picture}}<p class="muted small1">After the text, send this picture: <b>Copy picture</b> and paste it in the chat (Ctrl+V), or on a phone <b>Share picture</b> and pick the chat.</p>
+    <div class="ow-row"><button type="button" class="btn sm" data-copy-pic>Copy picture</button><button type="button" class="btn sm ghost" data-share-pic hidden>Share picture</button></div>
+    {{else}}<p class="muted small1">No picture yet. Upload the card you want to send with the first message.</p>{{end}}
+    <form method="post" action="/admin/outreach/picture" enctype="multipart/form-data" class="ow-row ow-up">{{template "obk" .}}
+      <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required aria-label="Picture">
+      <button class="btn sm ghost">{{if .Picture}}Change picture{{else}}Upload picture{{end}}</button></form>
+  </div>
+  <div class="ow-test">
+    <h2>Try it first</h2>
+    {{if .TestFirst}}<p class="muted small1">On your test number {{showPhone .Set.TestPhone}}, with "Demo Restaurant" as the name.</p>
+    <div class="ow-row"><a class="btn sm wa" href="{{.TestFirst}}" target="_blank" rel="noopener">Test message</a><a class="btn sm ghost" href="{{.TestFollow}}" target="_blank" rel="noopener">Test follow-up</a></div>
+    {{else}}<p class="muted small1">Add your own number under Messages to send yourself a test.</p>{{end}}
+  </div>
+</section>
+
+<nav class="filters" aria-label="Show">
+  {{range .Tabs}}<a class="btn sm ghost{{if eq .Key $.Tab}} on{{end}}" href="/admin/outreach?tab={{.Key}}{{if $.Q}}&amp;q={{$.Q}}{{end}}">{{.Name}} <span class="cnt">{{index $.Counts .Key}}</span></a>{{end}}
+</nav>
+<form method="get" class="rowform"><input type="hidden" name="tab" value="{{.Tab}}">
+  <label>Search <input type="search" name="q" value="{{.Q}}" placeholder="Restaurant, area, number, email or note"></label><button class="btn">Search</button></form>
+
+<div class="list ow-list">
+{{range .Leads}}<div class="lrow wrap ow-lead st-{{.State}}" id="lead-{{.ID}}">
+  <span class="grow"><b>{{.Restaurant}}</b> <span class="badge ow-st">{{.StatusName}}</span><br>
+    <span class="muted small1">{{if .Phone}}<a href="tel:+{{.Phone}}">{{.ShowPhone}}</a>{{else}}no WhatsApp number{{end}}{{if .Area}} · {{.Area}}{{end}}{{if .Email}} · {{.Email}}{{end}}
+    {{if .SentAt}} · sent {{date .SentAt}}{{end}}{{if .FollowedAt}} · followed up {{date .FollowedAt}}{{end}}</span>
+    {{if .Note}}<br><span class="small1">{{.Note}}</span>{{end}}</span>
+  <span class="ow-acts">
+    {{if .Chat}}{{if or (eq .Status "new") .FollowUp}}<a class="btn sm wa" href="{{.Chat}}" target="_blank" rel="noopener">{{if .FollowUp}}Open follow-up{{else}}Open chat{{end}}</a>{{else}}<a class="btn sm ghost" href="{{.Chat}}" target="_blank" rel="noopener">Open chat</a>{{end}}{{end}}
+    {{if and (eq .Status "new") $.Picture .Phone}}<button type="button" class="btn sm ghost" data-copy-pic>Copy picture</button>{{end}}
+    {{if and (eq .Status "new") .Phone}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="sent"><button class="btn sm">Mark sent</button></form>{{end}}
+    {{if .FollowUp}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="follow"><button class="btn sm">Mark followed up</button></form>{{end}}
+  </span>
+  <details class="ow-more"><summary>More</summary>
+    <form method="post" action="/admin/outreach/leads/{{.ID}}" class="ow-row">{{template "obk" $}}<input type="hidden" name="do" value="status">
+      <label>Status <select name="status">{{$st := .Status}}{{range $.Statuses}}<option value="{{.Key}}"{{if eq .Key $st}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      <button class="btn sm ghost">Set</button></form>
+    <form method="post" action="/admin/outreach/leads/{{.ID}}" class="fgrid ow-edit">{{template "obk" $}}<input type="hidden" name="do" value="edit">
+      <label>Restaurant <input name="restaurant" value="{{.Restaurant}}" maxlength="120" required></label>
+      <label>WhatsApp number <input name="phone" value="{{if .Phone}}{{.ShowPhone}}{{end}}" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label>Area <input name="area" value="{{.Area}}" maxlength="60"></label>
+      <label>Email <input name="email" type="email" value="{{.Email}}" maxlength="120"></label>
+      <label class="wide">Note <input name="note" value="{{.Note}}" maxlength="300" placeholder="Owner's name, best time to call..."></label>
+      <div class="ow-row wide"><button class="btn sm">Save</button></div></form>
+    <form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline" data-confirm="Delete {{.Restaurant}} from the list?">{{template "obk" $}}<input type="hidden" name="do" value="delete"><button class="btn sm ghost danger">Delete</button></form>
+  </details>
+</div>
+{{else}}<div class="lrow"><span class="muted">{{if .Q}}No restaurants match.{{else if eq .Tab "todo"}}Nobody left to message. Add restaurants below.{{else}}Nothing here.{{end}}</span></div>{{end}}
+</div>
+
+<div class="two">
+  <form method="post" action="/admin/outreach/leads" class="card form" id="add">
+    <h2>Add a restaurant</h2>
+    <label>Restaurant <input name="restaurant" required maxlength="120"></label>
+    <label>WhatsApp number <input name="phone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+    <label>Area (optional) <input name="area" maxlength="60" placeholder="Mirpur"></label>
+    <label>Email (optional) <input name="email" type="email" maxlength="120"></label>
+    <label>Note (optional) <input name="note" maxlength="300" placeholder="Owner's name, where you found them..."></label>
+    <button class="btn">Add</button>
+  </form>
+  <form method="post" action="/admin/outreach/import" enctype="multipart/form-data" class="card form">
+    <h2>Import a list</h2>
+    <p class="muted small1">A CSV file with a header row: <b>restaurant</b> (or name), <b>phone</b>, and if you have them <b>area</b>, <b>email</b>, <b>note</b>. A number or email already in the list only fills in its empty fields. <b>Download CSV</b> gives the same columns back, and the email sender reads its email and restaurant columns.</p>
+    <label>CSV file <input type="file" name="csv" accept=".csv,text/csv" required></label>
+    <button class="btn">Import</button>
+  </form>
+</div>
+
+<form method="post" action="/admin/outreach/messages" class="card form" id="messages">{{template "obk" .}}
+  <h2>Messages</h2>
+  <p class="muted small1">Write <b>{restaurant}</b> where the restaurant's name should go. An empty box goes back to the built-in message.</p>
+  <label>First message <textarea name="first" rows="9" maxlength="2000">{{.Set.First}}</textarea></label>
+  <label>Follow-up (2 days later, if they don't answer) <textarea name="follow" rows="3" maxlength="2000">{{.Set.Follow}}</textarea></label>
+  <label>Your test number (optional) <input name="test_phone" inputmode="tel" value="{{if .Set.TestPhone}}{{showPhone .Set.TestPhone}}{{end}}" placeholder="01XXXXXXXXX"></label>
+  <button class="btn">Save messages</button>
+</form>
 </main></body></html>{{end}}
