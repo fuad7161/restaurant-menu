@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `030b4dd` plus the uncommitted owner pages redesign (2026-12-19).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `f1bc271` plus the uncommitted guest menu redesign (2026-12-19).
 
 ---
 
@@ -44,6 +44,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - A "Recommended" row of the owner's featured dishes.
 - Search in Bangla or English, and a category bar that follows the scroll.
 - Sold-out dishes are greyed out.
+- Each dish card has its own Add button in the restaurant's colour; it fills and shows "Added" once the dish is in the cart. The cart button in the bottom bar shows the number of items and the total.
 - A line says which charges (VAT, service charge) are added on top.
 - Tapping a dish opens a sheet with a big photo, the full description, options with their rules ("Size: required, choose 1", "up to 3"), a note, quantity and a live total.
 

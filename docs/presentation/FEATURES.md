@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 030b4dd (plus uncommitted owner pages redesign) on 2026-12-19 -->
+<!-- presentation-sync: last synced at commit f1bc271 (plus uncommitted guest menu redesign) on 2026-12-19 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -15,7 +15,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | G-01 | Scan the table QR and the restaurant's menu opens, already knowing the table. No app, no signup. | `internal/server/guest.go` (`gLanding`, `gEnter`) |
 | G-02 | Restaurant branding on every guest screen: logo or initial mark, brand colour as the accent and as a light tint in the warm paper-toned page, with white cards on top, tagline, address, phone. In a business with several branches the header reads "Kacchi Ghar · Gulshan": the business's branding (or the branch's own, when the owner set one) with the branch's name, address and phone. | `web/templates/guest.html` (`ghead`, `rmark`), `internal/server/theme.go`, `Restaurant.DisplayName` in `models.go` |
 | G-03 | Bangla and English, switchable at any time. | `internal/i18n/i18n.go`, `gLang` |
-| G-04 | Menu by category with photos, short descriptions, prices in taka and tags (Popular, Chef's pick, New, Vegetarian, spice level). A "Recommended" row shows the owner's featured dishes. A line says which charges (VAT, service) come on top. Sold-out dishes are greyed out. | `internal/server/queries.go` (`menu`, `bestSellers`), `guest.go` (`infoData`), `guest_menu` template |
+| G-04 | Menu by category with photos, short descriptions, prices in taka and tags (Popular, Chef's pick, New, Vegetarian, spice level). A "Recommended" row shows the owner's featured dishes. A line says which charges (VAT, service) come on top. Sold-out dishes are greyed out. Each dish card shows the name, description and price first with the photo on the right; its Add button is a soft tint of the restaurant's colour and fills once the dish is in the cart. The bottom bar floats above the page, and its cart button turns into a filled pill with the number of items and the total. | `internal/server/queries.go` (`menu`, `bestSellers`), `guest.go` (`infoData`), `guest_menu` template |
 | G-05 | One cart shared by the whole group. Every item shows who added it. | `internal/server/guest_cart.go` |
 | G-06 | Warning when someone else already added the same dish ("Rafi already added 1 biryani. Add another?"). | `gCartAdd`, i18n `dup_warn` |
 | G-07 | Notes per item ("less spicy", "no onion") and quantity changes before placing. Taking a line to zero shows "Removed · Undo". The guest can change the name they order under. | `gCartQty`, `gCartUndo`, `gCartNote`, `gName` |
