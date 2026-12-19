@@ -13,13 +13,14 @@ import (
 // structured data (JSON-LD). Every other page is marked noindex (see indexable).
 
 // indexable reports whether search engines may list this path. Everything else (guest table
-// links, staff, owner and admin pages, login, signup) gets "X-Robots-Tag: noindex".
+// links, staff, owner and admin pages, login, signup) gets "X-Robots-Tag: noindex". The blog
+// (blog.go) is public.
 func indexable(path string) bool {
 	switch path {
-	case "/", "/bn", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico":
+	case "/", "/bn", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/blog", "/bn/blog":
 		return true
 	}
-	return strings.HasPrefix(path, "/static/")
+	return strings.HasPrefix(path, "/static/") || strings.HasPrefix(path, "/blog/") || strings.HasPrefix(path, "/bn/blog/")
 }
 
 func (a *App) seoRoutes(mux *http.ServeMux) {
@@ -37,14 +38,14 @@ func (a *App) seoRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
-		b := a.base(r)
-		fmt.Fprintf(w, sitemapXML, b, b, b, b, b, b, b, b)
+		w.Write([]byte(a.sitemap(r)))
 	})
 	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		w.Write([]byte(a.llmsTxt(r)))
 	})
+	a.blogRoutes(mux)
 }
 
 // robotsTxt: the "*" group covers every crawler, AI search ones (GPTBot, ClaudeBot,
@@ -68,23 +69,6 @@ Disallow: /icon/
 Sitemap: %s/sitemap.xml
 `
 
-const sitemapXML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>%s/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="%s/"/>
-    <xhtml:link rel="alternate" hreflang="bn" href="%s/bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="%s/"/>
-  </url>
-  <url>
-    <loc>%s/bn</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="%s/"/>
-    <xhtml:link rel="alternate" hreflang="bn" href="%s/bn"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="%s/"/>
-  </url>
-</urlset>
-`
-
 // SEO is what a public page puts in its <head> (see "phead").
 type SEO struct {
 	Lang, Title, Description string
@@ -92,6 +76,7 @@ type SEO struct {
 	Image                    string // absolute address of the 1200×630 link-preview picture
 	LocaleOG                 string // en_US or bn_BD
 	FBAppID                  string // FACEBOOK_APP_ID; empty = no fb:app_id tag
+	OGType                   string // og:type: "website" when empty, "article" for blog articles
 	JSONLD                   template.JS
 }
 
@@ -122,7 +107,7 @@ func (a *App) homeData(r *http.Request, lang string) M {
 	seo.JSONLD = jsonLD(b, page, lang, seo.Description, faq)
 	// Nums are the figures in the "Proof" strip, in this language's digits (home.js counts up to them).
 	nums := M{"zero": num(lang, 0), "ten": num(lang, 10), "free": num(lang, freePlan.Dishes), "free_n": freePlan.Dishes, "two": num(lang, 2)}
-	return M{"SEO": seo, "H": t, "FAQ": faq, "Plans": homePlans(lang), "Lang": lang, "Home": true,
+	return M{"SEO": seo, "H": t, "FAQ": faq, "Plans": homePlans(lang), "Lang": lang, "Home": true, "Pre": "",
 		"Nums": nums, "Swatches": Swatches[:6]}
 }
 
@@ -205,6 +190,10 @@ func (a *App) llmsTxt(r *http.Request) string {
 	for _, c := range homePlans("en") {
 		fmt.Fprintf(&plansText, "- %s (%s): %s\n", c.Name, strings.ToLower(c.For), strings.Join(c.Lines[:2], ", "))
 	}
+	var articles strings.Builder
+	for _, p := range blogPosts {
+		fmt.Fprintf(&articles, "- [%s](%s%s): %s\n", p.Title, b, p.Path(), p.Description)
+	}
 	var faq strings.Builder
 	for _, f := range homeFAQ["en"] {
 		fmt.Fprintf(&faq, "### %s\n%s\n\n", f.Q, f.A)
@@ -225,16 +214,19 @@ func (a *App) llmsTxt(r *http.Request) string {
 Every plan has every feature. Contact Bosho for Pro and Business prices.
 
 ## Questions
-%s## Links
+%s## Articles
+%s
+## Links
 - Home (English): %s/
 - Home (Bangla): %s/bn
+- Blog: %s/blog and %s/bn/blog
 - Sign up: %s/signup
 - Facebook: %s
 
 ## Contact
 - Phone and WhatsApp: %s
 - Email: %s
-`, plansText.String(), faq.String(), b, b, b, contact.Facebook, contact.Phone, contact.Email)
+`, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
 }
 
 // homeText is the home page's text in English and Bangla. Both maps must have the same keys
@@ -309,6 +301,13 @@ var homeText = map[string]map[string]template.HTML{
 		"band_h": "Ready in ten minutes", "band_p": "Add your menu, print the QR cards and put them on the tables.", "band_btn": "Create your restaurant",
 		"contact_h": "Contact us", "contact_lead": "Want a free demo at your restaurant, or help setting up? Call, WhatsApp, email or message us on Facebook.",
 		"foot_signup": "Sign up",
+		"nav_blog":    "Blog", "blog_href": "/blog",
+		"blog_title":       "Blog – Guides for Restaurant Owners in Bangladesh | Bosho",
+		"blog_description": "Practical guides for restaurant owners in Bangladesh: QR menus, table ordering, fewer wrong orders, kitchen screens, bills and running several branches.",
+		"blog_kicker":      "Bosho blog", "blog_h1": "Guides for restaurant owners",
+		"blog_lead": "Short, practical articles on running a busier, calmer restaurant: menus, orders, the kitchen and the bill.",
+		"blog_read": "%s min read", "blog_all": "All articles", "blog_more": "More articles", "blog_other": "বাংলায় পড়ুন",
+		"blog_cta_h": "Try Bosho in your restaurant", "blog_cta_p": "QR menu and table ordering, free up to 100 dishes. Most restaurants are ready in about ten minutes.",
 	},
 	"bn": {
 		"title":       "বসো (Bosho) – রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার সিস্টেম",
@@ -379,6 +378,13 @@ var homeText = map[string]map[string]template.HTML{
 		"band_h": "দশ মিনিটেই প্রস্তুত", "band_p": "মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রেখে দিন।", "band_btn": "আপনার রেস্টুরেন্ট তৈরি করুন",
 		"contact_h": "যোগাযোগ", "contact_lead": "আপনার রেস্টুরেন্টে ফ্রি ডেমো বা সেটআপে সাহায্য চান? ফোন, হোয়াটসঅ্যাপ, ইমেইল বা ফেসবুকে মেসেজ দিন।",
 		"foot_signup": "সাইন আপ",
+		"nav_blog":    "ব্লগ", "blog_href": "/bn/blog",
+		"blog_title":       "ব্লগ – বাংলাদেশের রেস্টুরেন্ট মালিকদের জন্য গাইড | বসো",
+		"blog_description": "বাংলাদেশের রেস্টুরেন্ট মালিকদের জন্য কাজের গাইড: QR মেনু, টেবিলে অর্ডার, ভুল অর্ডার কমানো, কিচেন স্ক্রিন, বিল আর একাধিক শাখা চালানো।",
+		"blog_kicker":      "বসো ব্লগ", "blog_h1": "রেস্টুরেন্ট মালিকদের জন্য গাইড",
+		"blog_lead": "রেস্টুরেন্ট আরও সহজে চালানোর ছোট, কাজের লেখা: মেনু, অর্ডার, কিচেন আর বিল।",
+		"blog_read": "%s মিনিটে পড়া", "blog_all": "সব লেখা", "blog_more": "আরও লেখা", "blog_other": "Read in English",
+		"blog_cta_h": "আপনার রেস্টুরেন্টে বসো চালিয়ে দেখুন", "blog_cta_p": "QR মেনু আর টেবিলে অর্ডার, ১০০টি খাবার পর্যন্ত ফ্রি। বেশিরভাগ রেস্টুরেন্ট ১০ মিনিটের মধ্যে চালু হয়ে যায়।",
 	},
 }
 

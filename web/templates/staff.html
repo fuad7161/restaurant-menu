@@ -8,10 +8,10 @@
 {{if .}}{{with .SEO}}<title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
 <link rel="canonical" href="{{.Canonical}}">
-<link rel="alternate" hreflang="en" href="{{.AltEn}}">
+{{if .AltEn}}<link rel="alternate" hreflang="en" href="{{.AltEn}}">
 <link rel="alternate" hreflang="bn" href="{{.AltBn}}">
 <link rel="alternate" hreflang="x-default" href="{{.AltEn}}">
-<meta property="og:type" content="website">
+{{end}}<meta property="og:type" content="{{or .OGType "website"}}">
 <meta property="og:site_name" content="Bosho">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Description}}">

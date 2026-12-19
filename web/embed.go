@@ -8,3 +8,9 @@ var Templates embed.FS
 
 //go:embed static
 var Static embed.FS
+
+// Blog holds the article bodies, one HTML file per article and language:
+// blog/en/<slug>.html and blog/bn/<slug>.html (listed in internal/server/blog.go).
+//
+//go:embed blog
+var Blog embed.FS

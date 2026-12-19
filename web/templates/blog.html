@@ -1,0 +1,72 @@
+{{/* The blog, in English (/blog) and Bangla (/bn/blog): the list of articles and each article.
+   Data comes from blog.go; article bodies from web/blog/<lang>/<slug>.html. It shares the home
+   page's header, footer and styles (home.css, section "blog"), and reads fully without JavaScript. */}}
+
+{{define "blog_index"}}{{template "phead" .}}{{$h := .H}}
+<body class="home blog">
+<a class="skip" href="#main">{{$h.skip}}</a>
+{{template "h_header" .}}
+<main id="main" class="bl">
+  <div class="wrap bl-wrap">
+    <nav class="bl-crumbs" aria-label="Breadcrumb"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><span aria-current="page">{{$h.nav_blog}}</span></nav>
+    <header class="bl-head">
+      <p class="kicker">{{$h.blog_kicker}}</p>
+      <h1>{{$h.blog_h1}}</h1>
+      <p class="sec-lead">{{$h.blog_lead}}</p>
+    </header>
+    <ul class="bl-list">{{range .Posts}}
+      <li><article class="bl-card">
+        <h2><a href="{{.Path}}">{{.Title}}</a></h2>
+        <p>{{.Description}}</p>
+        <p class="bl-meta"><time datetime="{{.Published}}">{{.DateText}}</time><span aria-hidden="true">·</span>{{.ReadText}}</p>
+      </article></li>{{end}}
+    </ul>
+  </div>
+  {{template "blog_cta" .}}
+</main>
+{{template "h_footer" .}}
+</body></html>{{end}}
+
+{{define "blog_post"}}{{template "phead" .}}{{$h := .H}}{{$p := .Post}}
+<body class="home blog">
+<a class="skip" href="#main">{{$h.skip}}</a>
+{{template "h_header" .}}
+<main id="main" class="bl">
+  <article class="wrap bl-wrap bl-article">
+    <nav class="bl-crumbs" aria-label="Breadcrumb"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a></nav>
+    <header class="bl-head">
+      <h1>{{$p.Title}}</h1>
+      <p class="bl-meta"><time datetime="{{$p.Published}}">{{$p.DateText}}</time><span aria-hidden="true">·</span>{{$p.ReadText}}{{with $p.Other}}<span aria-hidden="true">·</span><a href="{{.Path}}" hreflang="{{.Lang}}" lang="{{.Lang}}">{{$h.blog_other}}</a>{{end}}</p>
+    </header>
+    <div class="bl-prose">
+{{$p.Body}}
+    </div>
+    {{with .More}}<aside class="bl-more" aria-labelledby="bl-more-h">
+      <h2 id="bl-more-h">{{$h.blog_more}}</h2>
+      <ul class="bl-list">{{range .}}
+        <li><article class="bl-card">
+          <h3><a href="{{.Path}}">{{.Title}}</a></h3>
+          <p class="bl-meta"><time datetime="{{.Published}}">{{.DateText}}</time><span aria-hidden="true">·</span>{{.ReadText}}</p>
+        </article></li>{{end}}
+      </ul>
+      <p><a class="bl-all" href="{{$h.blog_href}}">{{$h.blog_all}}{{template "hi_arrow"}}</a></p>
+    </aside>{{end}}
+  </article>
+  {{template "blog_cta" .}}
+</main>
+{{template "h_footer" .}}
+</body></html>{{end}}
+
+{{define "blog_cta"}}{{$h := .H}}{{$c := contact}}
+<section class="bl-cta" aria-labelledby="bl-cta-h">
+  <div class="wrap bl-cta-in">
+    <div>
+      <h2 id="bl-cta-h">{{$h.blog_cta_h}}</h2>
+      <p>{{$h.blog_cta_p}}</p>
+    </div>
+    <div class="bl-cta-btns">
+      <a class="hbtn hbtn-primary hbtn-lg" href="/signup">{{$h.cta_signup}}{{template "hi_arrow"}}</a>
+      <a class="hbtn hbtn-ghost hbtn-lg" href="{{$c.WhatsApp}}" rel="noopener" target="_blank">{{template "ci_whatsapp"}}{{$h.c_wa}}</a>
+    </div>
+  </div>
+</section>{{end}}
