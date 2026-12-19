@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `65a1e57` plus the uncommitted SEO work (2026-12-12).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `090dfe4` plus the uncommitted home page redesign (2026-12-19).
 
 ---
 
@@ -198,9 +198,9 @@ Each branch has its own settings.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
-- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (phone and email in the bar at the top, call, WhatsApp, email and Facebook icons in "Contact us", Facebook and WhatsApp in the footer), under the login, sign-up and forgot-password forms, and on My account.
-- **Home page in English and Bangla** (anyone): `/` in English and `/bn` in Bangla, with a "বাংলা" or "English" button at the top (also on phones). Both have How it works, Features, Plans, a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language), Refer & earn and Contact.
-- **Refer & earn** (anyone): the home page, just under the top, offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
+- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (the phone number under the top buttons, Call and WhatsApp buttons in the phone menu and next to the questions, a card for each in "Contact us", and all four in the footer), under the login, sign-up and forgot-password forms, and on My account.
+- **Home page in English and Bangla** (anyone): `/` in English and `/bn` in Bangla, with a "বাংলা" or "English" button at the top (also on phones). Both walk a visitor through Bosho: a phone showing the guest menu with the kitchen ticket, ready time and payment around it; what Bosho runs on; three before-and-after stories; How it works (one phone changing screen as the guest's four steps scroll past, or cards to swipe on a phone); Features, where visitors can try brand colours on a QR card; four setup steps; Refer & earn; Plans; a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language); and Contact. The page moves gently as it is scrolled, keeps still for visitors whose device asks for less motion, and has a full-screen menu on phones.
+- **Refer & earn** (anyone): the home page (after the setup steps, and linked from the top menu) offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
 
 ### Platform admin
 - A separate login at `/admin`: email, password, then a 6-digit code sent to that email (it expires in 10 minutes; 5 wrong codes mean starting again). Admin sessions last 12 hours. A restaurant login never opens it.

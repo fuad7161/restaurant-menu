@@ -103,7 +103,8 @@ internal/
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
-  static/             CSS, htmx, app.js (live updates, polling fallback, alerts, dialogs, dish sheet), fonts, icons, staff app manifest
+  static/             CSS, htmx, app.js (live updates, polling fallback, alerts, dialogs, dish sheet), fonts, icons, staff app manifest;
+                      home.css and home.js for the home page, with GSAP and Lenis in vendor/ (loaded only there)
 Dockerfile, docker-compose.yml, Makefile, .env.example
 ```
 
