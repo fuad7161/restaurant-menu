@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `8b8f62c` (2026-12-19).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `4d03fbe` (2026-12-19).
 
 ---
 
@@ -331,6 +331,12 @@ Each branch has its own settings.
 5. Two days later, restaurants that haven't answered are in **Follow-up due**: **Open follow-up**, send, and **Mark followed up**.
 6. When they answer, set **Replied**, and **Client** once they sign up, or **Not interested**. **Download CSV** now and then keeps a copy.
 
+### Q. Publishing a blog article (Bosho team)
+1. Write the article as an HTML file: `web/blog/bn/<slug>.html` in Bangla, and the same slug in `web/blog/en/` for the English version. Use headings, paragraphs and lists, with no title at the top: the page shows the title itself.
+2. Add the article at the top of the list in `internal/server/blog.go`, with its title, a short description for search results, the date and the reading time.
+3. Run the tests: they check that every listed article has its file and its details.
+4. Deploy. The article appears on the blog (`/blog` or `/bn/blog`), in the sitemap and in `/llms.txt`, linked to its other-language version. In Search Console, request indexing for the new address.
+
 ---
 
 ## 9. Built in behind the scenes
@@ -344,6 +350,7 @@ Each branch has its own settings.
 - **Security**: guest phones are limited to 60 taps a minute, logins lock after 5 wrong passwords, posts from other websites are refused, and strict security headers are set.
 - **Plan limits hold under pressure**: the dish and branch limits are checked again with the business locked, so two dishes added at the same moment can't both take the last place.
 - **Found in search**: the home pages tell Google, Bing and AI search tools what Bosho is (title, description, structured data with the questions and answers, a sitemap and a plain summary at `/llms.txt`), and a shared link shows a picture with a short summary. Guest table links, staff, owner and admin pages, login and signup are kept out of search.
+- **Blog for restaurant owners**: practical articles in Bangla and English at `/bn/blog` and `/blog`, linked from the home page's menu and footer, each linked to its other-language version, with a "Try Bosho" box at the end. Every article is in the sitemap and `/llms.txt` so search engines and AI tools find it. Articles are added in the code; there is no editor in the admin panel.
 - **Many restaurants on one installation**: each business and each of its branches is kept apart; an owner can't open another business's branch, and staff can't open another branch's bills.
 - **Keeps working when parts fail**: the app runs on if photo storage or Redis is down.
 - **Operations**: request logs, a time limit on every request, a database backup command with a restore check, a busy-evening load test, and automatic tests on every push.

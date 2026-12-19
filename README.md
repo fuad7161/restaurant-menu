@@ -104,6 +104,7 @@ internal/
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
+  blog/               blog articles, one HTML file per article and language (en/, bn/)
   static/             CSS, htmx, app.js (live updates, polling fallback, alerts, dialogs, dish sheet), fonts, icons, staff app manifest;
                       home.css and home.js for the home page, with GSAP and Lenis in vendor/ (loaded only there)
 Dockerfile, docker-compose.yml, Makefile, .env.example
@@ -134,6 +135,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 | Who | Where | What |
 | --- | --- | --- |
 | Anyone | `/`, `/bn` | Home page in English and Bangla: how it works, features, plans, questions owners ask, refer & earn, contact. With `robots.txt`, `sitemap.xml`, `llms.txt`, link previews and structured data for search (`internal/server/seo.go`); every other page is sent with `X-Robots-Tag: noindex` |
+| Anyone | `/blog`, `/bn/blog`, `/blog/<slug>` | Blog for restaurant owners in English and Bangla: article list and articles, each linked to its other-language version, all in the sitemap and `llms.txt`. Articles are files in `web/blog/<lang>/<slug>.html`, listed in `internal/server/blog.go` |
 | Guest | `/t/<token>` (from the QR) | Menu with search, tags and a recommended row; dish sheet with options, quantity and live total; shared cart with full total and suggestions; order status with progress and a ready alert; bill, call waiter, receipt, review. Bangla and English. |
 | Kitchen / waiter | `/staff/kitchen` | New, Cooking, Ready columns with amber and red waiting times; kitchen accepts with a ready time, rejects and marks ready; waiter marks served and answers calls; each can undo their own tap; change requests, sound alert, keeps the screen on |
 | Waiter | `/staff/tables` | Order on behalf of guests who do not scan |

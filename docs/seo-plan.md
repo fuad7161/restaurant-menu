@@ -60,8 +60,10 @@ Each useful article is one more page that can rank, and Bangla searches have far
 | কিচেন স্ক্রিন কেন দরকার | Why a kitchen screen beats paper tickets | kitchen display system |
 | একাধিক শাখার রেস্টুরেন্ট চালানোর সহজ উপায় | Running a restaurant with several branches | restaurant branch management |
 
-- [ ] Decide: build the blog section on bosho.food.
-- [ ] Write and publish the first two Bangla articles.
+- [x] Build the blog section on bosho.food: `/bn/blog` and `/blog` (2026-12-19). To add an article, see workflow Q in `docs/feature-guide.md`.
+- [x] Write the first two articles, in Bangla and English: QR menu (`qr-menu-for-restaurant`) and wrong orders (`reduce-wrong-orders`) (2026-12-19).
+- [ ] After deploying, request indexing for `/bn/blog`, `/blog` and each article in Search Console.
+- [ ] Next articles from the table above, one every week or two: restaurant VAT on bills (check the current rates first), kitchen screen, several branches.
 - [ ] **Larger idea, needs a product decision:** a public menu page for each restaurant (`bosho.food/r/restaurant-name`) that Google can list. Searches like "[restaurant name] menu" are common, and every page would carry a "Powered by Bosho" link.
 
 ## How to measure
