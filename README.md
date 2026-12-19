@@ -98,6 +98,7 @@ internal/
     owner_*.go          dashboard, menu, tables and QR, staff, settings, profile, branches
     admin.go            platform admin panel (/admin): login with an emailed code, businesses, branch limit
     admin_detail.go     admin's business page (numbers, people, activity, menus) and plan changes
+    outreach.go         admin outreach: restaurants to contact on WhatsApp, messages, picture, CSV
     plans.go            plans (Free, Pro, Business) and their dish and branch limits
     seo.go              home page text in English and Bangla, robots.txt, sitemap.xml, llms.txt, structured data
     demo.go             sample data (demophotos/: the sample dishes' photos)
@@ -141,7 +142,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 | Manager | `/owner` | Runs one branch like the owner, except VAT and service charge, branding, other branches, and managers or the owner |
 | Owner | `/owner` | Sales today, best sellers, reviews, menu (descriptions, tags, featured, option groups), tables and printable QR cards, staff (manager, kitchen, waiter, cashier; the owner sets and can look up their passwords, and moves people between branches), settings (charges, hours, orders only in hours, ticket colours), reports with CSV export, closing report, activity log (by day, filtered by date) |
 | Owner | `/owner/branches`, `/owner/business` | Branches: add (copying menu, settings and branding as ticked), edit, close for now, archive, bring back; the sidebar switcher with "All branches" for combined dashboard, reports, closing report and activity log; the business's name and branding, which a branch can override |
-| Platform admin | `/admin` | Separate login with email, password and an emailed 6-digit code; every business with its plan, owner, dishes and branches, filtered by plan; each business's numbers, branches, people, activity and read-only menus; plan (with paid-until day), branch limit and email confirmation per business, with an admin log |
+| Platform admin | `/admin` | Separate login with email, password and an emailed 6-digit code; every business with its plan, owner, dishes and branches, filtered by plan; each business's numbers, branches, people, activity and read-only menus; plan (with paid-until day), branch limit and email confirmation per business, with an admin log; Outreach: restaurants to contact on WhatsApp, with the message typed and the picture to send, statuses, follow-ups and CSV import and export |
 | Any staff | `/staff/account` | Log out on all devices; the owner also changes their own password and email here |
 | Owner | `/forgot`, `/reset`, `/verify-email` | Forgot password by email link, and email confirmation |
 

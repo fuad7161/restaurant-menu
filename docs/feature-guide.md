@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `f1bc271` plus the uncommitted guest menu redesign (2026-12-19).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `8b8f62c` (2026-12-19).
 
 ---
 
@@ -16,7 +16,7 @@ This guide lists everything Bosho does, role by role, and then walks through eac
 | **Cashier** | Counter tablet or computer | Counter | Take payment, print bills, closing report |
 | **Manager** | Any device | Dashboard | Runs one branch: everything above, plus discounts, menu, tables, staff, settings, reports |
 | **Owner** | Any device | Dashboard ("All branches" when there are several) | Everything, in every branch of the business, plus branches, VAT and service charge, branding |
-| **Platform admin** | `/admin`, a separate login | Business list | Sets each business's plan, branch limit and email verification; sees each business's numbers, people, activity and menus |
+| **Platform admin** | `/admin`, a separate login | Business list | Sets each business's plan, branch limit and email verification; sees each business's numbers, people, activity and menus; keeps the list of restaurants to contact on WhatsApp (Outreach) |
 
 Each role sees only the screens it may use, and the server checks the role on every action, so hiding a button is never the only protection. Everyone except the owner and the platform admin works in exactly one branch, and every staff screen shows that branch's name.
 
@@ -210,6 +210,12 @@ Each branch has its own settings.
 - **Business page**: the owner's details (phone, email, confirmed or not, Google-only login), signup date, last activity and last order; orders today, in 30 days and in all; paid sales today, in 30 days and in all; reviews and average rating; a table of branches with the same numbers per branch and a **Menu** link to each branch's menu (read only); everyone working there with role, branch, phone and email (never passwords); and the newest 50 entries of the business's activity log.
 - **Plan**: Free, Pro or Business, an optional "paid until" day and a note for the log (for example the bKash transaction id). Changing the plan also sets the branch limit to the plan's; renewing the same plan keeps a limit raised by hand.
 - **Per business also**: the number of branches allowed, or empty for no limit (a lower limit never closes a branch, it only stops new ones), and email confirmation (platform setting, always, or never). Every change is logged with the value before and after.
+- **Outreach** (link in the admin header): the restaurants Bosho wants to reach on WhatsApp, kept online so the list is the same on the phone and the laptop.
+  - **Add** a restaurant by hand (name, WhatsApp number, area, email, note), or **import** a CSV list; **Download CSV** gives the list back with each one's status.
+  - Tabs: **To send**, **Follow-up due** (sent 2 days ago with no news), **Waiting**, **Replied**, **No WhatsApp number** and **All**, with search.
+  - **Open chat** opens WhatsApp with the message already typed and the restaurant's name in it. **Copy picture** puts the saved picture on the clipboard to paste in the chat; on a phone, **Share picture** sends it through the share sheet. Then **Mark sent** (or **Mark followed up**); **More** sets replied, client or not interested, edits the details, or deletes.
+  - **Messages**: the first message and the follow-up (write `{restaurant}` for the name), the picture, and the admin's own number for **Test message**.
+  - A counter shows messages sent today and warns at 20, because many messages a day to new numbers can get a WhatsApp number banned. Nothing is sent by the app: the admin presses send in WhatsApp each time.
 
 ---
 
@@ -316,6 +322,14 @@ Each branch has its own settings.
 3. The admin logs in at `/admin`, filters **Menu full** or searches the business, and opens it.
 4. Under **Plan** they choose **Pro** (or Business), set **Paid until** to the last paid day, write the transaction id in the note, and save. The change and the note are in the admin log.
 5. The owner can add dishes at once. After the last paid day, the Free limits apply again until the admin renews the plan; the admin finds these with the **Paid time over** filter.
+
+### P. Contacting new restaurants on WhatsApp (platform admin)
+1. Open **Outreach** in the admin panel. The first time, upload the picture, check the messages and add your own number, then press **Test message** to see it on your phone.
+2. Add restaurants one by one, or import a CSV list (restaurant, phone, area, email, note).
+3. In **To send**, press **Open chat**: WhatsApp opens with the message typed. Press send. Then **Copy picture** (or **Share picture** on a phone), paste it in the chat and send.
+4. Press **Mark sent**. Keep to about 20 a day; the counter at the top warns at 20.
+5. Two days later, restaurants that haven't answered are in **Follow-up due**: **Open follow-up**, send, and **Mark followed up**.
+6. When they answer, set **Replied**, and **Client** once they sign up, or **Not interested**. **Download CSV** now and then keeps a copy.
 
 ---
 
