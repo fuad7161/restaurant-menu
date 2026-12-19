@@ -308,6 +308,102 @@ dialog.sheet {
 .sheetfoot .qty input::-webkit-inner-spin-button, .sheetfoot .qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .addbtn { flex: 1; min-height: 48px; }
 
+/* ---------- guest: a warmer menu ----------
+   The restaurant's own colour (--brand) carries everything: a soft wash behind the header, tinted
+   add buttons that fill once a dish is in the cart, a floating bottom bar whose cart tab turns into
+   a filled pill. Motion is only feedback: the "Added" tick and the cart count pop, photos zoom on
+   hover where there is a mouse. Nothing moves on its own while a guest reads the menu. */
+.gtop { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 9%, var(--surface)), var(--surface)); border-bottom: 1px solid var(--line); }
+.gtop .in { padding: 14px 16px; }
+.gtop .mark { width: 46px; height: 46px; font-size: 1.2rem; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--brand) 60%, transparent); }
+.gtop .mark.logo { box-shadow: var(--shadow); }
+.gtop strong { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+.gtop .tbl { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 1px 9px 1px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .8125rem; }
+.gtop .tbl svg { width: 13px; height: 13px; color: var(--brand); }
+.lang { min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--surface); font-size: .8125rem; }
+
+/* welcome */
+.hello { padding-top: 28px; }
+.bigmark { width: 76px; height: 76px; margin: 0 auto 12px; font-size: 2rem; box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--brand) 70%, transparent); }
+.biglogo { box-shadow: var(--shadow-lg); }
+.hname { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.hello h1 { margin: 16px 0 4px; font-size: 1.5rem; }
+
+/* search and notes */
+.menutools { margin-bottom: 4px; }
+.msearch { min-height: 46px; border-radius: 999px; padding-left: 42px; background-position: 15px 50%; box-shadow: var(--shadow); border-color: var(--line); }
+.pricenote { display: flex; align-items: flex-start; gap: 6px; margin: 10px 4px 0; line-height: 1.45; }
+.pricenote svg { flex: none; width: 15px; height: 15px; margin-top: 2px; }
+.cats { background: color-mix(in srgb, var(--bg) 94%, transparent); padding: 10px 16px; }
+.cats a { min-height: 34px; background: var(--surface); transition: background-color .2s, color .2s, border-color .2s; }
+.cathead { display: flex; align-items: baseline; gap: 8px; margin: 26px 2px 12px; }
+.cathead h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+
+/* recommended: bigger photo cards with the price on the picture */
+.frow { gap: 12px; padding-bottom: 12px; }
+.fcard { width: 168px; padding: 0; overflow: hidden; gap: 0; border-radius: 18px; transition: transform .25s var(--ease-out), box-shadow .25s; }
+.fcard .pic.fpic { position: relative; height: 124px; border-radius: 0; }
+.fcard b { padding: 10px 12px 2px; }
+.fcard .price { padding: 0 12px 12px; color: var(--brand-deep); }
+.fcard:active { transform: scale(.98); }
+
+/* dish cards: text first, the photo on the right, price and add button at the bottom */
+.dishes { gap: 12px; }
+.item { gap: 14px; padding: 14px; border-radius: 18px; border-color: var(--line); transition: box-shadow .25s, border-color .25s; }
+.item .pic { order: 2; width: 112px; height: 112px; border-radius: 14px; }
+.item .pic img { transition: transform .5s var(--ease-out); }
+.item h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.35; }
+.item .tags { margin-top: 6px; }
+.ifoot { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; }
+.ifoot .meta { margin: 0; gap: 8px; }
+.ifoot .price { font-size: 1.0625rem; }
+.ifoot { flex-direction: column; align-items: flex-start; }
+.ifoot:has(.warn) { align-items: stretch; }
+@media (min-width: 760px) { .ifoot { flex-direction: row; align-items: center; } .ifoot:has(.warn) { flex-direction: column; } }
+.item .addctl { margin: 0; }
+.item .addctl .btn { min-height: 38px; padding: 0 16px; border-radius: 999px; border-color: transparent; background: var(--brand-soft); color: var(--brand-deep); font-size: .9375rem; box-shadow: none; }
+.item .addctl .btn:hover { background: var(--brand); color: var(--brand-ink); }
+.item .addctl .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.item .addctl .addrow { flex-wrap: nowrap; }
+.item .addctl:has(.ok) .btn:not(.ghost) { background: var(--brand); color: var(--brand-ink); }
+.addctl .ok { display: inline-flex; align-items: center; gap: 4px; animation: g-pop .45s var(--ease-spring) backwards; }
+.item .addctl .ok { font-size: .875rem; }
+@keyframes g-pop { 0% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
+.item.soldout { opacity: .6; }
+@media (hover: hover) {
+  .item:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lg); }
+  .item:hover .pic img:not(.art), .fcard:hover .pic img:not(.art) { transform: scale(1.05); }
+  .fcard .pic img { transition: transform .5s var(--ease-out); }
+  .fcard:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+}
+
+/* the bottom bar floats; the cart tab fills once something is in it */
+.bar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; padding: 6px; border: 1px solid var(--line); border-radius: 22px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 12px 32px -12px rgba(30, 15, 10, .35), var(--shadow); }
+.bar nav { gap: 4px; }
+.bar nav a { min-height: 54px; padding: 6px 4px; border-radius: 16px; transition: background-color .2s, color .2s; }
+.bar nav a.on::before { display: none; }
+.bar nav a.on { background: var(--brand-soft); color: var(--brand-deep); }
+.bar nav a.has { flex: 1.35; flex-direction: row; justify-content: center; gap: 8px; background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand) 80%, transparent); }
+.bar nav a.has:hover { color: var(--brand-ink); background: var(--brand-deep); }
+.bar nav a.has b { position: static; min-width: 22px; height: 22px; line-height: 22px; background: var(--brand-ink); color: var(--brand); font-size: .8125rem; }
+.bar nav a.has .ctot { font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar nav a b.fresh { animation: g-pop .45s var(--ease-spring); }
+.bar .join { margin: 2px 2px 6px; border-radius: 16px; }
+body.guest main { padding-bottom: 150px; }
+
+/* the dish sheet: a handle on phones, rounder corners, a calmer footer */
+dialog.sheet { border-radius: 24px 24px 0 0; }
+@media (max-width: 759.98px) { .sheetform::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 3; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, .85); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); } }
+@media (min-width: 760px) { dialog.sheet { border-radius: 24px; } }
+.sheetx { box-shadow: var(--shadow); }
+.sheetbody { padding: 18px 20px 0; }
+.sheetbody h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; }
+.sheetbody .meta .price { font-size: 1.125rem; }
+.oline { border-radius: 14px; transition: border-color .15s, background-color .15s; }
+.sheetfoot .qty { border-radius: 999px; }
+.sheetfoot .qty button { border-radius: 999px; }
+.addbtn { border-radius: 999px; }
+
 /* cart */
 .pagetitle { display: flex; align-items: center; gap: 12px; }
 .pagetitle img { display: none; }
