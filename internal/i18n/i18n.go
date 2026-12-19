@@ -298,6 +298,8 @@ var texts = map[string][2]string{
 	"google_review_btn":    {"Rate us on Google", "গুগলে রেটিং দিন"},
 	"too_many":             {"Too many taps. Please wait a minute.", "অনেক বেশি চাপা হয়েছে। এক মিনিট অপেক্ষা করুন।"},
 	"s_account":            {"My account", "আমার অ্যাকাউন্ট"},
+	"s_call":               {"Call", "কল করুন"},
+	"s_account_sub":        {"Your login, your password and the devices you use.", "আপনার লগইন, পাসওয়ার্ড আর যেসব ডিভাইসে আপনি লগ ইন করেন।"},
 	"s_reports":            {"Reports", "রিপোর্ট"},
 	"s_activity":           {"Activity log", "কার্যকলাপ"},
 	"s_branches":           {"Branches", "শাখা"},

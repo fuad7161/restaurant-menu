@@ -55,19 +55,51 @@
 </div>
 {{end}}
 
+{{/* Small icons for the owner pages (same 24-unit stroke style as the sidebar). */}}
+{{define "oi_plus"}}{{template "si_open"}}<path d="M12 5v14M5 12h14"/></svg>{{end}}
+{{define "oi_chev"}}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>{{end}}
+{{define "oi_search"}}{{template "si_open"}}<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>{{end}}
+{{define "oi_back"}}{{template "si_open"}}<path d="M19 12H5M11 6l-6 6 6 6"/></svg>{{end}}
+{{define "oi_photo"}}{{template "si_open"}}<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>{{end}}
+{{define "oi_coin"}}{{template "si_open"}}<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>{{end}}
+{{define "oi_clock"}}{{template "si_open"}}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>{{end}}
+{{define "oi_power"}}{{template "si_open"}}<path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>{{end}}
+{{define "oi_tag"}}{{template "si_open"}}<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>{{end}}
+{{define "oi_list"}}{{template "si_open"}}<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>{{end}}
+
+{{/* dishcard: one dish as guests would see it; a link to its page on the menu, a plain card on the dish page.
+     Takes dict "It" (Item) "C" (its category) "Link" (bool). */}}
+{{define "dishcard"}}{{$it := .It}}{{if .Link}}<a href="/owner/items/{{$it.ID}}" class="dcard{{if not $it.Available}} soldout{{end}}" data-name="{{lower $it.NameEn}} {{$it.NameBn}}">{{template "dishinner" .}}</a>{{else}}<div class="dcard{{if not $it.Available}} soldout{{end}}">{{template "dishinner" .}}</div>{{end}}{{end}}
+{{define "dishinner"}}{{$it := .It}}{{$c := .C}}
+  <div class="dpic">{{if $it.Photo}}<img src="/uploads/{{small $it.Photo}}" alt="" loading="lazy">{{else}}<img class="art" src="/static/img/{{dishart $it.NameEn $it.NameBn $c.NameEn $c.NameBn}}.svg" alt="">{{end}}
+    {{if not $it.Available}}<span class="dflag">Sold out</span>{{else if $it.Featured}}<span class="dflag feat">★ Featured</span>{{end}}
+    <span class="dprice">{{money $it.Price}}</span></div>
+  <div class="dbody">
+    <b>{{pick "en" $it.NameBn $it.NameEn}}</b>
+    <span class="muted small1">{{$it.NameBn}}</span>
+    <span class="dmeta">{{$it.Prep}} min{{if $it.Options}} · {{len $it.Options}} {{if eq (len $it.Options) 1}}option{{else}}options{{end}}{{end}}</span>
+  </div>{{end}}
+
 {{define "owner_menu"}}{{template "shead" .}}
-<h1>Menu</h1>
+<div class="pagehead">
+  <div><h1>Menu</h1><p class="sub">What guests see when they scan a table QR. Tap a dish to change its price, photo or options.</p></div>
+  <div class="acts">
+    <a class="btn ghost" href="?add=cat#addcat" data-open="#addcat">{{template "oi_plus"}}Category</a>
+    {{if and .Cats (not .Plan.Full)}}<a class="btn" href="?add=dish#adddish" data-open="#adddish">{{template "oi_plus"}}Add a dish</a>{{end}}
+  </div>
+</div>
 {{template "planline" .}}
 {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
-{{if .Cats}}<nav class="chips" aria-label="Categories">{{range .Cats}}<a href="#cat-{{.ID}}">{{pick "en" .NameBn .NameEn}} <span>{{len .Items}}</span></a>{{end}}</nav>{{end}}
 
-<details class="card addpanel" id="addcat"{{if or (eq .Add "cat") (not .Cats)}} open{{end}}>
-  <summary>Add a category</summary>
-  <form method="post" action="/owner/categories" class="form rowform">
-    <label>Name in Bangla <input name="name_bn" maxlength="60" placeholder="বিরিয়ানি"></label>
-    <label>Name in English <input name="name_en" maxlength="60" placeholder="Biryani"></label>
-    <button class="btn">Add category</button>
-  </form>
+<details class="panel addform" id="addcat"{{if or (eq .Add "cat") (not .Cats)}} open{{end}}>
+  <summary class="panel-h"><span class="grow"><span class="phic">{{template "oi_list"}}</span><span><h2>Add a category</h2><p>Groups on the menu, such as Biryani, Kebab or Drinks.</p></span></span>{{template "oi_chev"}}</summary>
+  <div class="panel-b">
+    <form method="post" action="/owner/categories" class="fgrid">
+      <label>Name in Bangla <input name="name_bn" maxlength="60" placeholder="বিরিয়ানি"></label>
+      <label>Name in English <input name="name_en" maxlength="60" placeholder="Biryani"></label>
+      <div class="full"><button class="btn">Add category</button></div>
+    </form>
+  </div>
 </details>
 {{if and .Cats .Plan.Full}}
 <div class="card planfull" id="adddish">
@@ -76,120 +108,168 @@
   <p><a class="btn sm" href="{{contact.WhatsApp}}" target="_blank" rel="noopener">WhatsApp Bosho</a> <a class="btn sm ghost" href="tel:{{contact.Phone}}">Call {{contact.Phone}}</a></p>
 </div>
 {{else if .Cats}}
-<details class="card addpanel" id="adddish"{{if eq .Add "dish"}} open{{end}}>
-  <summary>Add a dish</summary>
-  <form method="post" action="/owner/items" enctype="multipart/form-data" class="form rowform">
-    <label>Category <select name="category_id">{{range .Cats}}<option value="{{.ID}}"{{if eq .ID $.AddCat}} selected{{end}}>{{pick "en" .NameBn .NameEn}}</option>{{end}}</select></label>
-    <label>Name in Bangla <input name="name_bn" maxlength="80"></label>
-    <label>Name in English <input name="name_en" maxlength="80"></label>
-    <label>Short description in Bangla <input name="desc_bn" maxlength="300" placeholder="খাসির মাংস, আলু ও সুগন্ধি চাল"></label>
-    <label>Short description in English <input name="desc_en" maxlength="300" placeholder="Mutton, potato and fragrant rice"></label>
-    <label>Price (taka) <input name="price" type="number" step="0.01" min="0" required></label>
-    <label>Minutes to prepare <input name="prep_minutes" type="number" min="1" max="240" value="15"></label>
-    <label>Photo (JPEG, PNG or WebP, up to 5 MB) <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-    <button class="btn">Add dish</button>
-  </form>
+<details class="panel addform" id="adddish"{{if eq .Add "dish"}} open{{end}}>
+  <summary class="panel-h"><span class="grow"><span class="phic">{{template "si_menu_book"}}</span><span><h2>Add a dish</h2><p>Names in both languages, the price and a photo. Options come after, on the dish's page.</p></span></span>{{template "oi_chev"}}</summary>
+  <div class="panel-b">
+    <form method="post" action="/owner/items" enctype="multipart/form-data" class="fgrid">
+      <label class="full">Category <select name="category_id">{{range .Cats}}<option value="{{.ID}}"{{if eq .ID $.AddCat}} selected{{end}}>{{pick "en" .NameBn .NameEn}}</option>{{end}}</select></label>
+      <label>Name in Bangla <input name="name_bn" maxlength="80" placeholder="কাচ্চি বিরিয়ানি"></label>
+      <label>Name in English <input name="name_en" maxlength="80" placeholder="Kacchi Biryani"></label>
+      <label>Short description in Bangla <input name="desc_bn" maxlength="300" placeholder="খাসির মাংস, আলু ও সুগন্ধি চাল"></label>
+      <label>Short description in English <input name="desc_en" maxlength="300" placeholder="Mutton, potato and fragrant rice"></label>
+      <label>Price <span class="affix"><input name="price" type="number" step="0.01" min="0" required placeholder="320"><i>taka</i></span></label>
+      <label>Time to prepare <span class="affix"><input name="prep_minutes" type="number" min="1" max="240" value="15"><i>min</i></span></label>
+      <label class="drop full"><span class="phic">{{template "oi_photo"}}</span><span class="grow">Photo <span class="hint">JPEG, PNG or WebP, up to 5 MB. Resized for phones when you upload it.</span>
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></span></label>
+      <div class="full"><button class="btn">Add dish</button></div>
+    </form>
+  </div>
 </details>
 {{end}}
 
+{{if .Cats}}
+<div class="sticky-bar">
+  <div class="toolbar">
+    <label class="search"><span class="sr">Search dishes</span>{{template "oi_search"}}<input type="search" placeholder="Search dishes" data-dish-search autocomplete="off"></label>
+    <nav class="chips" aria-label="Categories">{{range .Cats}}<a href="#cat-{{.ID}}">{{pick "en" .NameBn .NameEn}} <span>{{len .Items}}</span></a>{{end}}</nav>
+  </div>
+</div>
+{{else}}
+<div class="panel empty-state">{{template "si_menu_book"}}<b>No menu yet</b><span>Add your first category above, then its dishes.</span></div>
+{{end}}
+
 {{range .Cats}}{{$c := .}}
-<section class="mcat" id="cat-{{.ID}}">
-  <header class="pagehead"><h2>{{pick "en" .NameBn .NameEn}} <span class="muted">{{.NameBn}} · {{len .Items}} {{if eq (len .Items) 1}}dish{{else}}dishes{{end}}</span></h2>
-    {{if not .Items}}<form method="post" action="/owner/categories/{{.ID}}/delete" data-confirm="Delete this empty category?"><button class="btn sm ghost">Delete category</button></form>{{end}}</header>
+<section class="mcat" id="cat-{{.ID}}" data-cat>
+  <div class="mcat-h">
+    <h2>{{pick "en" .NameBn .NameEn}} <span class="muted">{{.NameBn}} · {{len .Items}} {{if eq (len .Items) 1}}dish{{else}}dishes{{end}}</span></h2>
+    <div class="inline">
+      {{if not .Items}}<form method="post" action="/owner/categories/{{.ID}}/delete" data-confirm="Delete this empty category?"><button class="btn sm ghost">Delete category</button></form>{{end}}
+      {{if not $.Plan.Full}}<a class="btn sm ghost" href="?add=dish&amp;cat={{.ID}}#adddish" data-open="#adddish" data-cat="{{.ID}}">{{template "oi_plus"}}Dish</a>{{end}}
+    </div>
+  </div>
   <div class="cgrid dgrid">
-    {{if not $.Plan.Full}}<a class="dcard dadd" href="?add=dish&amp;cat={{.ID}}#adddish">
-      <span class="dplus" aria-hidden="true">+</span><b>Add a dish</b><span class="muted small1">to {{pick "en" .NameBn .NameEn}}</span></a>{{end}}
-    {{range .Items}}
-    <a class="dcard{{if not .Available}} soldout{{end}}" href="/owner/items/{{.ID}}">
-      <div class="dpic">{{if .Photo}}<img src="/uploads/{{small .Photo}}" alt="" loading="lazy">{{else}}<img class="art" src="/static/img/{{dishart .NameEn .NameBn $c.NameEn $c.NameBn}}.svg" alt="">{{end}}
-        {{if not .Available}}<span class="dflag">Sold out</span>{{else if .Featured}}<span class="dflag">★ Featured</span>{{end}}
-        <span class="dprice">{{money .Price}}</span></div>
-      <div class="dbody">
-        <b>{{pick "en" .NameBn .NameEn}}</b>
-        <span class="muted small1">{{.NameBn}}</span>
-        <span class="dmeta">{{.Prep}} min{{if .Options}} · {{len .Options}} {{if eq (len .Options) 1}}option{{else}}options{{end}}{{end}}</span>
-      </div>
-    </a>
-    {{end}}
+    {{range .Items}}{{template "dishcard" (dict "It" . "C" $c "Link" true)}}{{end}}
+    {{if and (not .Items) (not $.Plan.Full)}}<a class="dcard dadd empty-add" href="?add=dish&amp;cat={{.ID}}#adddish" data-open="#adddish" data-cat="{{.ID}}">
+      <span class="dplus" aria-hidden="true">+</span><b>Add the first dish</b><span class="muted small1">to {{pick "en" .NameBn .NameEn}}</span></a>{{end}}
   </div>
 </section>
 {{end}}
+<div class="panel empty-state nomatch" id="nomatch">{{template "oi_search"}}<b>No dish matches</b><span>Try part of the name, in Bangla or English.</span></div>
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_item"}}{{template "shead" .}}
-<p><a href="/owner/menu">← Menu</a></p>
-<h1>{{pick "en" .It.NameBn .It.NameEn}}</h1>
-<form method="post" action="/owner/items/{{.It.ID}}" enctype="multipart/form-data" class="card form">
-  <label>Category <select name="category_id">{{range .Cats}}<option value="{{.ID}}"{{if eq .ID $.It.CatID}} selected{{end}}>{{pick "en" .NameBn .NameEn}}</option>{{end}}</select></label>
-  <label>Name in Bangla <input name="name_bn" value="{{.It.NameBn}}" maxlength="80"></label>
-  <label>Name in English <input name="name_en" value="{{.It.NameEn}}" maxlength="80"></label>
-  <label>Short description in Bangla <textarea name="desc_bn" rows="2" maxlength="300">{{.It.DescBn}}</textarea></label>
-  <label>Short description in English <textarea name="desc_en" rows="2" maxlength="300">{{.It.DescEn}}</textarea></label>
-  <p class="muted">One or two lines: what it is, the portion, what it comes with. Guests see the start of it on the menu and all of it when they tap the dish.</p>
-  <label>Price (taka) <input name="price" type="number" step="0.01" min="0" value="{{taka .It.Price}}" required></label>
-  <label>Minutes to prepare <input name="prep_minutes" type="number" min="1" max="240" value="{{.It.Prep}}"></label>
-  <fieldset class="tagpick">
-    <legend>Tags guests see</legend>
-    <label class="choice"><input type="checkbox" name="tag_chef" value="1"{{if hasTag .It.Tags "chef"}} checked{{end}}> Chef's pick</label>
-    <label class="choice"><input type="checkbox" name="tag_new" value="1"{{if hasTag .It.Tags "new"}} checked{{end}}> New</label>
-    <label class="choice"><input type="checkbox" name="tag_veg" value="1"{{if hasTag .It.Tags "veg"}} checked{{end}}> Vegetarian</label>
-    <label>Spice level <select name="spice">
-      <option value="">Not spicy (no tag)</option>
-      <option value="spicy1"{{if hasTag .It.Tags "spicy1"}} selected{{end}}>Mild</option>
-      <option value="spicy2"{{if hasTag .It.Tags "spicy2"}} selected{{end}}>Spicy</option>
-      <option value="spicy3"{{if hasTag .It.Tags "spicy3"}} selected{{end}}>Very spicy</option></select></label>
-    <p class="muted">"Popular" is added by itself to your three best sellers of the last 30 days.</p>
-  </fieldset>
-  <label class="choice"><input type="checkbox" name="featured" value="1"{{if .It.Featured}} checked{{end}}> Featured: show it in the "Recommended" row at the top of the menu and first in its category</label>
-  {{if .It.Photo}}<img class="preview" src="/uploads/{{small .It.Photo}}" alt="">{{end}}
-  <label>Replace photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-  <p class="muted">Photos are resized for phones when you upload them.</p>
-  <button class="btn big">Save</button>
-</form>
-<section class="card" id="options">
-  <h2>Options</h2>
-  <p class="muted">Put choices in a group when a rule applies, for example "Size: choose 1" (required) or "Toppings: up to 3". Options without a group are free extras: guests may tick any of them, or none.</p>
-  {{range .AllGroups}}{{$g := .}}
-  <div class="ogcard">
-    <div class="lrow"><span class="grow"><b>{{.Name}}</b> <span class="muted">· {{if eq .Max 1}}{{if ge .Min 1}}required, choose 1{{else}}optional, at most 1{{end}}{{else if gt .Max 1}}optional, up to {{.Max}}{{else}}optional, any number{{end}}</span></span>
-      <form method="post" action="/owner/groups/{{.ID}}/delete" data-confirm="Remove the group “{{.Name}}”? Its options stay on the dish as free extras."><button class="btn sm ghost">Remove group</button></form></div>
-    {{range $.It.Options}}{{if eq .GroupID $g.ID}}
-    <div class="lrow sub"><span class="grow">{{.Name}}</span><span>+{{money .Extra}}</span>
-      <form method="post" action="/owner/options/{{.ID}}/delete"><button class="btn sm ghost">Remove</button></form></div>
-    {{end}}{{end}}
+{{$cen := ""}}{{$cbn := ""}}{{$cat := ""}}{{range .Cats}}{{if eq .ID $.It.CatID}}{{$cen = .NameEn}}{{$cbn = .NameBn}}{{$cat = pick "en" .NameBn .NameEn}}{{end}}{{end}}
+<a class="crumb" href="/owner/menu#cat-{{.It.CatID}}">{{template "oi_back"}}Menu</a>
+<div class="pagehead">
+  <div><h1>{{pick "en" .It.NameBn .It.NameEn}}</h1><p class="sub">{{.It.NameBn}}{{if $cat}} · {{$cat}}{{end}}</p></div>
+</div>
+{{if .Saved}}<p class="okmsg">Saved. Guests see the change on their next refresh.</p>{{end}}
+<div class="editgrid">
+  <div>
+    <form method="post" action="/owner/items/{{.It.ID}}" enctype="multipart/form-data" id="itemform">
+      <section class="panel">
+        <div class="panel-h"><div><h2>Name and description</h2><p>Guests see the start of the description on the menu and all of it when they tap the dish.</p></div></div>
+        <div class="panel-b fgrid">
+          <label class="full">Category <select name="category_id">{{range .Cats}}<option value="{{.ID}}"{{if eq .ID $.It.CatID}} selected{{end}}>{{pick "en" .NameBn .NameEn}}</option>{{end}}</select></label>
+          <label>Name in Bangla <input name="name_bn" value="{{.It.NameBn}}" maxlength="80"></label>
+          <label>Name in English <input name="name_en" value="{{.It.NameEn}}" maxlength="80"></label>
+          <label>Short description in Bangla <textarea name="desc_bn" rows="3" maxlength="300">{{.It.DescBn}}</textarea></label>
+          <label>Short description in English <textarea name="desc_en" rows="3" maxlength="300">{{.It.DescEn}}</textarea></label>
+          <span class="hint full">One or two lines: what it is, the portion, what it comes with.</span>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><div><h2>Price and time</h2><p>The time sets the ready time guests see after the kitchen accepts.</p></div></div>
+        <div class="panel-b fgrid">
+          <label>Price <span class="affix"><input name="price" type="number" step="0.01" min="0" value="{{taka .It.Price}}" required><i>taka</i></span></label>
+          <label>Time to prepare <span class="affix"><input name="prep_minutes" type="number" min="1" max="240" value="{{.It.Prep}}"><i>min</i></span></label>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><div><h2>Tags guests see</h2><p>"Popular" is added by itself to your three best sellers of the last 30 days.</p></div></div>
+        <div class="panel-b">
+          <div class="tiles">
+            <label class="tile"><input type="checkbox" name="tag_chef" value="1"{{if hasTag .It.Tags "chef"}} checked{{end}}><span><b>Chef's pick</b><span class="hint">A dish you are proud of.</span></span></label>
+            <label class="tile"><input type="checkbox" name="tag_new" value="1"{{if hasTag .It.Tags "new"}} checked{{end}}><span><b>New</b><span class="hint">Just added to the menu.</span></span></label>
+            <label class="tile"><input type="checkbox" name="tag_veg" value="1"{{if hasTag .It.Tags "veg"}} checked{{end}}><span><b>Vegetarian</b><span class="hint">No meat or fish.</span></span></label>
+          </div>
+          <label>Spice level <select name="spice">
+            <option value="">Not spicy (no tag)</option>
+            <option value="spicy1"{{if hasTag .It.Tags "spicy1"}} selected{{end}}>Mild</option>
+            <option value="spicy2"{{if hasTag .It.Tags "spicy2"}} selected{{end}}>Spicy</option>
+            <option value="spicy3"{{if hasTag .It.Tags "spicy3"}} selected{{end}}>Very spicy</option></select></label>
+          <label class="switch"><span><b>Featured</b><span class="hint">Shown in the "Recommended" row at the top of the menu and first in its category.</span></span><input type="checkbox" name="featured" value="1"{{if .It.Featured}} checked{{end}}></label>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><div><h2>Photo</h2><p>A clear photo sells the dish. It is resized for phones when you upload it.</p></div></div>
+        <div class="panel-b">
+          <label class="drop">{{if .It.Photo}}<img class="preview" src="/uploads/{{small .It.Photo}}" alt="" style="width:72px;height:54px;object-fit:cover">{{else}}<span class="phic">{{template "oi_photo"}}</span>{{end}}
+            <span class="grow">{{if .It.Photo}}Replace photo{{else}}Add a photo{{end}} <span class="hint">JPEG, PNG or WebP, up to 5 MB.</span>
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></span></label>
+        </div>
+      </section>
+      <div class="savebar"><span>Changes show on the guest menu at once.</span><button class="btn">Save dish</button></div>
+    </form>
+
+    <section class="panel" id="options">
+      <div class="panel-h"><div><h2>Options</h2><p>Put choices in a group when a rule applies, for example "Size: choose 1" or "Toppings: up to 3". Options without a group are free extras: guests may tick any of them, or none.</p></div></div>
+      <div class="panel-b">
+        {{range .AllGroups}}{{$g := .}}
+        <div class="ogcard">
+          <div class="lrow"><span class="grow"><b>{{.Name}}</b> <span class="muted">· {{if eq .Max 1}}{{if ge .Min 1}}required, choose 1{{else}}optional, at most 1{{end}}{{else if gt .Max 1}}optional, up to {{.Max}}{{else}}optional, any number{{end}}</span></span>
+            <form method="post" action="/owner/groups/{{.ID}}/delete" data-confirm="Remove the group “{{.Name}}”? Its options stay on the dish as free extras."><button class="btn sm ghost">Remove group</button></form></div>
+          {{range $.It.Options}}{{if eq .GroupID $g.ID}}
+          <div class="lrow sub"><span class="grow">{{.Name}}</span><span>+{{money .Extra}}</span>
+            <form method="post" action="/owner/options/{{.ID}}/delete"><button class="btn sm ghost">Remove</button></form></div>
+          {{end}}{{end}}
+        </div>
+        {{end}}
+        {{$free := false}}{{range .It.Options}}{{if eq .GroupID 0}}{{$free = true}}{{end}}{{end}}
+        {{if $free}}
+        <div class="ogcard">
+          <div class="lrow"><span class="grow"><b>Free extras</b> <span class="muted">· optional, any number</span></span></div>
+          {{range .It.Options}}{{if eq .GroupID 0}}
+          <div class="lrow sub"><span class="grow">{{.Name}}</span><span>+{{money .Extra}}</span>
+            <form method="post" action="/owner/options/{{.ID}}/delete"><button class="btn sm ghost">Remove</button></form></div>
+          {{end}}{{end}}
+        </div>
+        {{end}}
+        {{if not .It.Options}}{{if not .AllGroups}}<p class="muted">No options yet. Most dishes need none.</p>{{end}}{{end}}
+        <div class="optadd">
+          <form method="post" action="/owner/items/{{.It.ID}}/options">
+            <h3>Add an option</h3>
+            <label>Option name <input name="name" required maxlength="40" placeholder="Large"></label>
+            <label>Extra price <span class="affix"><input name="extra" type="number" step="0.01" min="0" value="0"><i>taka</i></span></label>
+            <label>Group <select name="group_id"><option value="0">Free extra (no group)</option>{{range .AllGroups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+            <button class="btn sm">Add option</button>
+          </form>
+          <form method="post" action="/owner/items/{{.It.ID}}/groups">
+            <h3>Add a group</h3>
+            <label>Group name <input name="name" required maxlength="40" placeholder="Size"></label>
+            <label>Rule <select name="rule">
+              <option value="one">Required: choose exactly 1</option>
+              <option value="upto">Optional: choose up to …</option>
+              <option value="any">Optional: any number</option></select></label>
+            <label>Up to how many (for "up to") <input name="max" type="number" min="1" max="20" value="3"></label>
+            <button class="btn sm">Add group</button>
+          </form>
+        </div>
+      </div>
+    </section>
   </div>
-  {{end}}
-  {{$free := false}}{{range .It.Options}}{{if eq .GroupID 0}}{{$free = true}}{{end}}{{end}}
-  {{if $free}}
-  <div class="ogcard">
-    <div class="lrow"><span class="grow"><b>Free extras</b> <span class="muted">· optional, any number</span></span></div>
-    {{range .It.Options}}{{if eq .GroupID 0}}
-    <div class="lrow sub"><span class="grow">{{.Name}}</span><span>+{{money .Extra}}</span>
-      <form method="post" action="/owner/options/{{.ID}}/delete"><button class="btn sm ghost">Remove</button></form></div>
-    {{end}}{{end}}
-  </div>
-  {{end}}
-  <form method="post" action="/owner/items/{{.It.ID}}/options" class="form rowform">
-    <h3>Add an option</h3>
-    <label>Option name <input name="name" required maxlength="40" placeholder="Large"></label>
-    <label>Extra price (taka) <input name="extra" type="number" step="0.01" min="0" value="0"></label>
-    <label>Group <select name="group_id"><option value="0">Free extra (no group)</option>{{range .AllGroups}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
-    <button class="btn">Add option</button>
-  </form>
-  <form method="post" action="/owner/items/{{.It.ID}}/groups" class="form rowform">
-    <h3>Add a group</h3>
-    <label>Group name <input name="name" required maxlength="40" placeholder="Size"></label>
-    <label>Rule <select name="rule">
-      <option value="one">Required: choose exactly 1</option>
-      <option value="upto">Optional: choose up to …</option>
-      <option value="any">Optional: any number</option></select></label>
-    <label>Up to how many (for "up to") <input name="max" type="number" min="1" max="20" value="3"></label>
-    <button class="btn">Add group</button>
-  </form>
-</section>
-<form method="post" action="/owner/items/{{.It.ID}}/delete" data-confirm="Delete this dish from the menu?">
-  <button class="btn ghost">Delete dish</button>
-</form>
+
+  <aside class="editside" aria-label="How guests see it">
+    <div>
+      <p class="pvlabel">On the menu</p>
+      {{template "dishcard" (dict "It" .It "C" (dict "NameEn" $cen "NameBn" $cbn) "Link" false)}}
+    </div>
+    <form class="danger" method="post" action="/owner/items/{{.It.ID}}/delete" data-confirm="Delete this dish from the menu?">
+      <p>Not selling it any more? To hide it for today only, use Sold out instead.</p>
+      <button class="btn sm">Delete dish</button>
+    </form>
+  </aside>
+</div>
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_tables"}}{{template "shead" .}}
@@ -247,74 +327,107 @@
 </div>
 </body></html>{{end}}
 
+{{/* roledesc: one line on what a role can do, for the role picker and the role guide. */}}
+{{define "roledesc"}}{{if eq . "manager"}}Runs this branch like the owner, except VAT, service charge, other branches and managers.{{else if eq . "kitchen"}}Accepts orders, marks them ready, sold-out list.{{else if eq . "waiter"}}Takes orders, marks them served, answers calls, sold-out list.{{else if eq . "cashier"}}Counter, takes payment, closing report.{{end}}{{end}}
+
 {{define "owner_staff"}}{{template "shead" .}}
-<h1>Staff</h1>
-{{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
+<div class="pagehead">
+  <div><h1>Staff</h1><p class="sub">Everyone who works at {{.Staff.R.DisplayName}}. Each person logs in with their phone number and sees only their own screens.</p></div>
+  <div class="acts"><a class="btn" href="#addstaff" data-open="#addstaff">{{template "oi_plus"}}Add a staff member</a></div>
+</div>
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 {{if .OK}}<p class="okmsg">Password changed.</p>{{end}}
-<div class="cgrid">
+<section class="panel">
+  <div class="panel-h"><div><h2>{{len .People}} {{if eq (len .People) 1}}person{{else}}people{{end}}</h2><p>You set each password and can look it up here. Staff can't change it themselves.</p></div></div>
+  <div class="panel-b flush">
   {{range .People}}
-  <div class="card pcard">
-    <span class="avatar" aria-hidden="true">{{initial .Name}}</span>
-    <div class="pbody"><span><b>{{.Name}}</b>{{if eq .ID $.Staff.ID}} <span class="badge">You</span>{{end}}</span>
-      <span class="muted small1">{{.Phone}}</span>
-      <span class="badge role-{{.Role}}">{{.Role}}</span>
-      {{if .Password}}<details class="pwshow"><summary>Show password</summary><code>{{.Password}}</code></details>
-      {{else if .CanManage}}<span class="muted small1">Password not saved here. Set a new one below to see it.</span>{{end}}</div>
-    {{if and (ne .ID $.Staff.ID) .CanManage}}<form method="post" action="/owner/staff/{{.ID}}/delete" data-confirm="Remove {{.Name}}?"><button class="btn sm ghost">Remove</button></form>{{end}}
-    {{if and $.Staff.MultiBranch (ne .Role "owner")}}<details class="pwreset"><summary>Move to another branch</summary>
-      <form method="post" action="/owner/staff/{{.ID}}/move" class="inline" data-confirm="Move {{.Name}}? They are logged out and work in the new branch from their next login.">
-        <select name="branch" aria-label="Branch for {{.Name}}">{{range $.Staff.Branches}}{{if ne .ID $.Staff.R.ID}}<option value="{{.ID}}">{{.Label}}</option>{{end}}{{end}}</select>
-        <button class="btn sm">Move</button></form></details>{{end}}
-    {{if or (and (eq .ID $.Staff.ID) (eq .Role "owner")) .CanManage}}<details class="pwreset"><summary>Reset password</summary>
-      <form method="post" action="/owner/staff/{{.ID}}/password" class="inline">
-        <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-label="New password for {{.Name}}" placeholder="New password">
-        <button class="btn sm">Set</button></form>
-      <span class="muted small1">{{if eq .ID $.Staff.ID}}Your other devices stay logged in.{{else}}{{.Name}} is logged out everywhere and logs in with the new password.{{end}}</span></details>{{end}}
+  <div class="prow">
+    <span class="avatar role-{{.Role}}" aria-hidden="true">{{initial .Name}}</span>
+    <div class="who"><b>{{.Name}}{{if eq .ID $.Staff.ID}} <span class="badge">You</span>{{end}}</b><span>{{.Phone}}</span></div>
+    <span class="rolebadge role-{{.Role}}">{{.Role}}</span>
+    <div class="pacts">{{if and (ne .ID $.Staff.ID) .CanManage}}<form method="post" action="/owner/staff/{{.ID}}/delete" data-confirm="Remove {{.Name}}? They can't log in any more."><button class="btn sm ghost">Remove</button></form>{{end}}</div>
+    <div class="pmore">{{if .Password}}<details class="pwshow"><summary>Show password</summary><code>{{.Password}}</code></details>{{else if .CanManage}}<span class="muted small1">Password not saved here. Set a new one to see it.</span>{{end}}{{if or (and (eq .ID $.Staff.ID) (eq .Role "owner")) .CanManage}}<details><summary>Reset password</summary>
+        <form method="post" action="/owner/staff/{{.ID}}/password" class="inline">
+          <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-label="New password for {{.Name}}" placeholder="New password, 8 or more characters">
+          <button class="btn sm">Set</button></form>
+        <span class="hint">{{if eq .ID $.Staff.ID}}Your other devices stay logged in.{{else}}{{.Name}} is logged out everywhere and logs in with the new password.{{end}}</span></details>{{end}}{{if and $.Staff.MultiBranch (ne .Role "owner")}}<details><summary>Move to another branch</summary>
+        <form method="post" action="/owner/staff/{{.ID}}/move" class="inline" data-confirm="Move {{.Name}}? They are logged out and work in the new branch from their next login.">
+          <select name="branch" aria-label="Branch for {{.Name}}">{{range $.Staff.Branches}}{{if ne .ID $.Staff.R.ID}}<option value="{{.ID}}">{{.Label}}</option>{{end}}{{end}}</select>
+          <button class="btn sm">Move</button></form></details>{{end}}</div>
   </div>
   {{end}}
-</div>
-<form method="post" action="/owner/staff" class="card form rowform">
-  <h2>Add a staff member</h2>
-  <label>Name <input name="name" required maxlength="40"></label>
-  <label>Phone number (their login) <input name="phone" required inputmode="tel"></label>
-  <label>Password (8 or more characters) <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-  <label>Role <select name="role">{{range .Staff.GivableRoles}}<option value="{{.}}">{{title .}}</option>{{end}}</select></label>
-  <button class="btn">Add</button>
-</form>
-<p class="muted">You set each staff member's password, and you can look it up here. Staff can't change it themselves. Each role sees only its own screens. <b>Kitchen</b>: accepts orders, marks them ready, sold-out list. <b>Waiter</b>: takes orders, marks them served, answers calls, sold-out list. <b>Cashier</b>: counter, takes payment, closing report. <b>Manager</b>: runs this branch like the owner (menu, tables, staff, bills, discounts, reports), but can't change VAT or service charge, other branches, or managers. Only the owner and managers remove items from a bill, close a bill without payment, and give discounts.</p>
+  </div>
+</section>
+
+<details class="panel" id="addstaff"{{if or .Err (eq (len .People) 1)}} open{{end}}>
+  <summary class="panel-h"><span class="grow"><span class="phic">{{template "si_people"}}</span><span><h2>Add a staff member</h2><p>They log in with this phone number and password.</p></span></span>{{template "oi_chev"}}</summary>
+  <div class="panel-b">
+    <form method="post" action="/owner/staff" class="fgrid">
+      <label>Name <input name="name" required maxlength="40" placeholder="Rafi"></label>
+      <label>Phone number (their login) <input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label class="full">Password <input name="password" type="password" required minlength="8" autocomplete="new-password"><span class="hint">8 or more characters. You can look it up here later.</span></label>
+      <fieldset class="tiles full"><legend>Role</legend>
+        {{range $i, $r := .Staff.GivableRoles}}<label class="tile"><input type="radio" name="role" value="{{$r}}"{{if eq $i 0}} checked{{end}}><span><b>{{title $r}}</b><span class="hint">{{template "roledesc" $r}}</span></span></label>{{end}}
+      </fieldset>
+      <div class="full"><button class="btn">Add staff member</button></div>
+    </form>
+  </div>
+</details>
+
+<section class="panel">
+  <div class="panel-h"><div><h2>Who sees what</h2><p>The server checks each role on every tap, not just what the screen shows. Only the owner and managers remove items from a bill, close a bill without payment, and give discounts.</p></div></div>
+  <div class="panel-b">
+    <div class="roles">
+      {{range $r := words "kitchen" "waiter" "cashier" "manager"}}<div><b><span class="rolebadge role-{{$r}}">{{$r}}</span></b><p>{{template "roledesc" $r}}</p></div>{{end}}
+    </div>
+  </div>
+</section>
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_settings"}}{{template "shead" .}}
-<h1>Settings</h1>
+<div class="pagehead">
+  <div><h1>Settings</h1><p class="sub">How ordering, bills and the kitchen screen work{{if .Staff.MultiBranch}} at {{.Staff.R.DisplayName}}{{end}}.</p></div>
+  <div class="acts"><a class="btn ghost" href="/owner/profile">{{template "si_store"}}Profile and logo</a></div>
+</div>
 {{if .Saved}}<p class="okmsg">Saved.</p>{{end}}
-<section class="card">
-  <div class="lrow wrap"><span class="grow"><b>Ordering network</b><br><span class="muted">{{if .NetCount}}Guests can order only on your Wi-Fi ({{.NetCount}} {{if eq .NetCount 1}}network{{else}}networks{{end}}).{{else}}Guests can order from anywhere.{{end}}</span></span>
-  <a class="btn" href="/owner/networks">Ordering network</a></div>
-  <div class="lrow wrap"><span class="grow"><b>Profile</b><br><span class="muted">Name, logo and colours.</span></span>
-  <a class="btn ghost" href="/owner/profile">Profile</a></div>
-</section>
-<form method="post" action="/owner/settings" class="card form">
-  {{if .Staff.Can "settings.charges"}}
-  <label>VAT % <input name="vat" type="number" step="0.01" min="0" max="100" value="{{.Staff.R.VAT}}"></label>
-  <label>Service charge % <input name="service" type="number" step="0.01" min="0" max="100" value="{{.Staff.R.Service}}"></label>
-  {{else}}<p class="muted">VAT {{pct .Staff.R.VAT}}% · service charge {{pct .Staff.R.Service}}%. Only the owner changes these.</p>{{end}}
-  <label class="choice"><input type="checkbox" name="is_open" value="1"{{if .Staff.R.IsOpen}} checked{{end}}> Open for orders</label>
-  <label class="choice"><input type="checkbox" name="require_accept" value="1"{{if .Staff.R.RequireAccept}} checked{{end}}> Staff must accept each guest order before the kitchen cooks it (recommended: stops fake orders)</label>
-  <h2>Opening hours</h2>
-  <p class="muted">Shown to guests. In the last 30 minutes before the last order time (or the closing time) guests see "The kitchen takes last orders at …". Ordering itself is switched on and off with "Open for orders" above. Leave empty to show nothing.</p>
-  <div class="rowform">
-    <label>Opens at <input name="open_time" type="time" value="{{.Staff.R.OpenTime}}"></label>
-    <label>Closes at <input name="close_time" type="time" value="{{.Staff.R.CloseTime}}"></label>
-    <label>Last order at <input name="last_order" type="time" value="{{.Staff.R.LastOrder}}"></label>
-  </div>
-  <label class="choice"><input type="checkbox" name="orders_in_hours" value="1"{{if .Staff.R.OrdersInHours}} checked{{end}}> Take guest orders only during these hours (from opening to the last order time). Waiters can still order for a table.</label>
-  <h2>Kitchen ticket colours</h2>
-  <p class="muted">A ticket on the kitchen screen turns amber, then red, as an order waits.</p>
-  <div class="rowform">
-    <label>Amber after (minutes) <input name="warn_minutes" type="number" min="1" max="240" value="{{.Staff.R.WarnMinutes}}"></label>
-    <label>Red after (minutes) <input name="late_minutes" type="number" min="2" max="240" value="{{.Staff.R.LateMinutes}}"></label>
-  </div>
-  <button class="btn big">Save</button>
+<form method="post" action="/owner/settings">
+  <section class="panel">
+    <div class="panel-h"><span class="grow"><span class="phic">{{template "oi_power"}}</span><span><h2>Ordering</h2><p>Whether guests can order, and who checks the orders first.</p></span></span></div>
+    <div class="panel-b">
+      <label class="switch"><span><b>Open for orders</b><span class="hint">Guests can order from the table QR. Switch off to pause all guest orders.</span></span><input type="checkbox" name="is_open" value="1"{{if .Staff.R.IsOpen}} checked{{end}}></label>
+      <label class="switch"><span><b>Staff accept each order first</b><span class="hint">The kitchen cooks only what staff accepted. Recommended: it stops fake orders.</span></span><input type="checkbox" name="require_accept" value="1"{{if .Staff.R.RequireAccept}} checked{{end}}></label>
+      <div class="linkrow"><span><b>Ordering network</b><span class="hint">{{if .NetCount}}Guests can order only on your Wi-Fi ({{.NetCount}} {{if eq .NetCount 1}}network{{else}}networks{{end}}).{{else}}Guests can order from anywhere.{{end}}</span></span><a class="btn ghost sm" href="/owner/networks">Change</a></div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><span class="grow"><span class="phic">{{template "oi_coin"}}</span><span><h2>Bills</h2><p>Added to every bill and shown to guests before they order.</p></span></span></div>
+    <div class="panel-b">
+      {{if .Staff.Can "settings.charges"}}<div class="fgrid">
+        <label>VAT <span class="affix"><input name="vat" type="number" step="0.01" min="0" max="100" value="{{.Staff.R.VAT}}"><i>%</i></span></label>
+        <label>Service charge <span class="affix"><input name="service" type="number" step="0.01" min="0" max="100" value="{{.Staff.R.Service}}"><i>%</i></span></label>
+      </div>
+      {{else}}<p class="muted" style="margin:14px 0 0">VAT {{pct .Staff.R.VAT}}% · service charge {{pct .Staff.R.Service}}%. Only the owner changes these.</p>{{end}}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><span class="grow"><span class="phic">{{template "oi_clock"}}</span><span><h2>Opening hours</h2><p>Shown to guests. In the last 30 minutes guests see "The kitchen takes last orders at …". Leave empty to show nothing.</p></span></span></div>
+    <div class="panel-b">
+      <div class="fgrid three">
+        <label>Opens at <input name="open_time" type="time" value="{{.Staff.R.OpenTime}}"></label>
+        <label>Closes at <input name="close_time" type="time" value="{{.Staff.R.CloseTime}}"></label>
+        <label>Last order at <input name="last_order" type="time" value="{{.Staff.R.LastOrder}}"></label>
+      </div>
+      <label class="switch"><span><b>Take guest orders only in these hours</b><span class="hint">From opening to the last order time. Waiters can still order for a table.</span></span><input type="checkbox" name="orders_in_hours" value="1"{{if .Staff.R.OrdersInHours}} checked{{end}}></label>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><span class="grow"><span class="phic">{{template "si_kitchen"}}</span><span><h2>Kitchen screen</h2><p>A ticket turns amber, then red, as an order waits.</p></span></span></div>
+    <div class="panel-b fgrid">
+      <label><span class="dotlabel" style="--c:#f59e0b">Amber after</span> <span class="affix"><input name="warn_minutes" type="number" min="1" max="240" value="{{.Staff.R.WarnMinutes}}"><i>min</i></span></label>
+      <label><span class="dotlabel" style="--c:#dc2626">Red after</span> <span class="affix"><input name="late_minutes" type="number" min="2" max="240" value="{{.Staff.R.LateMinutes}}"><i>min</i></span></label>
+    </div>
+  </section>
+  <div class="savebar"><span>Changes apply at once to guests and staff.</span><button class="btn">Save settings</button></div>
 </form>
 {{template "sfoot" .}}{{end}}
 
@@ -360,55 +473,66 @@
 
 {{define "owner_profile"}}{{template "shead" .}}
 {{$f := .F}}{{$r := .F.P}}
-<div class="pagehead"><h1>{{if eq $f.Action "/owner/business"}}Business profile{{else if .Staff.MultiBranch}}Branch profile · {{.Staff.R.BranchName}}{{else}}Restaurant profile{{end}}</h1>
-  {{if $f.Details}}<a class="btn ghost sm" href="/owner/tables">See it on a table →</a>{{end}}</div>
-{{if eq $f.Action "/owner/business"}}<p class="muted">The name, logo, colour and tagline of every branch. A branch can use its own instead: open it and go to Profile.</p>
-{{else if $f.Brand}}<p class="muted">Guests see this logo and colour on every screen after they scan the table QR, and so do your staff screens and the printed QR cards.</p>{{end}}
+<div class="pagehead">
+  <div><h1>{{if eq $f.Action "/owner/business"}}Business profile{{else if .Staff.MultiBranch}}Branch profile · {{.Staff.R.BranchName}}{{else}}Restaurant profile{{end}}</h1>
+    <p class="sub">{{if eq $f.Action "/owner/business"}}The name, logo, colour and tagline of every branch. A branch can use its own instead: open it and go to Profile.{{else if $f.Brand}}Guests see this logo and colour on every screen after they scan the table QR, and so do your staff screens and the printed QR cards.{{else}}The branch's address, phone and the details printed on bills.{{end}}</p></div>
+  {{if $f.Details}}<div class="acts"><a class="btn ghost" href="/owner/tables">See it on a table →</a></div>{{end}}
+</div>
 {{if .Saved}}<p class="okmsg">Saved. Guests see the new look on their next refresh.</p>{{end}}
-{{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 <div class="profile">
   <div>
-    <form method="post" action="{{$f.Action}}" enctype="multipart/form-data" class="card form" id="pform">
+    <form method="post" action="{{$f.Action}}" enctype="multipart/form-data" id="pform">
       {{if $f.Override}}
-      <label class="choice"><input type="checkbox" name="use_business" value="1" id="usebiz"{{if $f.UsesBusiness}} checked{{end}}> Use the business's logo, colour and tagline (<a href="/owner/business">Business profile</a>)</label>
-      {{end}}
-      {{if $f.Brand}}<div id="brandpart">
-      <h2>Logo</h2>
-      <div class="logoedit">
-        <span class="logobox" id="logobox">{{if $r.Logo}}<img src="/uploads/{{$r.Logo}}" alt="Current logo">{{else}}<span>{{initial $r.Name}}</span>{{end}}</span>
-        <label class="upload">Upload a logo
-          <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" id="logofile">
-          <span class="muted">Square works best. JPEG, PNG or WebP, up to 5 MB.</span></label>
-      </div>
-      </div>{{end}}
-      <h2>Details</h2>
-      {{if $f.Name}}<label>{{if eq $f.Action "/owner/business"}}Business name{{else}}Restaurant name{{end}} <input name="name" value="{{$r.Name}}" required maxlength="60" id="pname"></label>{{end}}
-      {{if $f.Brand}}<label>Tagline <span class="muted">(shown to guests under your logo)</span>
-        <input name="tagline" value="{{$r.Tagline}}" maxlength="80" placeholder="Old Dhaka kacchi since 1998" id="ptag"></label>{{end}}
-      {{if $f.Details}}
-      <div class="two">
-        <label>Address <input name="address" value="{{$r.Address}}" maxlength="120" placeholder="House 12, Road 5, Dhanmondi"></label>
-        <label>Phone <input name="phone" value="{{$r.Phone}}" maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-        <label>VAT registration number, BIN (optional) <input name="bin" value="{{$r.BIN}}" maxlength="30" placeholder="000123456-0101"><small class="muted">Printed on bills and receipts.</small></label>
-        <label>Google review link (optional) <input name="review_url" value="{{$r.ReviewURL}}" maxlength="300" inputmode="url" placeholder="https://g.page/r/…/review"></label>
-        <span class="muted small1">Guests who give 4 or 5 stars are asked to rate you on Google too.</span>
-      </div>
+      <section class="panel"><div class="panel-b">
+        <label class="switch"><span><b>Use the business's look</b><span class="hint">The logo, colour and tagline from the <a href="/owner/business">Business profile</a>.</span></span><input type="checkbox" name="use_business" value="1" id="usebiz"{{if $f.UsesBusiness}} checked{{end}}></label>
+      </div></section>
       {{end}}
       {{if $f.Brand}}
-      <h2>Brand colour</h2>
-      <p class="muted">Used for buttons, links and selected items. Pages stay white.</p>
-      {{$custom := true}}{{range .Swatches}}{{if eq .Hex $r.Color}}{{$custom = false}}{{end}}{{end}}
-      <div class="swatches">
-        {{range .Swatches}}
-        <label class="sw" title="{{.Name}}"><input type="radio" name="color" value="{{.Hex}}"{{if eq .Hex $r.Color}} checked{{end}}>
-          <i style="background: {{.Hex}}"></i><span>{{.Name}}</span></label>
-        {{end}}
-        <label class="sw" title="Your own colour"><input type="radio" name="color" value="custom" id="pcustom"{{if $custom}} checked{{end}}>
-          <input type="color" name="custom_color" value="{{$r.Color}}" id="pcolor" aria-label="Pick your own colour"><span>Your own</span></label>
-      </div>
-      <p class="warn" id="tooLight" hidden>This colour is too light: white text on it would be hard to read. Pick a darker shade.</p>
+      <section class="panel" id="brandpart">
+        <div class="panel-h"><div><h2>Logo</h2><p>Square works best. It also becomes the browser-tab icon on your staff and guest pages.</p></div></div>
+        <div class="panel-b">
+          <div class="logoedit" style="margin-top:16px">
+            <span class="logobox" id="logobox">{{if $r.Logo}}<img src="/uploads/{{$r.Logo}}" alt="Current logo">{{else}}<span>{{initial $r.Name}}</span>{{end}}</span>
+            <label class="drop upload"><span class="phic">{{template "oi_photo"}}</span><span class="grow">{{if $r.Logo}}Replace the logo{{else}}Upload a logo{{end}} <span class="hint">JPEG, PNG or WebP, up to 5 MB.</span>
+              <input name="logo" type="file" accept="image/jpeg,image/png,image/webp" id="logofile"></span></label>
+          </div>
+        </div>
+      </section>
+      {{end}}
+      <section class="panel">
+        <div class="panel-h"><div><h2>Details</h2><p>{{if $f.Details}}Your address and phone show on the guest menu; the BIN is printed on bills and receipts.{{else}}How guests and staff see your name.{{end}}</p></div></div>
+        <div class="panel-b">
+          {{if $f.Name}}<label>{{if eq $f.Action "/owner/business"}}Business name{{else}}Restaurant name{{end}} <input name="name" value="{{$r.Name}}" required maxlength="60" id="pname"></label>{{end}}
+          {{if $f.Brand}}<label>Tagline <input name="tagline" value="{{$r.Tagline}}" maxlength="80" placeholder="Old Dhaka kacchi since 1998" id="ptag"><span class="hint">Shown to guests under your logo.</span></label>{{end}}
+          {{if $f.Details}}
+          <div class="fgrid">
+            <label>Address <input name="address" value="{{$r.Address}}" maxlength="120" placeholder="House 12, Road 5, Dhanmondi"></label>
+            <label>Phone <input name="phone" value="{{$r.Phone}}" maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+            <label>VAT registration number, BIN <input name="bin" value="{{$r.BIN}}" maxlength="30" placeholder="000123456-0101"><span class="hint">Optional. Printed on bills and receipts.</span></label>
+            <label>Google review link <input name="review_url" value="{{$r.ReviewURL}}" maxlength="300" inputmode="url" placeholder="https://g.page/r/…/review"><span class="hint">Optional. Guests who give 4 or 5 stars are asked to rate you on Google too.</span></label>
+          </div>
+          {{end}}
+        </div>
+      </section>
+      {{if $f.Brand}}
+      <section class="panel" id="colourpart">
+        <div class="panel-h"><div><h2>Brand colour</h2><p>Used for buttons, links and selected items. Pages stay light.</p></div></div>
+        <div class="panel-b">
+          {{$custom := true}}{{range .Swatches}}{{if eq .Hex $r.Color}}{{$custom = false}}{{end}}{{end}}
+          <div class="swatches">
+            {{range .Swatches}}
+            <label class="sw" title="{{.Name}}"><input type="radio" name="color" value="{{.Hex}}"{{if eq .Hex $r.Color}} checked{{end}}>
+              <i style="background: {{.Hex}}"></i><span>{{.Name}}</span></label>
+            {{end}}
+            <label class="sw" title="Your own colour"><input type="radio" name="color" value="custom" id="pcustom"{{if $custom}} checked{{end}}>
+              <input type="color" name="custom_color" value="{{$r.Color}}" id="pcolor" aria-label="Pick your own colour"><span>Your own</span></label>
+          </div>
+          <p class="warn" id="tooLight" hidden>This colour is too light: white text on it would be hard to read. Pick a darker shade.</p>
+        </div>
+      </section>
       {{else}}<p class="muted">The logo, colour and tagline are set by the owner.</p>{{end}}
-      <button class="btn big">Save profile</button>
+      <div class="savebar"><span>Guests see the change on their next refresh.</span><button class="btn">Save profile</button></div>
     </form>
     {{if and $f.Brand $r.Logo (not (and $f.Override $f.UsesBusiness))}}
     <form method="post" action="{{$f.Action}}/logo/delete" data-confirm="Remove the logo? Guests will see {{if $f.Override}}the business's logo{{else}}the first letter of your name{{end}} instead.">
@@ -438,7 +562,7 @@
   var usebiz = document.getElementById('usebiz');
   if (usebiz) {
     var part = function () { document.getElementById('brandpart').hidden = usebiz.checked;
-      document.querySelector('.swatches').hidden = usebiz.checked; };
+      document.getElementById('colourpart').hidden = usebiz.checked; };
     usebiz.addEventListener('change', part); part();
   }
   var picker = document.getElementById('pcolor'), custom = document.getElementById('pcustom');
@@ -551,12 +675,29 @@
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_activity"}}{{template "shead" .}}
-<h1>Activity log</h1>
-<p class="muted">Who changed prices, removed items, took payments, closed bills without payment, and changed staff or charges. The latest 300 entries.</p>
-<div class="list">
-{{range .Rows}}<div class="lrow wrap"><span class="muted act-at">{{.At}}</span>{{if $.Staff.AllBranches}}<span class="badge">{{.Branch}}</span>{{end}}<b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
-{{else}}<div class="lrow"><span class="muted">Nothing recorded yet.</span></div>{{end}}
+<div class="pagehead">
+  <div><h1>Activity log</h1><p class="sub">Who changed prices, removed items, took payments, closed bills without payment, and changed staff or charges.</p></div>
 </div>
+<section class="panel">
+  <form method="get" action="/owner/activity" class="filters">
+    <nav class="chips" aria-label="Period">{{range .Ranges}}<a href="/owner/activity{{if .From}}?from={{.From}}&amp;to={{.To}}{{end}}"{{if .On}} class="on" aria-current="page"{{end}}>{{.Label}}</a>{{end}}</nav>
+    <label>From <input type="date" name="from" value="{{.From}}" max="{{.Today}}"></label>
+    <label>To <input type="date" name="to" value="{{.To}}" max="{{.Today}}"></label>
+    <button class="btn">Show</button>
+    {{if .Filtered}}<a class="btn ghost" href="/owner/activity">Clear</a>{{end}}
+  </form>
+</section>
+{{if .Total}}<p class="logsum">{{if gt .Total .Shown}}Showing the latest {{.Shown}} of {{.Total}} entries{{else}}{{.Total}} {{if eq .Total 1}}entry{{else}}entries{{end}}{{end}}{{if .Filtered}} in this period{{end}}.{{if gt .Total .Shown}} Pick fewer days to see the older ones.{{end}}</p>{{end}}
+<section class="panel">
+  <div class="panel-b flush">
+  {{range .Days}}
+    <h2 class="logday">{{.Label}}</h2>
+    {{range .Rows}}<div class="logrow"><time>{{.Time}}</time><span class="tone tone-{{.Tone}}">{{.Action}}</span><span class="detail">{{if $.Staff.AllBranches}}<span class="badge">{{.Branch}}</span>{{end}}{{.Detail}}</span><span class="who">{{.Who}}</span></div>{{end}}
+  {{else}}
+    <div class="empty-state">{{template "si_menu_book"}}<b>{{if .Filtered}}Nothing recorded in this period{{else}}Nothing recorded yet{{end}}</b><span>{{if .Filtered}}Try other days, or <a href="/owner/activity">see everything</a>.{{else}}Payments, discounts and changes to prices or staff appear here as they happen.{{end}}</span></div>
+  {{end}}
+  </div>
+</section>
 {{template "sfoot" .}}{{end}}
 
 {{define "pick_branch"}}{{template "shead" .}}
@@ -574,35 +715,48 @@
 {{template "sfoot" .}}{{end}}
 
 {{define "owner_branches"}}{{template "shead" .}}
-<div class="pagehead"><h1>Branches</h1><span class="muted">{{if .Max}}{{.InUse}} of {{.Max}} in use{{else}}{{.InUse}} in use, no limit{{end}}</span></div>
+<div class="pagehead">
+  <div><h1>Branches</h1><p class="sub">{{if .Max}}{{.InUse}} of {{.Max}} in use.{{else}}{{.InUse}} in use, no limit.{{end}} Each branch has its own menu, tables, staff and invoice numbers.</p></div>
+  <div class="acts"><a class="btn" href="#addbranch" data-open="#addbranch">{{template "oi_plus"}}Add a branch</a></div>
+</div>
 {{template "planline" .}}
-{{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 {{if eq .Done "added"}}<p class="okmsg">Branch added. Pick it in “Working in” to add its tables and staff.</p>
 {{else if eq .Done "saved"}}<p class="okmsg">Saved.</p>
 {{else if eq .Done "closed"}}<p class="okmsg">Branch closed for now. Guests there see “Temporarily closed”.</p>
 {{else if eq .Done "archived"}}<p class="okmsg">Branch archived. Its staff are logged out and its QR codes no longer work.</p>
 {{else if eq .Done "active"}}<p class="okmsg">Branch open again.</p>{{end}}
-<div class="cgrid">
-  {{range .Rows}}
-  <div class="card pcard{{if eq .Status "archived"}} off{{end}}">
-    <div class="pbody">
-      <span><b>{{if .BranchName}}{{.BranchName}}{{else}}{{$.Staff.R.BusinessName}}{{end}}</b>{{if .Code}} <span class="badge">{{.Code}}</span>{{end}}
-        {{if eq .Status "closed"}} <span class="badge">Closed for now</span>{{else if eq .Status "archived"}} <span class="badge">Archived</span>{{end}}
-        {{if and (eq .ID $.Staff.R.ID) (not $.Staff.AllBranches)}} <span class="badge">Working in</span>{{end}}</span>
-      {{if not .BranchName}}<span class="muted small1">No branch name yet. Give it one so guests and staff can tell your branches apart.</span>{{end}}
-      {{if or .Address .Phone}}<span class="muted small1">{{.Address}}{{if and .Address .Phone}} · {{end}}{{.Phone}}</span>{{end}}
-      <span class="small1">Today {{money .Sales}} · {{.Tables}} tables · {{.People}} staff</span>
+<div class="bgrid">
+  {{range .Rows}}{{$name := .BranchName}}{{if not $name}}{{$name = $.Staff.R.BusinessName}}{{end}}
+  <article class="card bcard{{if eq .Status "archived"}} off{{end}}">
+    <div class="bcard-h">
+      <span class="mark" aria-hidden="true">{{initial $name}}</span>
+      <div class="grow">
+        <h3>{{$name}}</h3>
+        <div class="badges">
+          {{if eq .Status "closed"}}<span class="pill amber">Closed for now</span>{{else if eq .Status "archived"}}<span class="pill off">Archived</span>{{else}}<span class="pill">Open</span>{{end}}
+          {{if .Code}}<span class="badge" title="Invoice code">{{.Code}}</span>{{end}}
+          {{if and (eq .ID $.Staff.R.ID) (not $.Staff.AllBranches)}}<span class="badge hot">Working in</span>{{end}}
+        </div>
+      </div>
     </div>
-    <details class="pwreset"><summary>Edit</summary>
-      <form method="post" action="/owner/branches/{{.ID}}" class="form">
-        <label>Branch name <input name="branch_name" value="{{.BranchName}}" maxlength="40" placeholder="e.g. Gulshan"></label>
-        <label>Invoice code (up to 6 letters) <input name="code" value="{{.Code}}" maxlength="6" placeholder="e.g. GUL" autocapitalize="characters"></label>
-        <label>Address <input name="address" value="{{.Address}}" maxlength="120"></label>
-        <label>Phone <input name="phone" value="{{.Phone}}" maxlength="20" inputmode="tel"></label>
-        <button class="btn sm">Save</button>
-      </form>
-    </details>
-    <div class="qracts">
+    {{if not .BranchName}}<p class="bline">No branch name yet. Give it one so guests and staff can tell your branches apart.</p>{{end}}
+    {{if or .Address .Phone}}<p class="bline">{{.Address}}{{if and .Address .Phone}} · {{end}}{{.Phone}}</p>{{end}}
+    <div class="bstats">
+      <div><span>Sales today</span><b>{{money .Sales}}</b></div>
+      <div><span>Tables</span><b>{{.Tables}}</b></div>
+      <div><span>Staff</span><b>{{.People}}</b></div>
+    </div>
+    <div class="bcard-f">
+      <details><summary class="btn sm ghost">Edit details</summary>
+        <form method="post" action="/owner/branches/{{.ID}}" class="fgrid">
+          <label>Branch name <input name="branch_name" value="{{.BranchName}}" maxlength="40" placeholder="e.g. Gulshan"></label>
+          <label>Invoice code <input name="code" value="{{.Code}}" maxlength="6" placeholder="e.g. GUL" autocapitalize="characters"><span class="hint">Up to 6 letters.</span></label>
+          <label>Address <input name="address" value="{{.Address}}" maxlength="120"></label>
+          <label>Phone <input name="phone" value="{{.Phone}}" maxlength="20" inputmode="tel"></label>
+          <div class="full"><button class="btn sm">Save</button></div>
+        </form>
+      </details>
       {{if eq .Status "active"}}
         <form method="post" action="/owner/branches/{{.ID}}/status" data-confirm="Close this branch for now? Guests can't order there until you open it again."><input type="hidden" name="status" value="closed"><button class="btn sm ghost">Close for now</button></form>
       {{else}}
@@ -612,25 +766,30 @@
         <form method="post" action="/owner/branches/{{.ID}}/status" data-confirm="Archive this branch? Its staff can't log in and its QR codes stop working. Its sales stay in your reports, and you can bring it back."><input type="hidden" name="status" value="archived"><button class="btn sm ghost">Archive</button></form>
       {{end}}
     </div>
-  </div>
+  </article>
   {{end}}
 </div>
-<form method="post" action="/owner/branches" class="card form rowform">
-  <h2>Add a branch</h2>
-  <label>Branch name <input name="branch_name" required maxlength="40" placeholder="e.g. Gulshan"></label>
-  <label>Invoice code (up to 6 letters) <input name="code" maxlength="6" placeholder="e.g. GUL" autocapitalize="characters"></label>
-  <label>Address <input name="address" maxlength="120"></label>
-  <label>Phone <input name="phone" maxlength="20" inputmode="tel"></label>
-  <label>Copy from <select name="from"><option value="0">Nothing, start empty</option>
-    {{range .Staff.Branches}}<option value="{{.ID}}"{{if eq .ID $.Staff.R.ID}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
-  <fieldset class="checks"><legend>What to copy</legend>
-    <label><input type="checkbox" name="copy_menu" value="1" checked> Menu: categories, dishes, prices, photos and options</label>
-    <label><input type="checkbox" name="copy_settings" value="1" checked> Settings: VAT, service charge, hours, ticket colours, accept rule</label>
-    <label><input type="checkbox" name="copy_brand" value="1" checked> Logo, colour and tagline</label>
-  </fieldset>
-  <button class="btn">Add branch</button>
-</form>
-<p class="muted">Tables and staff are not copied: each branch gets its own QR codes and its own people. After copying, each branch's menu is its own: a price changed in one branch stays in that branch. Each branch counts its own invoice numbers; with a code they print as GUL-0042.</p>
+
+<details class="panel" id="addbranch"{{if or .Err (eq .InUse 1)}} open{{end}}>
+  <summary class="panel-h"><span class="grow"><span class="phic">{{template "si_store"}}</span><span><h2>Add a branch</h2><p>Start empty, or copy the menu, settings and look of a branch you have.</p></span></span>{{template "oi_chev"}}</summary>
+  <div class="panel-b">
+    <form method="post" action="/owner/branches" class="fgrid">
+      <label>Branch name <input name="branch_name" required maxlength="40" placeholder="e.g. Gulshan"></label>
+      <label>Invoice code <input name="code" maxlength="6" placeholder="e.g. GUL" autocapitalize="characters"><span class="hint">Up to 6 letters. Invoices then print as GUL-0042.</span></label>
+      <label>Address <input name="address" maxlength="120"></label>
+      <label>Phone <input name="phone" maxlength="20" inputmode="tel"></label>
+      <label class="full">Copy from <select name="from"><option value="0">Nothing, start empty</option>
+        {{range .Staff.Branches}}<option value="{{.ID}}"{{if eq .ID $.Staff.R.ID}} selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+      <fieldset class="tiles full"><legend>What to copy</legend>
+        <label class="tile"><input type="checkbox" name="copy_menu" value="1" checked><span><b>Menu</b><span class="hint">Categories, dishes, prices, photos and options.</span></span></label>
+        <label class="tile"><input type="checkbox" name="copy_settings" value="1" checked><span><b>Settings</b><span class="hint">VAT, service charge, hours, ticket colours, accept rule.</span></span></label>
+        <label class="tile"><input type="checkbox" name="copy_brand" value="1" checked><span><b>Look</b><span class="hint">Logo, colour and tagline.</span></span></label>
+      </fieldset>
+      <p class="hint full">Tables and staff are never copied: each branch gets its own QR codes and its own people. After copying, each branch's menu is its own: a price changed in one branch stays in that branch.</p>
+      <div class="full"><button class="btn">Add branch</button></div>
+    </form>
+  </div>
+</details>
 {{template "sfoot" .}}{{end}}
 
 {{/* by_branch is one line per branch with its bills and sales, and the total; takes []branchSales. */}}

@@ -447,49 +447,73 @@
 </div>
 {{template "sfoot" .}}{{end}}
 
-{{define "staff_account"}}{{template "shead" .}}{{$L := .Staff.Lang}}
-<h1>{{t $L "s_account"}}</h1>
+{{define "staff_account"}}{{template "shead" .}}{{$L := .Staff.Lang}}{{$c := contact}}
+<div class="pagehead"><div><h1>{{t $L "s_account"}}</h1><p class="sub">{{t $L "s_account_sub"}}</p></div></div>
 {{if eq .Done "password"}}<p class="okmsg">{{t $L "s_pw_done"}}</p>{{end}}
 {{if or (eq .Done "email") (eq .Done "sent")}}<p class="okmsg">{{t $L "s_email_sent"}}</p>{{end}}
 {{with .Err}}{{if eq . "current"}}<p class="warn">{{t $L "s_pw_wrong"}}</p>{{else if eq . "short"}}<p class="warn">{{t $L "s_pw_short"}}</p>
 {{else if eq . "email"}}<p class="warn">{{t $L "s_email_bad"}}</p>{{else if eq . "email_taken"}}<p class="warn">{{t $L "s_email_taken"}}</p>
 {{else if eq . "nopw"}}<p class="warn">{{t $L "s_email_need_pw"}}</p>{{else if eq . "wait"}}<p class="warn">{{t $L "s_email_wait"}}</p>{{else if eq . "send"}}<p class="warn">{{t $L "s_email_fail"}}</p>{{end}}{{end}}
-{{if .Staff.Can "account.email"}}
-<section class="card form">
-  <h2>{{t $L "s_email"}}</h2>
-  {{if not .Staff.Email}}<p class="warn">{{t $L "s_email_none"}}</p>
-  {{else if .Staff.EmailVerified}}<p><b>{{.Staff.Email}}</b> <span class="badge free">{{t $L "s_email_ok"}}</span></p>
-  {{if .Google}}<p class="gline">{{template "glogo"}} <span class="muted">{{t $L "s_google_ok"}}</span></p>{{end}}
-  {{else}}<p><b>{{.Staff.Email}}</b></p><p class="warn">{{t $L "s_email_wait_ok"}}</p>
-    <form method="post" action="/staff/account/email/resend"><button class="btn sm ghost">{{t $L "s_email_resend"}}</button></form>{{end}}
-  {{if not .Staff.HasPassword}}<p class="muted">{{t $L "s_email_need_pw"}}</p>{{else}}
-  <form method="post" action="/staff/account/email" class="form">
-    <label>{{t $L "s_email"}} <input name="email" type="email" required maxlength="120" autocomplete="email" value="{{.Staff.Email}}"></label>
-    <label>{{t $L "s_pw_current"}} <input name="current" type="password" required autocomplete="current-password"></label>
-    <p class="muted">{{t $L "s_email_help"}} {{t $L "s_email_pw_note"}}</p>
-    <button class="btn">{{t $L "s_email_save"}}</button>
-  </form>{{end}}
+
+<section class="panel acct-id">
+  <span class="avatar role-{{.Staff.Role}}" aria-hidden="true">{{initial .Staff.Name}}</span>
+  <div class="grow">
+    <h2>{{.Staff.Name}}</h2>
+    <p>{{template "ci_phone"}}<span>{{.Staff.Phone}}</span>{{if .Staff.Email}}<span class="dot">·</span>{{template "ci_mail"}}<span>{{.Staff.Email}}</span>{{end}}</p>
+  </div>
+  <div class="acct-tags">
+    <span class="rolebadge role-{{.Staff.Role}}">{{t $L (print "role_" .Staff.Role)}}</span>
+    {{if .Staff.AllBranches}}<span class="badge">{{t $L "s_all_branches"}}</span>{{else if .Staff.R.BranchName}}<span class="badge">{{.Staff.R.BranchName}}</span>{{end}}
+  </div>
 </section>
-{{end}}
-{{if .Staff.Can "account.password"}}
-<form method="post" action="/staff/account/password" class="card form">
-  {{if .Staff.HasPassword}}<h2>{{t $L "s_pw_change"}}</h2>
-  <label>{{t $L "s_pw_current"}} <input name="current" type="password" required autocomplete="current-password"></label>
-  {{else}}<h2>{{t $L "s_pw_set"}}</h2>
-  <p class="muted">{{t $L "s_pw_set_note"}}</p>{{end}}
-  <label>{{t $L "s_pw_new"}} <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-  <p class="muted">{{t $L "s_pw_note"}}</p>
-  <button class="btn">{{t $L "save"}}</button>
-</form>
-{{else}}<p class="card muted">{{t $L "s_pw_by_owner"}}</p>{{end}}
-<form method="post" action="/staff/account/logout-all" class="card form" data-confirm="{{t $L "s_logout_all_ask"}}">
-  <h2>{{t $L "s_logout_all"}}</h2>
-  <p class="muted">{{t $L "s_logout_all_help"}}</p>
-  <button class="btn ghost">{{t $L "s_logout_all"}}</button>
-</form>
-{{$c := contact}}<section class="card">
-  <h2>{{t $L "s_help"}}</h2>
-  <p class="muted">{{t $L "s_help_text"}}</p>
-  <p><a href="tel:{{$c.Phone}}">{{$c.Phone}}</a> · <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank">WhatsApp</a> · <a href="mailto:{{$c.Email}}">{{$c.Email}}</a> · <a href="{{$c.Facebook}}" rel="noopener" target="_blank">Facebook</a></p>
-</section>
+
+<div class="acct-grid">
+  <div>
+    {{if .Staff.Can "account.email"}}
+    <section class="panel">
+      <div class="panel-h"><span class="grow"><span class="phic">{{template "ci_mail"}}</span><span><h2>{{t $L "s_email"}}</h2><p>{{t $L "s_email_help"}}</p></span></span>
+        {{if and .Staff.Email .Staff.EmailVerified}}<span class="pill">{{t $L "s_email_ok"}}</span>{{end}}</div>
+      <div class="panel-b">
+        {{if not .Staff.Email}}<p class="warn">{{t $L "s_email_none"}}</p>
+        {{else if .Staff.EmailVerified}}{{if .Google}}<p class="gline">{{template "glogo"}} <span class="muted">{{t $L "s_google_ok"}}</span></p>{{end}}
+        {{else}}<div class="warn acct-wait"><span>{{t $L "s_email_wait_ok"}}</span>
+          <form method="post" action="/staff/account/email/resend"><button class="btn sm ghost">{{t $L "s_email_resend"}}</button></form></div>{{end}}
+        {{if not .Staff.HasPassword}}<p class="muted">{{t $L "s_email_need_pw"}}</p>{{else}}
+        <form method="post" action="/staff/account/email">
+          <label>{{t $L "s_email"}} <input name="email" type="email" required maxlength="120" autocomplete="email" value="{{.Staff.Email}}"></label>
+          <label>{{t $L "s_pw_current"}} <input name="current" type="password" required autocomplete="current-password"><span class="hint">{{t $L "s_email_pw_note"}}</span></label>
+          <button class="btn">{{t $L "s_email_save"}}</button>
+        </form>{{end}}
+      </div>
+    </section>
+    {{end}}
+    <section class="panel">
+      <div class="panel-h"><span class="grow"><span class="phic">{{template "si_gear"}}</span><span><h2>{{if and (.Staff.Can "account.password") (not .Staff.HasPassword)}}{{t $L "s_pw_set"}}{{else}}{{t $L "s_pw_change"}}{{end}}</h2>
+        <p>{{if .Staff.Can "account.password"}}{{if .Staff.HasPassword}}{{t $L "s_pw_note"}}{{else}}{{t $L "s_pw_set_note"}}{{end}}{{else}}{{t $L "s_pw_by_owner"}}{{end}}</p></span></span></div>
+      {{if .Staff.Can "account.password"}}
+      <form method="post" action="/staff/account/password" class="panel-b">
+        {{if .Staff.HasPassword}}<label>{{t $L "s_pw_current"}} <input name="current" type="password" required autocomplete="current-password"></label>{{end}}
+        <label>{{t $L "s_pw_new"}} <input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn">{{t $L "save"}}</button>
+      </form>{{end}}
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <div class="panel-h"><span class="grow"><span class="phic">{{template "si_people"}}</span><span><h2>{{t $L "s_logout_all"}}</h2><p>{{t $L "s_logout_all_help"}}</p></span></span></div>
+      <form method="post" action="/staff/account/logout-all" class="panel-b" data-confirm="{{t $L "s_logout_all_ask"}}">
+        <button class="btn ghost acct-out">{{t $L "s_logout_all"}}</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><div><h2>{{t $L "s_help"}}</h2><p>{{t $L "s_help_text"}}</p></div></div>
+      <div class="panel-b flush acct-help">
+        <a href="tel:{{$c.Phone}}"><span class="ci">{{template "ci_phone"}}</span><span><b>{{$c.Phone}}</b><small>{{t $L "s_call"}}</small></span></a>
+        <a href="{{$c.WhatsApp}}" rel="noopener" target="_blank"><span class="ci wa">{{template "ci_whatsapp"}}</span><span><b>WhatsApp</b><small>{{$c.Phone}}</small></span></a>
+        <a href="mailto:{{$c.Email}}"><span class="ci">{{template "ci_mail"}}</span><span><b>{{$c.Email}}</b><small>{{t $L "s_email"}}</small></span></a>
+        <a href="{{$c.Facebook}}" rel="noopener" target="_blank"><span class="ci fb">{{template "ci_facebook"}}</span><span><b>Facebook</b><small>bosho.food</small></span></a>
+      </div>
+    </section>
+  </div>
+</div>
 {{template "sfoot" .}}{{end}}

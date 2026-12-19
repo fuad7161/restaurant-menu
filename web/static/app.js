@@ -491,3 +491,41 @@ function toggleNav(open) {
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && document.body.classList.contains('navopen')) toggleNav(false);
 });
+
+// ---------- owner pages ----------
+// "Add" buttons (data-open="#id") open their form panel in place instead of reloading the page,
+// pick the category they belong to (data-cat), and put the cursor in the first field. Without
+// JavaScript the link itself opens the panel through the page's address.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-open]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  var panel = document.querySelector(a.dataset.open);
+  if (!panel) return;
+  e.preventDefault();
+  if (panel.tagName === 'DETAILS') panel.open = true;
+  var sel = a.dataset.cat && panel.querySelector('select[name=category_id]');
+  if (sel) sel.value = a.dataset.cat;
+  panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  var field = panel.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea') || panel.querySelector('select');
+  if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, 350);
+});
+
+// Menu search: shows the dishes whose Bangla or English name contains the words typed, hides
+// categories left empty, and says so when nothing matches.
+document.addEventListener('input', function (e) {
+  if (!e.target.matches || !e.target.matches('[data-dish-search]')) return;
+  var q = e.target.value.trim().toLowerCase(), any = false;
+  document.querySelectorAll('[data-cat]').forEach(function (sec) {
+    if (sec.tagName !== 'SECTION') return;
+    var shown = 0;
+    sec.querySelectorAll('.dcard').forEach(function (c) {
+      var hit = !q || (c.dataset.name || '').indexOf(q) !== -1;
+      c.hidden = !hit;
+      if (hit && c.dataset.name) shown++;
+    });
+    sec.hidden = !!q && shown === 0;
+    if (!sec.hidden) any = true;
+  });
+  var none = document.getElementById('nomatch');
+  if (none) none.classList.toggle('on', !!q && !any);
+});
