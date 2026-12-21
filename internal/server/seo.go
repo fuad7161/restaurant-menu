@@ -107,7 +107,7 @@ func (a *App) homeData(r *http.Request, lang string) M {
 	}
 	seo.JSONLD = jsonLD(b, page, lang, seo.Description, faq)
 	// Nums are the figures in the "Proof" strip, in this language's digits (home.js counts up to them).
-	nums := M{"zero": num(lang, 0), "ten": num(lang, 10), "free": num(lang, freePlan.Dishes), "free_n": freePlan.Dishes, "two": num(lang, 2)}
+	nums := M{"zero": num(lang, 0), "ten": num(lang, 10), "free": num(lang, freePlan.Dishes), "free_n": freePlan.Dishes, "four": num(lang, 4)}
 	return M{"SEO": seo, "H": t, "FAQ": faq, "Plans": homePlans(lang), "Lang": lang, "Home": true, "Pre": "",
 		"Nums": nums, "Swatches": Swatches[:6]}
 }
@@ -201,7 +201,7 @@ func (a *App) llmsTxt(r *http.Request) string {
 	}
 	return fmt.Sprintf(`# Bosho
 
-> Bosho (বসো) is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code; guests scan it, read the menu in Bangla or English, order from their own phone and ask for the bill. Orders go to a kitchen screen. It runs in the web browser, with no app to install.
+> Bosho (বসো) is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code; guests scan it, read the menu in Bangla, English, Hindi or Arabic, order from their own phone and ask for the bill. Orders go to a kitchen screen. It runs in the web browser, with no app to install.
 
 ## What it does
 - Guests: menu with photos, options and search; one shared cart per table; live order status and ready time; call a waiter; bill with VAT and service charge; receipt and review.
@@ -235,13 +235,13 @@ Every plan has every feature. Contact Bosho for Pro and Business prices.
 var homeText = map[string]map[string]template.HTML{
 	"en": {
 		"title":       "Bosho – QR Menu & Table Ordering for Restaurants in Bangladesh",
-		"description": "Guests scan a QR code at the table, order from their phone in Bangla or English and ask for the bill. Kitchen screen, bills with VAT, reports. Free up to 100 dishes.",
+		"description": "Guests scan a QR code at the table, order from their phone in Bangla, English, Hindi or Arabic and ask for the bill. Kitchen screen, bills with VAT, reports. Free up to 100 dishes.",
 		"lang_switch": "বাংলা", "lang_href": "/bn", "lang_switch_label": "বাংলায় পড়ুন",
 		"nav_how": "How it works", "nav_features": "Features", "nav_plans": "Plans", "nav_faq": "FAQ",
 		"nav_refer": "Refer &amp; earn", "nav_contact": "Contact", "nav_login": "Staff login", "get_started": "Get started",
 		"kicker":     "QR menu and table ordering for restaurants in Bangladesh",
 		"h1":         `Guests order from the table. <span class="h1-soft">Your staff focus on the food.</span>`,
-		"lead":       "Every table gets a QR code. Guests order from their own phone in Bangla or English, watch their food get ready and ask for the bill. No app to install.",
+		"lead":       "Every table gets a QR code. Guests order from their own phone in Bangla, English, Hindi or Arabic, watch their food get ready and ask for the bill. No app to install.",
 		"cta_signup": "Set up your restaurant, free", "cta_tour": "See how it works",
 		"hero_call": "Questions? Call or WhatsApp", "skip": "Skip to content", "menu_open": "Open menu", "menu_close": "Close menu",
 		"ui_items": "3 items", "ui_items2": "2 items", "ui_minutes": "10–15 min", "ui_new": "New order", "ui_paid": "Paid with bKash",
@@ -251,7 +251,7 @@ var homeText = map[string]map[string]template.HTML{
 		"proof_h":    "Runs on the phones, tablets and printers you already have",
 		"pi_android": "Android phones", "pi_iphone": "iPhone", "pi_tablet": "Tablets", "pi_laptop": "Laptops", "pi_printer": "Any printer",
 		"pi_vat": "VAT and BIN on bills", "pi_bangla": "বাংলা", "pi_english": "English",
-		"stat1_l": "apps for guests to install", "stat2_u": "min", "stat2_l": "to set up a restaurant", "stat3_l": "dishes on the Free plan", "stat4_l": "languages: Bangla and English",
+		"stat1_l": "apps for guests to install", "stat2_u": "min", "stat2_l": "to set up a restaurant", "stat3_l": "dishes on the Free plan", "stat4_l": "languages: Bangla, English, Hindi and Arabic",
 		"why_kicker": "Why Bosho", "why_h": "Busy evenings, without the chaos.", "why_lead": "The rush-hour problems every restaurant knows, solved right at the table.", "why_before": "Before",
 		"why1_bad":   "Guests wave for a waiter, then wait again to order.",
 		"why1_h":     "Every table orders the moment it’s ready.",
@@ -285,7 +285,7 @@ var homeText = map[string]map[string]template.HTML{
 		"how3_h": "Kitchen cooks", "how3_p": "Orders appear on the kitchen tablet with a sound. Guests see a live ready time.",
 		"how4_h": "Pay and review", "how4_p": "Guests ask for the bill and pay cash, bKash, Nagad or card at the table.",
 		"feat_h": "Built for busy restaurants", "feat_lead": "Everything runs in the browser on the phones and tablets you already have.",
-		"f1_h": "Bangla and English", "f1_p": "Guests switch language at any time. Staff screens work in both too.",
+		"f1_h": "Four languages", "f1_p": "Bangla, English, Hindi and Arabic. Guests switch at any time, and staff screens work in all four.",
 		"f2_h": "Kitchen screen", "f2_p": "New, cooking and ready columns, with tickets that change colour as they wait.",
 		"f3_h": "No fake orders", "f3_p": "Staff accept each order, and ordering can be limited to your Wi-Fi.",
 		"f4_h": "Clear bills", "f4_p": "VAT and service charge shown up front, with your BIN and invoice number on bills and receipts.",
@@ -312,13 +312,13 @@ var homeText = map[string]map[string]template.HTML{
 	},
 	"bn": {
 		"title":       "বসো (Bosho) – রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার সিস্টেম",
-		"description": "টেবিলে বসে QR কোড স্ক্যান করে অতিথিরা নিজের ফোন থেকে বাংলা বা ইংরেজিতে অর্ডার দেন ও বিল চান। কিচেন স্ক্রিন, ভ্যাটসহ বিল, রিপোর্ট। ১০০টি খাবার পর্যন্ত ফ্রি।",
+		"description": "টেবিলে বসে QR কোড স্ক্যান করে অতিথিরা নিজের ফোন থেকে বাংলা, ইংরেজি, হিন্দি বা আরবিতে অর্ডার দেন ও বিল চান। কিচেন স্ক্রিন, ভ্যাটসহ বিল, রিপোর্ট। ১০০টি খাবার পর্যন্ত ফ্রি।",
 		"lang_switch": "English", "lang_href": "/", "lang_switch_label": "Read in English",
 		"nav_how": "কীভাবে কাজ করে", "nav_features": "সুবিধা", "nav_plans": "প্ল্যান", "nav_faq": "প্রশ্নোত্তর",
 		"nav_refer": "রেফার করে আয়", "nav_contact": "যোগাযোগ", "nav_login": "স্টাফ লগইন", "get_started": "শুরু করুন",
 		"kicker":     "বাংলাদেশের রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার",
 		"h1":         `অতিথিরা টেবিল থেকেই অর্ডার দেন। <span class="h1-soft">আপনার স্টাফ মন দেন রান্না আর সেবায়।</span>`,
-		"lead":       "প্রতিটি টেবিলে একটি QR কোড। অতিথিরা নিজের ফোন থেকে বাংলা বা ইংরেজিতে অর্ডার দেন, খাবার কখন তৈরি হবে দেখেন, আর বিল চান। কোনো অ্যাপ নামাতে হয় না।",
+		"lead":       "প্রতিটি টেবিলে একটি QR কোড। অতিথিরা নিজের ফোন থেকে বাংলা, ইংরেজি, হিন্দি বা আরবিতে অর্ডার দেন, খাবার কখন তৈরি হবে দেখেন, আর বিল চান। কোনো অ্যাপ নামাতে হয় না।",
 		"cta_signup": "ফ্রিতে আপনার রেস্টুরেন্ট চালু করুন", "cta_tour": "কীভাবে চলে দেখুন",
 		"hero_call": "কিছু জানতে চান? ফোন বা হোয়াটসঅ্যাপ করুন", "skip": "মূল অংশে যান", "menu_open": "মেনু খুলুন", "menu_close": "মেনু বন্ধ করুন",
 		"ui_items": "৩টি আইটেম", "ui_items2": "২টি আইটেম", "ui_minutes": "১০–১৫ মিনিট", "ui_new": "নতুন অর্ডার", "ui_paid": "বিকাশে পরিশোধিত",
@@ -328,7 +328,7 @@ var homeText = map[string]map[string]template.HTML{
 		"proof_h":    "আপনার কাছে থাকা ফোন, ট্যাবলেট আর প্রিন্টারেই চলে",
 		"pi_android": "অ্যান্ড্রয়েড ফোন", "pi_iphone": "আইফোন", "pi_tablet": "ট্যাবলেট", "pi_laptop": "ল্যাপটপ", "pi_printer": "যেকোনো প্রিন্টার",
 		"pi_vat": "বিলে ভ্যাট ও BIN", "pi_bangla": "বাংলা", "pi_english": "English",
-		"stat1_l": "অ্যাপ নামাতে হয় অতিথিদের", "stat2_u": "মিনিট", "stat2_l": "রেস্টুরেন্ট চালু করতে", "stat3_l": "খাবার, ফ্রি প্ল্যানেই", "stat4_l": "ভাষা: বাংলা ও ইংরেজি",
+		"stat1_l": "অ্যাপ নামাতে হয় অতিথিদের", "stat2_u": "মিনিট", "stat2_l": "রেস্টুরেন্ট চালু করতে", "stat3_l": "খাবার, ফ্রি প্ল্যানেই", "stat4_l": "ভাষা: বাংলা, ইংরেজি, হিন্দি ও আরবি",
 		"why_kicker": "কেন বসো", "why_h": "ব্যস্ত সন্ধ্যা, তবু কোনো হট্টগোল নেই।", "why_lead": "প্রতিটি রেস্টুরেন্টের চেনা ভিড়ের সময়ের সমস্যা, সমাধান টেবিলেই।", "why_before": "আগে",
 		"why1_bad":   "অতিথিরা হাত তুলে ওয়েটার ডাকেন, তারপর অর্ডারের জন্য আবার অপেক্ষা।",
 		"why1_h":     "প্রতিটি টেবিল তৈরি হলেই অর্ডার দেয়।",
@@ -362,7 +362,7 @@ var homeText = map[string]map[string]template.HTML{
 		"how3_h": "কিচেনে রান্না", "how3_p": "অর্ডার শব্দসহ কিচেনের ট্যাবলেটে চলে আসে। অতিথিরা দেখেন খাবার কখন তৈরি হবে।",
 		"how4_h": "বিল ও রিভিউ", "how4_p": "অতিথিরা বিল চেয়ে টেবিলেই নগদ, বিকাশ, নগদ বা কার্ডে দাম দেন।",
 		"feat_h": "ব্যস্ত রেস্টুরেন্টের জন্য তৈরি", "feat_lead": "আপনার কাছে থাকা ফোন আর ট্যাবলেটের ব্রাউজারেই সব চলে।",
-		"f1_h": "বাংলা ও ইংরেজি", "f1_p": "অতিথিরা যেকোনো সময় ভাষা বদলাতে পারেন। স্টাফের স্ক্রিনও দুই ভাষাতেই চলে।",
+		"f1_h": "চারটি ভাষা", "f1_p": "বাংলা, ইংরেজি, হিন্দি ও আরবি। অতিথিরা যেকোনো সময় ভাষা বদলাতে পারেন, স্টাফের স্ক্রিনও চার ভাষাতেই চলে।",
 		"f2_h": "কিচেন স্ক্রিন", "f2_p": "নতুন, রান্না হচ্ছে আর তৈরি—তিন কলাম; অপেক্ষা বাড়লে টিকিটের রং বদলায়।",
 		"f3_h": "ভুয়া অর্ডার নয়", "f3_p": "প্রতিটি অর্ডার স্টাফ গ্রহণ করেন, আর চাইলে শুধু আপনার ওয়াই-ফাই থেকেই অর্ডার নেওয়া যায়।",
 		"f4_h": "পরিষ্কার বিল", "f4_p": "ভ্যাট ও সার্ভিস চার্জ আগেই দেখানো হয়, বিল ও রসিদে আপনার BIN আর ইনভয়েস নম্বর।",
@@ -393,7 +393,7 @@ var homeText = map[string]map[string]template.HTML{
 // true to the code: no online payment yet, owner pages are in English.
 var homeFAQ = map[string][]faqItem{
 	"en": {
-		{"What is Bosho?", "Bosho is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code. Guests scan it, read the menu with photos in Bangla or English, order from their own phone and ask for the bill. Orders go straight to a kitchen screen."},
+		{"What is Bosho?", "Bosho is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code. Guests scan it, read the menu with photos in Bangla, English, Hindi or Arabic, order from their own phone and ask for the bill. Orders go straight to a kitchen screen."},
 		{"How much does Bosho cost?", "You can start for free. The Free plan has every feature, with up to 100 dishes and 1 branch. Pro has unlimited dishes and up to 10 branches, and Business has unlimited dishes and branches. Call or WhatsApp us for Pro and Business prices."},
 		{"Do guests need to install an app?", "No. The QR code opens the menu in the phone's web browser, on Android or iPhone. Guests do not need an account either."},
 		{"Do I need to buy special devices?", "No. Bosho runs in the browser on the phones, tablets and computers you already have. You can print the QR cards on any printer."},
@@ -401,10 +401,10 @@ var homeFAQ = map[string][]faqItem{
 		{"Does Bosho handle VAT and service charge?", "Yes. You set your VAT and service charge percentages once. Bills and receipts show them, with your BIN and invoice number, and the server always does the sums."},
 		{"Does it work for a restaurant with several branches?", "Yes. Each branch has its own menu, tables, staff and invoice numbers, and the owner sees all branches together in the dashboard and reports. The Free plan has 1 branch; Pro and Business have more."},
 		{"How long does it take to set up?", "Most restaurants are ready in about ten minutes: add the menu, print the QR cards and put them on the tables. We can also set it up for you."},
-		{"Is Bosho in Bangla?", "Guests can use the menu in Bangla or English and switch at any time. The kitchen, waiter and counter screens work in both languages. The owner's pages are in English."},
+		{"Is Bosho in Bangla?", "Yes. Guests can use the menu in Bangla, English, Hindi or Arabic and switch at any time; Arabic reads right to left. The kitchen, waiter and counter screens work in all four languages. Dish names are typed in Bangla and English, so Hindi and Arabic readers see the English names. The owner's pages are in English."},
 	},
 	"bn": {
-		{"বসো কী?", "বসো হলো বাংলাদেশের রেস্টুরেন্টের জন্য একটি QR মেনু ও টেবিল অর্ডার সিস্টেম। প্রতিটি টেবিলে একটি QR কোড থাকে। অতিথিরা সেটি স্ক্যান করে ছবিসহ মেনু বাংলা বা ইংরেজিতে দেখেন, নিজের ফোন থেকে অর্ডার দেন আর বিল চান। অর্ডার সোজা কিচেন স্ক্রিনে চলে যায়।"},
+		{"বসো কী?", "বসো হলো বাংলাদেশের রেস্টুরেন্টের জন্য একটি QR মেনু ও টেবিল অর্ডার সিস্টেম। প্রতিটি টেবিলে একটি QR কোড থাকে। অতিথিরা সেটি স্ক্যান করে ছবিসহ মেনু বাংলা, ইংরেজি, হিন্দি বা আরবিতে দেখেন, নিজের ফোন থেকে অর্ডার দেন আর বিল চান। অর্ডার সোজা কিচেন স্ক্রিনে চলে যায়।"},
 		{"বসো ব্যবহারে খরচ কত?", "ফ্রিতেই শুরু করতে পারেন। ফ্রি প্ল্যানে সব সুবিধা আছে, ১০০টি খাবার আর ১টি শাখা পর্যন্ত। প্রো প্ল্যানে যত খুশি খাবার আর ১০টি শাখা পর্যন্ত, বিজনেস প্ল্যানে যত খুশি খাবার ও শাখা। প্রো ও বিজনেসের দাম জানতে ফোন বা হোয়াটসঅ্যাপ করুন।"},
 		{"অতিথিদের কি কোনো অ্যাপ নামাতে হয়?", "না। QR কোড ফোনের ব্রাউজারেই মেনু খুলে দেয়, অ্যান্ড্রয়েড বা আইফোন যেটাই হোক। অতিথিদের কোনো অ্যাকাউন্টও লাগে না।"},
 		{"আলাদা কোনো যন্ত্র কিনতে হবে?", "না। আপনার কাছে থাকা ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই বসো চলে। QR কার্ড যেকোনো প্রিন্টারে ছাপানো যায়।"},
@@ -412,6 +412,6 @@ var homeFAQ = map[string][]faqItem{
 		{"ভ্যাট ও সার্ভিস চার্জ কি হিসাব হয়?", "হ্যাঁ। ভ্যাট ও সার্ভিস চার্জের হার একবার ঠিক করে দিলেই হয়। বিল ও রসিদে সেগুলো দেখায়, সাথে আপনার BIN আর ইনভয়েস নম্বর, আর হিসাব সবসময় সার্ভার নিজেই করে।"},
 		{"একাধিক শাখার রেস্টুরেন্টে কি চলে?", "হ্যাঁ। প্রতিটি শাখার নিজস্ব মেনু, টেবিল, স্টাফ আর ইনভয়েস নম্বর থাকে, আর মালিক ড্যাশবোর্ড ও রিপোর্টে সব শাখা একসাথে দেখেন। ফ্রি প্ল্যানে ১টি শাখা; প্রো ও বিজনেসে আরও বেশি।"},
 		{"সেটআপ করতে কত সময় লাগে?", "বেশিরভাগ রেস্টুরেন্ট দশ মিনিটের মতো সময়েই প্রস্তুত: মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রাখুন। চাইলে আমরাই সেটআপ করে দিতে পারি।"},
-		{"বসো কি বাংলায় চলে?", "অতিথিরা মেনু বাংলা বা ইংরেজিতে দেখতে পারেন, যেকোনো সময় ভাষা বদলানো যায়। কিচেন, ওয়েটার আর কাউন্টারের স্ক্রিনও দুই ভাষায় চলে। মালিকের পেজগুলো ইংরেজিতে।"},
+		{"বসো কি বাংলায় চলে?", "হ্যাঁ। অতিথিরা মেনু বাংলা, ইংরেজি, হিন্দি বা আরবিতে দেখতে পারেন, যেকোনো সময় ভাষা বদলানো যায়; আরবি ডান থেকে বামে পড়া হয়। কিচেন, ওয়েটার আর কাউন্টারের স্ক্রিনও চার ভাষাতেই চলে। খাবারের নাম বাংলা ও ইংরেজিতে লেখা হয়, তাই হিন্দি ও আরবি পাঠকেরা ইংরেজি নাম দেখেন। মালিকের পেজগুলো ইংরেজিতে।"},
 	},
 }

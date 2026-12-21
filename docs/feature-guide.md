@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `4d03fbe` (2026-12-19).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `3b6d3f1` plus the four-language change (2026-12-20).
 
 ---
 
@@ -28,7 +28,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Scan the table QR and the restaurant's menu opens, already knowing the table.
 - The restaurant's own branding on every screen: logo, brand colour, tagline, address, phone. In a business with several branches the header reads "Kacchi Ghar · Gulshan", with that branch's address and phone.
 - A branch the owner has closed for now shows "Temporarily closed" and takes no orders. The QR code of an archived branch no longer opens.
-- Bangla or English, switchable at any time.
+- English (the default), Bangla, Hindi or Arabic, from the language button at the top, switchable at any time. Arabic screens read right to left. Dish names show in Bangla for Bangla readers and in English for everyone else.
 - Opening hours are shown, with a "last orders at …" notice in the last 30 minutes before.
 - A privacy note: only the name the guest types is kept. No phone number, no account.
 - If the restaurant allows ordering only on its Wi-Fi, a guest outside it is asked to connect first.
@@ -79,7 +79,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - A sound alert for new orders and change requests. It repeats every 15 seconds until the order is accepted.
 - **Sold out**: switch a dish off or back on, and guests see the change at once.
 - Keeps the tablet screen awake, and can be installed on the home screen like an app.
-- Bangla or English.
+- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -91,7 +91,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Approves or declines change requests.
 - Marks dishes sold out.
 - Can view a bill and print it.
-- Bangla or English.
+- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -104,7 +104,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Each paid bill gets the branch's next invoice number (1, 2, 3 …), printed with the branch's code when it has one ("GUL-0042").
 - Discounts are given by the owner or a manager, not the cashier.
 - **Closing report** for any day.
-- Bangla or English.
+- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -124,6 +124,8 @@ On a bill, a manager can give a **discount** (a percent or a taka amount with a 
 ## 6. Owner
 
 The owner can do everything the other roles can, in every branch of the business, plus the following.
+
+The owner pages are in English. Their sidebar follows the language picked at its bottom (English, Bangla, Hindi or Arabic), like the service screens.
 
 ### Branches
 - **Branches page**: every branch with its status, today's sales, tables and staff, and the plan line: the plan, dishes used and how many branches it allows.
@@ -232,7 +234,7 @@ Each branch has its own settings.
 8. Open the Kitchen board on the kitchen tablet and turn on its sound.
 
 ### B. A guest dines (the main flow)
-1. The guest scans the table QR. The menu opens in Bangla (English is one tap away).
+1. The guest scans the table QR. The menu opens in English; Bangla, Hindi and Arabic are in the language menu at the top.
 2. They type their name. If the table already has a group, they choose to join it (the group taps Allow) or to start a separate order.
 3. They browse, open dishes, choose options and add to the shared cart.
 4. They check the cart and the estimated total, and place the order.
@@ -360,4 +362,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Online payment (bKash, Nagad or card through a payment gateway), dish names in Hindi or Arabic (those guests see the English names), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).

@@ -364,9 +364,10 @@ func (a *App) gLeave(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, c.url(""), http.StatusSeeOther)
 }
 
+// gLang sets the guest's language (English when the link names none Bosho has) and returns to the table.
 func (a *App) gLang(w http.ResponseWriter, r *http.Request) {
-	l := "bn"
-	if r.URL.Query().Get("l") == "en" {
+	l := r.URL.Query().Get("l")
+	if !i18n.Supported(l) {
 		l = "en"
 	}
 	setCookie(w, r, &http.Cookie{Name: "lang", Value: l, MaxAge: 365 * 86400})

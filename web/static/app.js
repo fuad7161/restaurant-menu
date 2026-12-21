@@ -423,7 +423,10 @@ document.addEventListener('DOMContentLoaded', function () {
       a.classList.toggle('on', on);
       if (on) {
         a.setAttribute('aria-current', 'true');
-        cats.scrollTo({ left: a.offsetLeft - (cats.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        // Centre the chip by how far it sits from the bar's middle: the same in both writing
+        // directions (offsetLeft and scrollLeft count differently right to left).
+        var ar = a.getBoundingClientRect(), cr = cats.getBoundingClientRect();
+        cats.scrollBy({ left: (ar.left + ar.width / 2) - (cr.left + cr.width / 2), behavior: 'smooth' });
       } else {
         a.removeAttribute('aria-current');
       }
@@ -576,3 +579,10 @@ document.addEventListener('input', function (e) {
     }
   }
 })();
+
+// The guest language menu (a <details>) closes when the guest taps anywhere outside it.
+document.addEventListener('click', function (e) {
+  document.querySelectorAll('details.langmenu[open]').forEach(function (d) {
+    if (!d.contains(e.target)) d.removeAttribute('open');
+  });
+});

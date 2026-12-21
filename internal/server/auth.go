@@ -21,7 +21,7 @@ type Staff struct {
 	EmailVerified     bool
 	HasPassword       bool // false for an owner who signed up with Google and never set a password
 	R                 Restaurant
-	Lang              string // service screens: "en" or "bn" (see i18n.StaffLang)
+	Lang              string // service screens: "en", "bn", "hi" or "ar" (see i18n.StaffLang)
 	// Owners work across every branch of their business (docs/plans/multi-branch.md).
 	Branches    []Branch // owner only: the business's branches that are not archived, for the switcher
 	AllBranches bool     // owner in "All branches" mode; R is then just a branch for the page layout
@@ -343,11 +343,12 @@ func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
-// staffLang switches the service screens between English and Bangla and returns to the page.
+// staffLang sets the language of the service screens (English when the link names none Bosho
+// has) and returns to the page.
 func (a *App) staffLang(w http.ResponseWriter, r *http.Request, s *Staff) {
-	l := "en"
-	if r.URL.Query().Get("l") == "bn" {
-		l = "bn"
+	l := r.URL.Query().Get("l")
+	if !i18n.Supported(l) {
+		l = "en"
 	}
 	setCookie(w, r, &http.Cookie{Name: "staff_lang", Value: l, MaxAge: 365 * 86400, HttpOnly: true})
 	to := safeNext(r.URL.Query().Get("next"))

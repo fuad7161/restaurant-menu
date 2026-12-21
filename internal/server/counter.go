@@ -228,7 +228,7 @@ func (a *App) sessionPrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 		http.NotFound(w, r)
 		return
 	}
-	m := M{"Staff": s, "B": b, "Bill": a.bill(b.ID, s.R)}
+	m := M{"Staff": s, "B": b, "Bill": a.bill(b.ID, s.R), "Page": "bill"}
 	var method string
 	var at int64
 	a.db.QueryRow(`SELECT method,created_at FROM payments WHERE session_id=? ORDER BY id DESC LIMIT 1`, b.ID).Scan(&method, &at)

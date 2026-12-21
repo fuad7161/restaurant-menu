@@ -75,7 +75,7 @@ internal/
   cache/              Redis change counter that lets unchanged screens skip the database
   money/              taka and poisha parsing, formatting, percentages
   mail/               sending emails through Brevo, SMTP (Gmail) or Resend, or into the log when none is set
-  i18n/               Bangla and English texts for guest and staff service screens
+  i18n/               English, Bangla, Hindi and Arabic texts for guest and staff service screens
   server/             HTTP handlers
     server.go           app wiring, routes, rendering
     middleware.go       request ids and logging, crash recovery, security headers, cross-site check, rate limits, time limit
@@ -136,7 +136,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 | --- | --- | --- |
 | Anyone | `/`, `/bn` | Home page in English and Bangla: how it works, features, plans, questions owners ask, refer & earn, contact. With `robots.txt`, `sitemap.xml`, `llms.txt`, link previews and structured data for search (`internal/server/seo.go`); every other page is sent with `X-Robots-Tag: noindex` |
 | Anyone | `/blog`, `/bn/blog`, `/blog/<slug>` | Blog for restaurant owners in English and Bangla: article list and articles, each linked to its other-language version, all in the sitemap and `llms.txt`. Articles are files in `web/blog/<lang>/<slug>.html`, listed in `internal/server/blog.go` |
-| Guest | `/t/<token>` (from the QR) | Menu with search, tags and a recommended row; dish sheet with options, quantity and live total; shared cart with full total and suggestions; order status with progress and a ready alert; bill, call waiter, receipt, review. Bangla and English. |
+| Guest | `/t/<token>` (from the QR) | Menu with search, tags and a recommended row; dish sheet with options, quantity and live total; shared cart with full total and suggestions; order status with progress and a ready alert; bill, call waiter, receipt, review. English (default), Bangla, Hindi and Arabic (right to left), from a language menu in the header. |
 | Kitchen / waiter | `/staff/kitchen` | New, Cooking, Ready columns with amber and red waiting times; kitchen accepts with a ready time, rejects and marks ready; waiter marks served and answers calls; each can undo their own tap; change requests, sound alert, keeps the screen on |
 | Waiter | `/staff/tables` | Order on behalf of guests who do not scan |
 | Kitchen / waiter | `/staff/stock` | Mark dishes sold out |
@@ -156,7 +156,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 - Prices, VAT and service charge are always computed on the server. Money is stored in poisha.
 - A business groups its branches, and every query is filtered by branch (or by business in the owner's "All branches" views), so one installation serves many restaurants. A branch's menu is copied when it is created and separate after that; each branch counts its own invoice numbers.
 - A dish with options is added from its sheet only; required option groups must be chosen, and the server checks the rules and prices again.
-- Staff service screens (sidebar, kitchen, counter, take order, sold out) switch between English and Bangla; owner pages are English.
+- Guests and staff each pick their language: English (the default), Bangla, Hindi or Arabic. Arabic pages are laid out right to left. Staff service screens (sidebar, kitchen, counter, take order, sold out, my account, printed bill) follow the staff member's language; owner pages are English, with only the sidebar translated. Dish and category names come from the owner's Bangla and English names: Bangla readers see the Bangla name, everyone else the English one.
 - A discount (percent or taka, with a reason, by the owner or a manager) comes off the subtotal before service charge and VAT. Each paid bill gets the branch's next invoice number.
 - Money and access changes are recorded in the activity log: price changes, removed items, discounts, payments, groups closed without payment, staff and password changes.
 - Each role does only its own tasks, and the server checks it on every request (`internal/server/perm.go`). One owner per business: nobody can add, remove or reset another owner. A manager runs one branch and can't touch managers, the owner, VAT or service charge.
@@ -168,7 +168,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 
 ## Not built yet
 
-Online payment, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
+Online payment, dish names in Hindi or Arabic (those guests see the English names), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
 
 ## Contact
 

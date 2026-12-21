@@ -1,5 +1,5 @@
 {{define "ghead"}}<!doctype html>
-<html lang="{{.Lang}}">
+<html lang="{{.Lang}}" dir="{{dir .Lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -16,9 +16,12 @@
 {{template "ui" .Lang}}
 <header class="gtop"><div class="in">
   {{template "rmark" .R}}
-  <div class="who"><strong>{{.R.DisplayName}}</strong>
+  <div class="who"><strong dir="auto">{{.R.DisplayName}}</strong>
   <span class="tbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M6 9v11M18 9v11M9 5h6"/></svg>{{t .Lang "table"}} <b>{{.Tbl.Label}}</b>{{if .S}} · {{t .Lang "group"}} <b>{{.S.Label}}</b>{{end}}</span></div>
-  <a class="lang" href="/t/{{.Tok}}/lang?l={{if eq .Lang "bn"}}en{{else}}bn{{end}}">{{if eq .Lang "bn"}}English{{else}}বাংলা{{end}}</a>
+  <details class="langmenu">
+    <summary class="lang" aria-label="{{t .Lang "language"}}: {{langname .Lang}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{{langname .Lang}}</summary>
+    <ul class="langlist">{{range langs}}<li><a href="/t/{{$.Tok}}/lang?l={{.}}" lang="{{.}}" dir="{{dir .}}"{{if eq . $.Lang}} aria-current="true"{{end}}>{{langname .}}</a></li>{{end}}</ul>
+  </details>
 </div></header>
 <main>{{end}}
 
@@ -71,7 +74,7 @@
       <p>{{t .Lang "table_has_order"}}</p>
       {{range $i, $g := .Groups}}
       <label class="choice"><input type="radio" name="choice" value="join:{{$g.ID}}"{{if eq $i 0}} checked{{end}}>
-        {{t $.Lang "join_group"}} <b>{{$g.First}}</b> ({{t $.Lang "group"}} {{$g.Label}})</label>
+        {{t $.Lang "join_group"}} <b><bdi>{{$g.First}}</bdi></b> ({{t $.Lang "group"}} {{$g.Label}})</label>
       {{end}}
       <label class="choice"><input type="radio" name="choice" value="new"> {{t .Lang "start_separate"}}</label>
       <button class="btn big">{{t .Lang "continue"}}</button>
@@ -111,28 +114,28 @@
   {{if .PriceNote}}<p class="muted pricenote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>{{.PriceNote}}</p>{{end}}
   {{if .Hours}}<p class="muted pricenote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{.Hours}}</p>{{end}}
 </div>
-<nav class="cats" id="cats" aria-label="{{t .Lang "menu"}}">{{range .Cats}}{{if .Items}}<a href="#c{{.ID}}">{{pick $.Lang .NameBn .NameEn}}</a>{{end}}{{end}}</nav>
+<nav class="cats" id="cats" aria-label="{{t .Lang "menu"}}">{{range .Cats}}{{if .Items}}<a href="#c{{.ID}}"><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></a>{{end}}{{end}}</nav>
 {{if .Featured}}
 <section class="featured" aria-labelledby="feat-h">
   <div class="cathead"><h2 id="feat-h">{{t .Lang "featured"}}</h2></div>
   <div class="frow">{{range .Featured}}{{$art := dishart .NameEn .NameBn}}
     <button class="fcard" type="button" hx-get="/t/{{$.Tok}}/dish/{{.ID}}" hx-target="#sheet" hx-swap="innerHTML">
       <span class="fpic pic a-{{$art}}">{{template "dishpic" (dict "It" . "Art" $art)}}</span>
-      <b>{{pick $.Lang .NameBn .NameEn}}</b><span class="price">{{money .Price}}</span></button>
+      <b><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></b><span class="price">{{money .Price}}</span></button>
   {{end}}</div>
 </section>
 {{end}}
 {{range .Cats}}{{if .Items}}{{$c := .}}
 <section id="c{{.ID}}" class="catsec">
-  <div class="cathead"><h2>{{pick $.Lang .NameBn .NameEn}}</h2></div>
+  <div class="cathead"><h2><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></h2></div>
   <div class="dishes">
   {{range .Items}}
   {{$art := dishart .NameEn .NameBn $c.NameEn $c.NameBn}}{{$name := pick $.Lang .NameBn .NameEn}}
   <article class="item{{if not .Available}} soldout{{end}}" data-search="{{lower .NameBn}} {{lower .NameEn}} {{lower .DescBn}} {{lower .DescEn}}">
     <button class="pic a-{{$art}}" type="button" hx-get="/t/{{$.Tok}}/dish/{{.ID}}" hx-target="#sheet" hx-swap="innerHTML" aria-label="{{tf $.Lang "details_of" $name}}">{{template "dishpic" (dict "It" . "Art" $art)}}</button>
     <div class="ibody">
-      <h3><button class="iname" type="button" hx-get="/t/{{$.Tok}}/dish/{{.ID}}" hx-target="#sheet" hx-swap="innerHTML">{{$name}}</button></h3>
-      {{with pick $.Lang .DescBn .DescEn}}<p class="idesc">{{.}}</p>{{end}}
+      <h3><button class="iname" type="button" hx-get="/t/{{$.Tok}}/dish/{{.ID}}" hx-target="#sheet" hx-swap="innerHTML"><bdi>{{$name}}</bdi></button></h3>
+      {{with pick $.Lang .DescBn .DescEn}}<p class="idesc"><bdi>{{.}}</bdi></p>{{end}}
       {{with itemTags .}}<div class="tags">{{range .}}<span class="tag t-{{.}}">{{t $.Lang (print "tag_" .)}}</span>{{end}}</div>{{end}}
       <div class="ifoot">
         <div class="meta"><span class="price">{{money .Price}}</span>
@@ -154,7 +157,7 @@
      sheet instead, so required choices are never skipped. Takes addData (guest_cart.go). */}}
 {{define "g_add"}}<div class="addctl">
 {{if .It.Groups}}
-  <button class="btn" type="button" hx-get="/t/{{.Tok}}/dish/{{.It.ID}}?page={{.Page}}" hx-target="#sheet" hx-swap="innerHTML">{{t .Lang "choose"}} →</button>
+  <button class="btn" type="button" hx-get="/t/{{.Tok}}/dish/{{.It.ID}}?page={{.Page}}" hx-target="#sheet" hx-swap="innerHTML">{{t .Lang "choose"}} <span class="flip" aria-hidden="true">→</span></button>
 {{else}}
 <form hx-post="/t/{{.Tok}}/cart/add" hx-target="closest .addctl" hx-swap="outerHTML">
   <input type="hidden" name="item_id" value="{{.It.ID}}">
@@ -181,19 +184,19 @@
   <button class="sheetx" type="button" data-close-sheet aria-label="{{t .Lang "close"}}">×</button>
   <div class="sheetpic pic a-{{$art}}">{{if .It.Photo}}<img src="/uploads/{{.It.Photo}}"{{with srcset .It.Photo}} srcset="{{.}}" sizes="(min-width: 640px) 600px, 100vw"{{end}} alt="">{{else}}<img class="art" src="/static/img/{{$art}}.svg" alt="">{{end}}</div>
   <div class="sheetbody">
-    <h2 id="sheet-title">{{pick .Lang .It.NameBn .It.NameEn}}</h2>
+    <h2 id="sheet-title"><bdi>{{pick .Lang .It.NameBn .It.NameEn}}</bdi></h2>
     {{if and .It.NameBn .It.NameEn}}<p class="muted alt">{{if eq .Lang "bn"}}{{.It.NameEn}}{{else}}{{.It.NameBn}}{{end}}</p>{{end}}
     {{with .Tags}}<div class="tags">{{range .}}<span class="tag t-{{.}}">{{t $.Lang (print "tag_" .)}}</span>{{end}}</div>{{end}}
-    {{with pick .Lang .It.DescBn .It.DescEn}}<p class="desc">{{.}}</p>{{end}}
+    {{with pick .Lang .It.DescBn .It.DescEn}}<p class="desc"><bdi>{{.}}</bdi></p>{{end}}
     <div class="meta"><span class="price">{{money .It.Price}}</span><span class="time">⏱ {{.It.Prep}} {{t .Lang "min"}}</span></div>
     {{if .It.Available}}
     {{range $g := .It.Groups}}
     <fieldset class="ogroup" data-max="{{$g.Max}}">
-      <legend>{{if $g.Name}}{{$g.Name}}{{else}}{{t $.Lang "extras"}}{{end}}
+      <legend>{{if $g.Name}}<bdi>{{$g.Name}}</bdi>{{else}}{{t $.Lang "extras"}}{{end}}
         <span class="rule{{if ge $g.Min 1}} req{{end}}">{{if ge $g.Min 1}}{{t $.Lang "required"}}{{else}}{{t $.Lang "optional"}}{{end}}{{if eq $g.Max 1}} · {{t $.Lang "choose_one"}}{{else if gt $g.Max 1}} · {{tf $.Lang "choose_upto" $g.Max}}{{else if gt $g.Min 1}} · {{tf $.Lang "choose_atleast" $g.Min}}{{end}}</span></legend>
       {{range $g.Options}}
       <label class="oline"><input type="{{if eq $g.Max 1}}radio{{else}}checkbox{{end}}" name="{{if eq $g.Max 1}}opt_{{$g.ID}}{{else}}opt{{end}}" value="{{.ID}}" data-extra="{{.Extra}}"{{if index $.Sel .ID}} checked{{end}}{{if and (eq $g.Max 1) (ge $g.Min 1)}} required{{end}}>
-        <span class="oname">{{.Name}}</span>{{if .Extra}}<span class="oextra">+{{money .Extra}}</span>{{end}}</label>
+        <span class="oname"><bdi>{{.Name}}</bdi></span>{{if .Extra}}<span class="oextra">+{{money .Extra}}</span>{{end}}</label>
       {{end}}
     </fieldset>
     {{end}}
@@ -216,7 +219,7 @@
 
 {{define "g_bar"}}<div id="bar" class="bar" data-live="/events?t={{.Tok}}" hx-get="/t/{{.Tok}}/bar?tab={{.Tab}}" hx-trigger="refresh" data-every="4" hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
   {{range .Joins}}
-  <div class="join" data-key="j{{.ID}}"><span><b>{{.Name}}</b> {{t $.Lang "wants_join"}}</span>
+  <div class="join" data-key="j{{.ID}}"><span><b><bdi>{{.Name}}</bdi></b> {{t $.Lang "wants_join"}}</span>
     <button class="btn sm" hx-post="/t/{{$.Tok}}/join/{{.ID}}/allow?tab={{$.Tab}}" hx-target="#bar" hx-swap="outerHTML">{{t $.Lang "allow"}}</button>
     <button class="btn sm ghost" hx-post="/t/{{$.Tok}}/join/{{.ID}}/decline?tab={{$.Tab}}" hx-target="#bar" hx-swap="outerHTML">{{t $.Lang "decline"}}</button>
   </div>
@@ -232,7 +235,7 @@
 <div class="pagetitle"><h1>{{t .Lang "review_order"}}</h1></div>
 {{if .Err}}<p class="warn">{{.Err}}</p>{{end}}
 <details class="whoami">
-  <summary>{{t .Lang "ordering_as"}} <b>{{.G.Name}}</b> <span class="link">{{t .Lang "change_name"}}</span></summary>
+  <summary>{{t .Lang "ordering_as"}} <b><bdi>{{.G.Name}}</bdi></b> <span class="link">{{t .Lang "change_name"}}</span></summary>
   <form method="post" action="/t/{{.Tok}}/name" class="inline">
     <input name="name" value="{{.G.Name}}" required maxlength="30" autocomplete="given-name" aria-label="{{t .Lang "your_name"}}">
     <button class="btn sm">{{t .Lang "save"}}</button>
@@ -245,7 +248,7 @@
   <div class="sgrid">{{range .Suggest}}{{$art := dishart .NameEn .NameBn}}
     <div class="scard">
       <button class="spic pic a-{{$art}}" type="button" hx-get="/t/{{$.Tok}}/dish/{{.ID}}?page=cart" hx-target="#sheet" hx-swap="innerHTML" aria-label="{{tf $.Lang "details_of" (pick $.Lang .NameBn .NameEn)}}">{{template "dishpic" (dict "It" . "Art" $art)}}</button>
-      <b>{{pick $.Lang .NameBn .NameEn}}</b><span class="price">{{money .Price}}</span>
+      <b><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></b><span class="price">{{money .Price}}</span>
       {{template "g_add" (dict "Lang" $.Lang "Tok" $.Tok "It" . "From" "suggest" "Page" "cart")}}
     </div>
   {{end}}</div>
@@ -264,8 +267,8 @@
   {{range .Cart}}
   <div class="row">
     <div class="grow">
-      <b>{{pick $.Lang .NameBn .NameEn}}</b>{{if .Options}} <span class="muted">· {{.Options}}</span>{{end}}
-      <div class="muted">{{t $.Lang "added_by"}} {{.Guest}} · {{money .Unit}} {{t $.Lang "each"}}</div>
+      <b><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></b>{{if .Options}} <span class="muted">· <bdi>{{.Options}}</bdi></span>{{end}}
+      <div class="muted">{{t $.Lang "added_by"}} <bdi>{{.Guest}}</bdi> · {{money .Unit}} {{t $.Lang "each"}}</div>
       <input name="note" value="{{.Note}}" placeholder="{{t $.Lang "note_ph"}}" maxlength="120" aria-label="{{t $.Lang "note_label"}}"
              hx-post="/t/{{$.Tok}}/cart/{{.ID}}/note" hx-trigger="change" hx-swap="none">
     </div>
@@ -283,8 +286,8 @@
   {{if .CartVAT}}<div class="total"><span>{{t .Lang "vat"}} ({{pct .R.VAT}}%)</span><span>{{money .CartVAT}}</span></div>{{end}}
   <div class="total grand"><span>{{t .Lang "est_total"}}</span><b>{{money .CartGrand}}</b></div>
   <form method="post" action="/t/{{.Tok}}/order" data-confirm="{{.SendQ}}" data-confirm-yes="{{t .Lang "send"}}" data-confirm-show="#sendlist">
-    <button class="btn big">{{t .Lang "place_order"}} →</button></form>
-  <template id="sendlist"><ul class="sendlist">{{range .Cart}}<li><b>{{.Qty}} ×</b> {{pick $.Lang .NameBn .NameEn}}{{if .Options}} <span class="muted">· {{.Options}}</span>{{end}}</li>{{end}}</ul>
+    <button class="btn big">{{t .Lang "place_order"}} <span class="flip" aria-hidden="true">→</span></button></form>
+  <template id="sendlist"><ul class="sendlist">{{range .Cart}}<li><b>{{.Qty}} ×</b> <bdi>{{pick $.Lang .NameBn .NameEn}}</bdi>{{if .Options}} <span class="muted">· <bdi>{{.Options}}</bdi></span>{{end}}</li>{{end}}</ul>
     <div class="total grand"><span>{{t .Lang "est_total"}}</span><b>{{money .CartGrand}}</b></div></template>
   </div>
 {{end}}
@@ -320,11 +323,11 @@
   {{if or (eq $o.Status "cooking") (eq $o.Status "ready")}}{{if $o.Progress}}
   <div class="prog" role="progressbar" aria-label="{{t $.Lang "progress"}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{$o.Progress}}"><span style="width: {{$o.Progress}}%"></span></div>
   {{end}}{{end}}
-  {{if $o.Reason}}<p class="warn">{{$o.Reason}}</p>{{end}}
+  {{if $o.Reason}}<p class="warn"><bdi>{{$o.Reason}}</bdi></p>{{end}}
   {{range $o.Items}}
   <div class="row{{if eq .Status "cancelled"}} cancelled{{end}}">
-    <div class="grow">{{.Qty}} × {{pick $.Lang .NameBn .NameEn}}{{if .Options}} <span class="muted">· {{.Options}}</span>{{end}}
-      {{if .Note}}<div class="muted">“{{.Note}}”</div>{{end}}
+    <div class="grow">{{.Qty}} × <bdi>{{pick $.Lang .NameBn .NameEn}}</bdi>{{if .Options}} <span class="muted">· <bdi>{{.Options}}</bdi></span>{{end}}
+      {{if .Note}}<div class="muted"><bdi>“{{.Note}}”</bdi></div>{{end}}
       {{if eq .Status "cancel_requested"}}<div class="muted">{{t $.Lang "change_requested"}}</div>{{end}}
       {{if eq .Last "declined"}}<div class="warn">{{t $.Lang "change_declined"}}</div>{{end}}
       {{if eq .Last "approved"}}<div class="ok">{{t $.Lang "change_approved"}}</div>{{end}}
@@ -344,7 +347,7 @@
 {{if .Bill.Lines}}
 <section class="bill">
   <h2>{{t .Lang "bill"}}</h2>
-  {{range .Bill.Lines}}<div class="total"><span>{{.Qty}} × {{pick $.Lang .NameBn .NameEn}}</span><span>{{money .Amount}}</span></div>{{end}}
+  {{range .Bill.Lines}}<div class="total"><span>{{.Qty}} × <bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></span><span>{{money .Amount}}</span></div>{{end}}
   <div class="total line"><span>{{t .Lang "subtotal"}}</span><span>{{money .Bill.Subtotal}}</span></div>
   {{if .Bill.Discount}}<div class="total"><span>{{t .Lang "discount"}}{{if .Bill.DiscountPercent}} ({{pct .Bill.DiscountPercent}}%){{end}}</span><span>−{{money .Bill.Discount}}</span></div>{{end}}
   {{if .Bill.Service}}<div class="total"><span>{{t .Lang "service_charge"}} ({{pct .R.Service}}%)</span><span>{{money .Bill.Service}}</span></div>{{end}}
@@ -364,7 +367,7 @@
   {{range .Calls}}
   <div class="callbtn">
     <button class="btn ghost{{if .Done}} answered{{end}}" hx-post="/t/{{$.Tok}}/call" hx-vals='{"reason":"{{.Reason}}"}' hx-target="#live" hx-swap="outerHTML"{{if .Off}} disabled{{end}}><span class="ic" aria-hidden="true">{{.Icon}}</span>{{t $.Lang (print "call_" .Reason)}}</button>
-    {{if .Note}}<span class="callnote{{if .Done}} ok{{end}}">{{if .Done}}✓ {{end}}{{.Note}}</span>{{end}}
+    {{if .Note}}<span class="callnote{{if .Done}} ok{{end}}">{{if .Done}}✓ {{end}}<bdi>{{.Note}}</bdi></span>{{end}}
   </div>
   {{end}}
 </section>
@@ -380,7 +383,7 @@
       <div class="rate"><span>{{t .Lang "overall"}}</span>
         <span class="stars">{{range rev 5}}<label title="{{.}}/5"><input type="radio" name="rating" value="{{.}}" required><span aria-hidden="true">★</span><span class="sr">{{.}}</span></label>{{end}}</span></div>
       {{range .Bill.Lines}}
-      <div class="rate"><span>{{pick $.Lang .NameBn .NameEn}}</span>
+      <div class="rate"><span><bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></span>
         <select name="dish_{{.MenuItemID}}" aria-label="{{pick $.Lang .NameBn .NameEn}}"><option value="">–</option>{{range seq 5}}<option value="{{.}}">{{.}}★</option>{{end}}</select></div>
       {{end}}
       <textarea name="comment" rows="3" maxlength="500" placeholder="{{t .Lang "comment_ph"}}" aria-label="{{t .Lang "comment_ph"}}"></textarea>
@@ -394,12 +397,12 @@
 
 {{/* guest_receipt is a printable receipt of a paid bill: the guest prints it or saves it as a PDF. */}}
 {{define "guest_receipt"}}{{template "ghead" .}}
-<p class="noprint"><a href="/t/{{.Tok}}/orders">← {{t .Lang "back"}}</a></p>
+<p class="noprint"><a href="/t/{{.Tok}}/orders"><span class="flip" aria-hidden="true">←</span> {{t .Lang "back"}}</a></p>
 <section class="bill receipt">
   <h2>{{t .Lang "receipt_title"}}</h2>
   <p class="rhead"><b>{{.R.DisplayName}}</b>{{if .R.Address}}<br>{{.R.Address}}{{end}}{{if .R.Phone}}<br>{{.R.Phone}}{{end}}{{if .R.BIN}}<br>{{t .Lang "bin"}}: {{.R.BIN}}{{end}}</p>
   <p class="rmeta muted">{{if .Bill.InvoiceNo}}{{tf .Lang "invoice_no" (.R.InvoiceLabel .Bill.InvoiceNo)}} · {{end}}{{t .Lang "table"}} {{.Tbl.Label}} · {{t .Lang "group"}} {{.S.Label}}<br>{{.PaidAt}}{{if not .Bill.InvoiceNo}} · #{{.Ref}}{{end}}</p>
-  {{range .Bill.Lines}}<div class="total"><span>{{.Qty}} × {{pick $.Lang .NameBn .NameEn}}</span><span>{{money .Amount}}</span></div>{{end}}
+  {{range .Bill.Lines}}<div class="total"><span>{{.Qty}} × <bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></span><span>{{money .Amount}}</span></div>{{end}}
   <div class="total line"><span>{{t .Lang "subtotal"}}</span><span>{{money .Bill.Subtotal}}</span></div>
   {{if .Bill.Discount}}<div class="total"><span>{{t .Lang "discount"}}{{if .Bill.DiscountPercent}} ({{pct .Bill.DiscountPercent}}%){{end}}</span><span>−{{money .Bill.Discount}}</span></div>{{end}}
   {{if .Bill.Service}}<div class="total"><span>{{t .Lang "service_charge"}} ({{pct .R.Service}}%)</span><span>{{money .Bill.Service}}</span></div>{{end}}

@@ -164,12 +164,7 @@ func chosenOptions(r *http.Request, it Item, lang string) ([]Opt, map[int64]bool
 	return sel, ids, msg
 }
 
-func guestName(lang, bn, en string) string {
-	if lang == "bn" && bn != "" || en == "" {
-		return bn
-	}
-	return en
-}
+func guestName(lang, bn, en string) string { return i18n.Pick(lang, bn, en) }
 
 func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 	c, ok := a.joined(w, r)

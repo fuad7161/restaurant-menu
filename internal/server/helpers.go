@@ -162,15 +162,23 @@ var templateFuncs = template.FuncMap{
 	"dishTags": func() []string { return dishTags },
 	// tf is t with fmt arguments: {{tf .Lang "s_table" .Label}}
 	"tf": func(lang, key string, args ...any) string { return fmt.Sprintf(i18n.T(lang, key), args...) },
-	// pick chooses the Bangla or English name, falling back to whichever exists.
-	"pick": func(lang, bn, en string) string {
-		if lang == "bn" && bn != "" {
-			return bn
+	// pick chooses the Bangla or English name, falling back to whichever exists: Bangla for a
+	// Bangla reader, English for the others (see i18n.Pick).
+	"pick": i18n.Pick,
+	// langs are the languages of the language menu; langname is a language's own name
+	// ("العربية"), dir its writing direction for the dir attribute ("rtl" or "ltr").
+	"langs":    func() []string { return i18n.Langs },
+	"langname": i18n.Name,
+	"dir":      i18n.Dir,
+	// svcpage reports whether a staff page is a service screen, shown in the staff member's
+	// language (and right to left in Arabic). Owner pages are English only and stay left to
+	// right; only their sidebar follows the staff member's language.
+	"svcpage": func(page any) bool {
+		switch page, _ := page.(string); page {
+		case "kitchen", "counter", "tables", "stock", "account", "bill":
+			return true
 		}
-		if en != "" {
-			return en
-		}
-		return bn
+		return false
 	},
 	"dict": func(v ...any) M {
 		m := M{}

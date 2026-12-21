@@ -166,7 +166,7 @@
 
 {{/* ---------- 3. proof: what it runs on, and four true numbers ---------- */}}
 {{define "h_mq_items"}}{{$h := .H}}{{$L := or .Lang "en"}}
-<li>{{template "hi_phone"}}{{$h.pi_android}}</li><li>{{template "hi_phone"}}{{$h.pi_iphone}}</li><li>{{template "hi_tablet"}}{{$h.pi_tablet}}</li><li>{{template "hi_laptop"}}{{$h.pi_laptop}}</li><li>{{template "i_print"}}{{$h.pi_printer}}</li><li>{{template "hi_coin"}}{{t $L "m_cash"}}</li><li>{{template "hi_coin"}}{{t $L "m_bkash"}}</li><li>{{template "hi_coin"}}{{t $L "m_nagad"}}</li><li>{{template "hi_coin"}}{{t $L "m_card"}}</li><li lang="bn">{{template "hi_lang"}}{{$h.pi_bangla}}</li><li lang="en">{{template "hi_lang"}}{{$h.pi_english}}</li><li>{{template "hi_receipt"}}{{$h.pi_vat}}</li>{{end}}
+<li>{{template "hi_phone"}}{{$h.pi_android}}</li><li>{{template "hi_phone"}}{{$h.pi_iphone}}</li><li>{{template "hi_tablet"}}{{$h.pi_tablet}}</li><li>{{template "hi_laptop"}}{{$h.pi_laptop}}</li><li>{{template "i_print"}}{{$h.pi_printer}}</li><li>{{template "hi_coin"}}{{t $L "m_cash"}}</li><li>{{template "hi_coin"}}{{t $L "m_bkash"}}</li><li>{{template "hi_coin"}}{{t $L "m_nagad"}}</li><li>{{template "hi_coin"}}{{t $L "m_card"}}</li><li lang="bn">{{template "hi_lang"}}{{$h.pi_bangla}}</li><li lang="en">{{template "hi_lang"}}{{$h.pi_english}}</li><li lang="hi">{{template "hi_lang"}}{{langname "hi"}}</li><li lang="ar" dir="rtl">{{template "hi_lang"}}{{langname "ar"}}</li><li>{{template "hi_receipt"}}{{$h.pi_vat}}</li>{{end}}
 
 {{define "h_proof"}}{{$h := .H}}{{$n := .Nums}}
 <section class="proof" aria-labelledby="proof-h">
@@ -182,7 +182,7 @@
       <li><b class="stat-n">{{$n.zero}}</b><span class="stat-l">{{$h.stat1_l}}</span></li>
       <li><b class="stat-n"><span data-count="10">{{$n.ten}}</span> <small>{{$h.stat2_u}}</small></b><span class="stat-l">{{$h.stat2_l}}</span></li>
       <li><b class="stat-n"><span data-count="{{$n.free_n}}">{{$n.free}}</span></b><span class="stat-l">{{$h.stat3_l}}</span></li>
-      <li><b class="stat-n"><span data-count="2">{{$n.two}}</span></b><span class="stat-l">{{$h.stat4_l}}</span></li>
+      <li><b class="stat-n"><span data-count="4">{{$n.four}}</span></b><span class="stat-l">{{$h.stat4_l}}</span></li>
     </ul>
   </div>
 </section>{{end}}

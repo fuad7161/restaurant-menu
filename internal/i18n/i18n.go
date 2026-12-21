@@ -1,38 +1,83 @@
 // Package i18n holds the texts of the guest screens and the staff service screens.
-// Guest screens are in Bangla and English (Bangla by default). The staff service screens
-// (sidebar, kitchen, counter, take order, sold out) switch between English (the default) and
-// Bangla. The owner pages are English only.
+// Guest screens and the staff service screens (sidebar, kitchen, counter, take order, sold out,
+// account) are in English (the default), Bangla, Hindi and Arabic; guests and staff each pick
+// their own language. Arabic is written right to left. The owner pages are English only.
 package i18n
 
 import "net/http"
 
-// Lang is the guest's language: the "lang" cookie, Bangla unless it says English.
-func Lang(r *http.Request) string {
-	if c, err := r.Cookie("lang"); err == nil && c.Value == "en" {
-		return "en"
-	}
-	return "bn"
+// Langs are the languages a guest or a staff member can pick, in the order the language menu
+// lists them. English comes first: it is the default.
+var Langs = []string{"en", "bn", "hi", "ar"}
+
+// names are the languages' own names, shown in the language menu.
+var names = map[string]string{"en": "English", "bn": "বাংলা", "hi": "हिन्दी", "ar": "العربية"}
+
+// Supported reports whether l is one of Langs.
+func Supported(l string) bool {
+	_, ok := names[l]
+	return ok
 }
 
-// StaffLang is a staff member's language: the "staff_lang" cookie, English unless it says Bangla.
-func StaffLang(r *http.Request) string {
-	if c, err := r.Cookie("staff_lang"); err == nil && c.Value == "bn" {
-		return "bn"
+// Name is a language's name in that language: "हिन्दी" for "hi".
+func Name(l string) string { return names[l] }
+
+// Dir is the writing direction of a language, for the HTML dir attribute: "rtl" for Arabic,
+// "ltr" for the others.
+func Dir(l string) string {
+	if l == "ar" {
+		return "rtl"
+	}
+	return "ltr"
+}
+
+// Lang is the guest's language: the "lang" cookie when it names a supported language, English otherwise.
+func Lang(r *http.Request) string { return cookieLang(r, "lang") }
+
+// StaffLang is a staff member's language: the "staff_lang" cookie when it names a supported
+// language, English otherwise.
+func StaffLang(r *http.Request) string { return cookieLang(r, "staff_lang") }
+
+func cookieLang(r *http.Request, name string) string {
+	if c, err := r.Cookie(name); err == nil && Supported(c.Value) {
+		return c.Value
 	}
 	return "en"
 }
 
+// T is the text for key in lang. A text missing in Hindi or Arabic falls back to English (the
+// tests make sure none is missing), and an unknown key is returned as it is.
 func T(lang, key string) string {
-	if s, ok := texts[key]; ok {
-		if lang == "bn" {
-			return s[1]
-		}
-		return s[0]
+	s, ok := texts[key]
+	if !ok {
+		return key
 	}
-	return key
+	switch lang {
+	case "bn":
+		return s[1]
+	case "hi":
+		if t, ok := hiTexts[key]; ok {
+			return t
+		}
+	case "ar":
+		if t, ok := arTexts[key]; ok {
+			return t
+		}
+	}
+	return s[0]
 }
 
-// key: {English, Bangla}
+// Pick chooses between a name the owner typed in Bangla and in English (dishes, categories):
+// the Bangla one for a Bangla reader, the English one for everyone else, falling back to
+// whichever exists.
+func Pick(lang, bn, en string) string {
+	if lang == "bn" && bn != "" || en == "" {
+		return bn
+	}
+	return en
+}
+
+// key: {English, Bangla}. Hindi is in hi.go, Arabic in ar.go, with the same keys.
 var texts = map[string][2]string{
 	"table":            {"Table", "টেবিল"},
 	"offsite_title":    {"Connect to the restaurant Wi-Fi", "রেস্টুরেন্টের ওয়াই-ফাইতে যুক্ত হোন"},
@@ -204,7 +249,7 @@ var texts = map[string][2]string{
 	"s_open_menu":          {"Open menu", "মেনু খুলুন"},
 	"s_close_menu":         {"Close menu", "মেনু বন্ধ করুন"},
 	"s_main_menu":          {"Main menu", "প্রধান মেনু"},
-	"s_lang_switch":        {"বাংলা", "English"},
+	"language":             {"Language", "ভাষা"},
 	"role_owner":           {"owner", "মালিক"},
 	"role_manager":         {"manager", "ম্যানেজার"},
 	"s_manager":            {"Manager", "ম্যানেজার"},
@@ -303,6 +348,7 @@ var texts = map[string][2]string{
 	"s_reports":            {"Reports", "রিপোর্ট"},
 	"s_activity":           {"Activity log", "কার্যকলাপ"},
 	"s_branches":           {"Branches", "শাখা"},
+	"s_business":           {"Business", "ব্যবসা"},
 	"s_all_branches":       {"All branches", "সব শাখা"},
 	"s_working_in":         {"Working in", "যে শাখায় কাজ করছেন"},
 	"s_closing":            {"Closing report", "দিনশেষের হিসাব"},

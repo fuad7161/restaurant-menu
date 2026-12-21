@@ -548,8 +548,9 @@ fieldset.checks label { display: flex; gap: 8px; align-items: center; font-weigh
 .side nav a:hover { background: var(--subtle); color: var(--ink); }
 .side nav a.on { background: var(--brand-soft); color: var(--brand-deep); font-weight: 600; }
 .side nav a.on svg { color: var(--brand); }
-.langsw { display: block; margin: 8px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 500; text-align: center; font-size: .9375rem; }
-.langsw:hover { background: var(--subtle); color: var(--ink); }
+.langsw { display: flex; align-items: center; gap: 8px; margin: 8px 12px; color: var(--muted); }
+.langsw svg { flex: none; }
+.langsw select { flex: 1; min-width: 0; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: .9375rem; color: var(--ink); background: var(--bg, #fff); cursor: pointer; }
 .sidefoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); }
 .sidefoot .who { min-width: 0; font-weight: 600; font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidefoot .who small { display: block; color: var(--muted); font-weight: 400; font-size: .8125rem; text-transform: capitalize; }
@@ -1164,7 +1165,7 @@ dialog.sheet[open] { animation: mo-sheet .35s var(--ease-out); }
   .stars label { transition: transform .15s var(--ease-spring), color .15s; }
   .stars label:hover { transform: scale(1.2); }
 }
-a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .langsw, .qty button { transition: background-color .15s, border-color .15s, color .15s; }
+a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .qty button { transition: background-color .15s, border-color .15s, color .15s; }
 
 /* a new order, call or bill (app.js marks it "fresh") drops in with a short brand glow */
 .fresh { animation: mo-fresh .55s var(--ease-spring) backwards, mo-glow 2.4s ease-out; }
@@ -1185,3 +1186,44 @@ a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .lan
 
 /* owner: summary numbers sit on a faint brand tint */
 .stat { background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, var(--surface)), var(--surface) 70%); }
+
+/* ---------- guest language menu ---------- */
+.langmenu { position: relative; flex: none; }
+.langmenu > summary { gap: 6px; list-style: none; cursor: pointer; user-select: none; }
+.langmenu > summary::-webkit-details-marker { display: none; }
+.langmenu[open] > summary { background: var(--subtle); }
+.langlist { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 160px; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); }
+.langlist a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 500; }
+.langlist a:hover { background: var(--subtle); color: var(--ink); }
+.langlist a[aria-current] { background: var(--subtle); font-weight: 700; }
+
+/* ---------- right to left (Arabic) ----------
+   Guest pages and staff service screens in Arabic carry dir="rtl". Flex and grid rows flip by
+   themselves; these rules mirror what is set on one side. html[dir=rtl] is the page layout (the
+   sidebar moves to the right); [dir=rtl] alone also mirrors inside the sidebar of an owner page,
+   which is English but whose sidebar follows the staff member's language. */
+[dir=rtl] .flip { display: inline-block; transform: scaleX(-1); }
+[dir=rtl] .langlist { right: auto; left: 0; }
+/* the restaurant's name keeps its own direction (dir="auto"), so a long English name is cut at its end */
+.gtop strong { text-align: left; }
+[dir=rtl] .gtop strong, [dir=rtl] .hello form, [dir=rtl] .iname, [dir=rtl] .fcard { text-align: right; }
+[dir=rtl] .msearch { padding-left: 12px; padding-right: 42px; background-position: right 15px center; }
+[dir=rtl] .bar nav a b { left: auto; right: calc(50% + 6px); }
+[dir=rtl] .sheetx { right: auto; left: 12px; }
+[dir=rtl] .dflag { left: auto; right: 8px; }
+[dir=rtl] .whoami .link, [dir=rtl] .order .status, [dir=rtl] .call .btn:first-of-type { margin-left: 0; margin-right: auto; }
+[dir=rtl] .steps li + li::after { right: auto; left: 50%; }
+[dir=rtl] .chips a span { margin-left: 0; margin-right: 4px; }
+[dir=rtl] .kcard { border-left: 1px solid var(--line); border-right: 4px solid var(--line-strong); }
+[dir=rtl] .kcard.age-warn { border-right-color: #d97706; }
+[dir=rtl] .kcard.age-late { border-right-color: var(--bad); }
+html[dir=rtl] .side { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--line); }
+@media (min-width: 1024px) {
+  html[dir=rtl] body.staff { padding-left: 0; padding-right: 240px; }
+  html[dir=rtl] body.staff .toasts { left: 0; right: 240px; }
+}
+@media (max-width: 1023.98px) {
+  html[dir=rtl] .side { transform: translateX(105%); }
+  html[dir=rtl] body.navopen .side { transform: none; }
+}
+@media print { html[dir=rtl] body.staff { padding-right: 0; } }

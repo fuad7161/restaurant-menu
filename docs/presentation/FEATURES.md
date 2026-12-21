@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 4d03fbe on 2026-12-19 -->
+<!-- presentation-sync: last synced at commit 3b6d3f1 (plus the uncommitted language change) on 2026-12-20 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -14,7 +14,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | --- | --- | --- |
 | G-01 | Scan the table QR and the restaurant's menu opens, already knowing the table. No app, no signup. | `internal/server/guest.go` (`gLanding`, `gEnter`) |
 | G-02 | Restaurant branding on every guest screen: logo or initial mark, brand colour as the accent and as a light tint in the warm paper-toned page, with white cards on top, tagline, address, phone. In a business with several branches the header reads "Kacchi Ghar · Gulshan": the business's branding (or the branch's own, when the owner set one) with the branch's name, address and phone. | `web/templates/guest.html` (`ghead`, `rmark`), `internal/server/theme.go`, `Restaurant.DisplayName` in `models.go` |
-| G-03 | Bangla and English, switchable at any time. | `internal/i18n/i18n.go`, `gLang` |
+| G-03 | English (the default), Bangla, Hindi or Arabic, picked from a language menu at the top and switchable at any time. Arabic screens read right to left. Dish names show in Bangla for Bangla readers and in English for everyone else. | `internal/i18n` (`i18n.go`, `hi.go`, `ar.go`), `gLang`, `ghead` template |
 | G-04 | Menu by category with photos, short descriptions, prices in taka and tags (Popular, Chef's pick, New, Vegetarian, spice level). A "Recommended" row shows the owner's featured dishes. A line says which charges (VAT, service) come on top. Sold-out dishes are greyed out. Each dish card shows the name, description and price first with the photo on the right; its Add button is a soft tint of the restaurant's colour and fills once the dish is in the cart. The bottom bar floats above the page, and its cart button turns into a filled pill with the number of items and the total. | `internal/server/queries.go` (`menu`, `bestSellers`), `guest.go` (`infoData`), `guest_menu` template |
 | G-05 | One cart shared by the whole group. Every item shows who added it. | `internal/server/guest_cart.go` |
 | G-06 | Warning when someone else already added the same dish ("Rafi already added 1 biryani. Add another?"). | `gCartAdd`, i18n `dup_warn` |
@@ -51,7 +51,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | K-10 | Light left sidebar for staff; it slides in on phones. It shows only the screens that role can open, with the branch name under the restaurant name, and each role starts on its own page: kitchen on the Kitchen board, waiter on Take order, cashier on the Counter, owner and manager on the Dashboard. | `shead` in `web/templates/staff.html`, `staffHome` in `perm.go` |
 | K-11 | Undo "Mark ready" (kitchen) or "Mark served" (waiter) within a minute, from the message that appears. Each undo is in the activity log. | `orderAct` (`undo`) |
 | K-12 | Kitchen and counter screens keep the tablet awake where the browser allows it (otherwise a note says how), and staff screens can be installed on the home screen. | `app.js`, `web/static/manifest.webmanifest` |
-| K-13 | Staff service screens (sidebar, kitchen, counter, take order, sold out) in Bangla or English, switched in the sidebar. Owner pages stay English. | `staffLang` in `auth.go`, `internal/i18n` |
+| K-13 | Staff service screens (sidebar, kitchen, counter, take order, sold out, my account, printed bill) in English, Bangla, Hindi or Arabic (right to left), picked from a dropdown at the bottom of the sidebar; each staff member keeps their own choice. Owner pages stay English; only their sidebar follows the chosen language. | `staffLang` in `auth.go`, `internal/i18n` |
 | K-14 | My account: log out on all devices. The owner also changes their own password there (other devices are logged out) and sets their email. Staff can't change their password; the owner sets it. The page opens with who is logged in (name, phone, role and branch), then email and password side by side with "Log out on all devices" and Bosho's phone, WhatsApp, email and Facebook. | `account`, `accountPassword`, `logoutAll` in `auth.go`, `accountEmail` in `email.go` |
 | K-15 | Discount on a bill: the owner or a manager takes a percent or a taka amount off, with a reason that must be written. It comes off before service charge and VAT, can be changed or removed until the bill is paid, and every change goes into the activity log. Cashiers can't give discounts. | `internal/server/counter.go` (`sessionDiscount`), `billTotals` in `queries.go` |
 | K-16 | Printed bill from the counter, sized for a receipt printer or A4: before payment the bill for the table, after payment the receipt. It shows the branch's name, address and VAT number (BIN) and, once paid, an invoice number that each branch counts on its own (1, 2, 3), printed with the branch's code when it has one ("GUL-0042"). | `sessionPrint`, `sessionPaid` in `counter.go`, `staff_bill` template, `Restaurant.InvoiceLabel` |
@@ -120,7 +120,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 
 ## Not built yet
 
-Online payment (bKash, Nagad, card gateway), split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
+Online payment (bKash, Nagad, card gateway), dish names in Hindi or Arabic (those guests see the English names), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
 
 ## Removed
 
