@@ -57,6 +57,62 @@ func signupOwner(c *tclient) {
 		"email": {"rahim@example.com"}, "password": {"firstpass1"}})
 }
 
+// The sign-up page asks only for the restaurant, phone, email and password: the owner starts as
+// "Owner" and fills in their name later.
+func TestSignupWithoutAName(t *testing.T) {
+	a, _, c := mailApp(t)
+	body := c.get("/signup")
+	if strings.Contains(body, `name="name"`) {
+		t.Fatal("the sign-up page still asks for the owner's name")
+	}
+	for _, f := range []string{"restaurant", "phone", "email", "password"} {
+		if !strings.Contains(body, `name="`+f+`"`) {
+			t.Fatalf("the sign-up page has no %s field", f)
+		}
+	}
+	c.do("POST", "/signup", url.Values{"restaurant": {"Kacchi Ghar"}, "phone": {"01910000001"},
+		"email": {"nila@example.com"}, "password": {"firstpass1"}})
+	var name string
+	a.db.QueryRow(`SELECT name FROM staff_users WHERE email='nila@example.com'`).Scan(&name)
+	if name != "Owner" {
+		t.Fatalf("owner name = %q, want Owner", name)
+	}
+}
+
+// The owner puts their name in later on My account; a waiter has no such form.
+func TestOwnerSetsNameOnMyAccount(t *testing.T) {
+	a, _, c := mailApp(t)
+	c.do("POST", "/signup", url.Values{"restaurant": {"Kacchi Ghar"}, "phone": {"01910000002"},
+		"email": {"mim@example.com"}, "password": {"firstpass1"}})
+	if body := c.get("/staff/account"); !strings.Contains(body, `action="/staff/account/name"`) {
+		t.Fatal("My account has no name form for the owner")
+	}
+	c.do("POST", "/staff/account/name", url.Values{"name": {"  Mim Akter "}})
+	var name string
+	a.db.QueryRow(`SELECT name FROM staff_users WHERE phone='01910000002'`).Scan(&name)
+	if name != "Mim Akter" {
+		t.Fatalf("name = %q, want Mim Akter", name)
+	}
+	c.do("POST", "/staff/account/name", url.Values{"name": {"   "}})
+	a.db.QueryRow(`SELECT name FROM staff_users WHERE phone='01910000002'`).Scan(&name)
+	if name != "Mim Akter" {
+		t.Fatalf("an empty name was saved: %q", name)
+	}
+
+	c.do("POST", "/owner/staff", url.Values{"name": {"Karim"}, "phone": {"01920000002"}, "password": {"waiterpass"}, "role": {"waiter"}})
+	jar, _ := cookiejar.New(nil)
+	w := &tclient{t, &http.Client{Jar: jar}, c.url}
+	w.do("POST", "/login", url.Values{"phone": {"01920000002"}, "password": {"waiterpass"}})
+	if body := w.get("/staff/account"); strings.Contains(body, `action="/staff/account/name"`) {
+		t.Fatal("a waiter sees the name form")
+	}
+	w.do("POST", "/staff/account/name", url.Values{"name": {"Someone else"}})
+	a.db.QueryRow(`SELECT name FROM staff_users WHERE phone='01920000002'`).Scan(&name)
+	if name != "Karim" {
+		t.Fatalf("a waiter renamed themselves: %q", name)
+	}
+}
+
 func TestSignupWithVerificationOffSendsNothing(t *testing.T) {
 	a, fm, c := mailApp(t)
 	signupOwner(c)

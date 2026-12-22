@@ -134,7 +134,7 @@ func TestGoogleSignup(t *testing.T) {
 	c := newTClient(t, srv)
 	state := start(c, "login", "")
 	b := c.get(googleCallback + "?code=good-code&state=" + state)
-	if !strings.Contains(b, "Finish setting up") || !strings.Contains(b, "new.owner@example.com") || !strings.Contains(b, `value="Rahim Uddin"`) {
+	if !strings.Contains(b, "Finish setting up") || !strings.Contains(b, "new.owner@example.com") || strings.Contains(b, `name="name"`) {
 		t.Fatal("not sent to a prefilled signup:\n" + b)
 	}
 	if a.currentStaffByJar(c) != "" {
@@ -144,17 +144,18 @@ func TestGoogleSignup(t *testing.T) {
 		t.Error("Google signup asks for a password")
 	}
 	// The email (and any password) sent with the form is ignored: the one Google confirmed is used.
-	c.do("POST", "/signup", url.Values{"restaurant": {"Rahim's Kitchen"}, "name": {"Rahim Uddin"}, "phone": {"01811111111"},
+	// The page asks no name: the owner's name is the one on the Google account.
+	c.do("POST", "/signup", url.Values{"restaurant": {"Rahim's Kitchen"}, "phone": {"01811111111"},
 		"email": {"someone.else@example.com"}, "password": {"sent-anyway-1"}})
 	if a.currentStaffByJar(c) != "01811111111" {
 		t.Fatal("not logged in after Google signup")
 	}
-	var got string
+	var got, name string
 	var verified int64
 	var pwSet bool
-	a.db.QueryRow(`SELECT email,email_verified_at,password_set FROM staff_users WHERE phone='01811111111'`).Scan(&got, &verified, &pwSet)
-	if got != "new.owner@example.com" || verified == 0 || pwSet {
-		t.Fatalf("saved email %q verified %d password_set %v", got, verified, pwSet)
+	a.db.QueryRow(`SELECT email,name,email_verified_at,password_set FROM staff_users WHERE phone='01811111111'`).Scan(&got, &name, &verified, &pwSet)
+	if got != "new.owner@example.com" || name != "Rahim Uddin" || verified == 0 || pwSet {
+		t.Fatalf("saved email %q name %q verified %d password_set %v", got, name, verified, pwSet)
 	}
 	if b := c.get("/staff/account"); !strings.Contains(b, "Set a password") {
 		t.Error("account page doesn't offer to set a password")

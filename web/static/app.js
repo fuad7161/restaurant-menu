@@ -586,3 +586,20 @@ document.addEventListener('click', function (e) {
     if (!d.contains(e.target)) d.removeAttribute('open');
   });
 });
+
+// Password boxes on the account pages (template "pwfield"): the Show button is hidden until this
+// runs, then switches the field between hidden and shown text.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.pwshow').forEach(function (b) {
+    var input = document.getElementById(b.getAttribute('aria-controls'));
+    if (!input) return;
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.textContent = show ? b.dataset.hide : b.dataset.show;
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      input.focus();
+    });
+  });
+});

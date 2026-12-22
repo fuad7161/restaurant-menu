@@ -63,13 +63,8 @@
 {{define "glogo"}}<svg class="glogo" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>{{end}}
 {{define "orline"}}<div class="orline" role="separator"><span>{{.}}</span></div>{{end}}
 
-{{define "login"}}{{template "phead" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
-<body class="plain">
-<main>
-  <div class="authwrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
-    {{if .Langs}}{{template "langpick" .}}{{end}}
-    <form method="post" action="/login" class="card form authform">
+{{define "login"}}{{template "authtop" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
+    <form method="post" action="/login" class="authform">
       {{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}
       <h1>{{t $L "u_login"}}</h1>
       <p class="sub">{{t $L "u_login_sub"}}</p>
@@ -77,69 +72,133 @@
       {{if eq .Done "reset"}}<p class="okmsg" role="status">{{t $L "u_reset_done"}}</p>{{end}}
       {{if .Google}}{{template "gbtn" (dict "From" "login" "Next" .Next "Text" (t $L "u_google_continue"))}}
       {{template "orline" (t $L "u_or_phone")}}{{end}}
-      <label>{{t $L "u_phone"}} <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username"></label>
-      <label>{{t $L "u_password"}} <input name="password" type="password" required autocomplete="current-password"></label>
+      <label for="phone">{{t $L "u_phone"}}</label>
+      <input id="phone" name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username">
+      <div class="pwrow"><label for="password">{{t $L "u_password"}}</label><a href="/forgot">{{t $L "u_forgot_link"}}</a></div>
+      {{template "pwfield" (dict "L" $L "Auto" "current-password")}}
       <button class="btn big">{{t $L "u_login"}}</button>
-      <p class="muted authfoot"><a href="/forgot">{{t $L "u_forgot_link"}}</a></p>
-      <p class="muted authfoot">{{t $L "u_new_rest"}} <a href="/signup">{{t $L "u_signup_free"}}</a></p>
-      {{template "authhelp" .}}
+      <p class="authfoot">{{t $L "u_new_rest"}} <a href="/signup">{{t $L "u_signup_free"}}</a></p>
     </form>
-  </div>
-</main>
-</body></html>{{end}}
+{{template "authend" .}}{{end}}
 
-{{define "signup"}}{{template "phead" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
-<body class="plain">
-<main>
-  {{/* Phones: one column. Wider screens: fields in two columns, so the page fits without scrolling. */}}
-  <div class="authwrap signupwrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
-    {{if .Langs}}{{template "langpick" .}}{{end}}
-    <form method="post" action="/signup" class="card form authform">
+{{/* Sign-up asks only what the account needs: the restaurant, a phone to log in with, an email for
+   password resets and a password. The owner's name and everything else is filled in later. */}}
+{{define "signup"}}{{template "authtop" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
+    <form method="post" action="/signup" class="authform">
       {{if .GoogleEmail}}
       <h1>{{t $L "u_finish"}}</h1>
       <p class="sub">{{t $L "u_finish_sub"}}</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
       <div class="gaccount">{{template "glogo"}}<div><b class="ltr">{{.GoogleEmail}}</b><small>{{t $L "u_google_account"}}</small></div>
         <a href="/signup?google=off">{{t $L "u_change"}}</a></div>
-      <div class="fgrid">
-        <label>{{t $L "u_rest_name"}} <input name="restaurant" value="{{.Restaurant}}" required maxlength="60" autofocus></label>
-        <label>{{t $L "u_your_name"}} <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
-        <label>{{t $L "u_phone"}} <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="tel"></label>
-        <div class="fsubmit"><button class="btn big">{{t $L "u_create"}}</button>
-          <p class="muted authfoot">{{t $L "u_have_account"}} <a href="/login">{{t $L "u_login"}}</a></p></div>
-      </div>
+      <label for="restaurant">{{t $L "u_rest_name"}}</label>
+      <input id="restaurant" name="restaurant" value="{{.Restaurant}}" required maxlength="60" autofocus>
+      <label for="phone">{{t $L "u_phone"}}</label>
+      <input id="phone" name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="tel">
       {{else}}
       <h1>{{t $L "u_signup"}}</h1>
       <p class="sub">{{t $L "u_signup_sub"}}</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
       {{if .Google}}{{template "gbtn" (dict "From" "signup" "Text" (t $L "u_google_signup"))}}
       {{template "orline" (t $L "u_or_email")}}{{end}}
-      <div class="fgrid">
-        <label>{{t $L "u_rest_name"}} <input name="restaurant" value="{{.Restaurant}}" required maxlength="60"></label>
-        <label>{{t $L "u_your_name"}} <input name="name" value="{{.Name}}" required maxlength="40" autocomplete="name"></label>
-        <label>{{t $L "u_phone"}} <input name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username"></label>
-        <div><label>{{t $L "u_email"}} <input name="email" type="email" value="{{.Email}}" required maxlength="120" autocomplete="email" aria-describedby="emhelp"></label>
-          <p class="muted help" id="emhelp">{{t $L "u_email_help"}}</p></div>
-        <div><label>{{t $L "u_password"}} <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pwhelp"></label>
-          <p class="muted help" id="pwhelp">{{t $L "u_pw_help"}}</p></div>
-        <div class="fsubmit"><button class="btn big">{{t $L "u_create"}}</button>
-          <p class="muted authfoot">{{t $L "u_have_account"}} <a href="/login">{{t $L "u_login"}}</a></p></div>
-      </div>
+      <label for="restaurant">{{t $L "u_rest_name"}}</label>
+      <input id="restaurant" name="restaurant" value="{{.Restaurant}}" required maxlength="60">
+      <label for="phone">{{t $L "u_phone"}}</label>
+      <input id="phone" name="phone" value="{{.Phone}}" required inputmode="tel" autocomplete="username">
+      <label for="email">{{t $L "u_email"}}</label>
+      <input id="email" name="email" type="email" value="{{.Email}}" required maxlength="120" autocomplete="email" aria-describedby="emhelp">
+      <p class="help" id="emhelp">{{t $L "u_email_help"}}</p>
+      <label for="password">{{t $L "u_password"}}</label>
+      {{template "pwfield" (dict "L" $L "Auto" "new-password" "Min" 8 "Help" "pwhelp")}}
+      <p class="help" id="pwhelp">{{t $L "u_pw_help"}}</p>
       {{end}}
-      {{template "authhelp" .}}
+      <button class="btn big">{{t $L "u_create"}}</button>
+      <p class="authfoot">{{t $L "u_have_account"}} <a href="/login">{{t $L "u_login"}}</a></p>
     </form>
-  </div>
-</main>
-</body></html>{{end}}
+{{template "authend" .}}{{end}}
 
-{{/* Forgot password, set a new password, email confirmed: plain pages like login. */}}
-{{define "authtop"}}{{template "phead" .}}
-<body class="plain">
-<main>
-  <div class="authwrap">
+{{/* A password box with a Show button (app.js turns the button on; without JavaScript it stays hidden). */}}
+{{define "pwfield"}}<div class="pwbox"><input id="password" name="password" type="password" required{{with .Min}} minlength="{{.}}"{{end}} autocomplete="{{.Auto}}"{{with .Help}} aria-describedby="{{.}}"{{end}}>
+        <button type="button" class="pwshow" hidden data-show="{{t .L "u_show_pw"}}" data-hide="{{t .L "u_hide_pw"}}" aria-controls="password" aria-pressed="false">{{t .L "u_show_pw"}}</button></div>{{end}}
+
+{{/* The frame of every account page (log in, sign up, forgot password, new password, email
+   confirmed): on wide screens a brand panel with a drawing at the start side and the form beside
+   it; on phones only the form, under the logo. "authend" closes it with the help contacts. */}}
+{{define "authtop"}}{{template "phead" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
+<body class="plain authpage">
+<div class="auth">
+  <aside class="auth-side">
     <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
-    {{if .Langs}}{{template "langpick" .}}{{end}}{{end}}
+    {{template "authart"}}
+    <div class="auth-say">
+      <p class="say">{{t $L "u_side_1"}} <span>{{t $L "u_side_2"}}</span></p>
+      <ul>
+        <li>{{template "authtick"}}{{t $L "u_pt_1"}}</li>
+        <li>{{template "authtick"}}{{t $L "u_pt_2"}}</li>
+        <li>{{template "authtick"}}{{t $L "u_pt_3"}}</li>
+      </ul>
+    </div>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-top">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
+      {{if .Langs}}{{template "langpick" .}}{{end}}
+    </div>
+    <div class="auth-body">
+{{end}}
+{{define "authend"}}    </div>
+    {{template "authhelp" .}}
+  </main>
+</div>
+</body></html>{{end}}
+{{define "authtick"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{end}}
+{{/* The drawing on the brand panel: a QR stand on a table and a phone with an order sent. */}}
+{{define "authart"}}<svg class="auth-art" viewBox="0 0 440 300" aria-hidden="true">
+  <defs>
+    <linearGradient id="aa-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+    <linearGradient id="aa-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#f3ebe3"/></linearGradient>
+  </defs>
+  <rect x="10" y="238" width="420" height="34" rx="17" fill="url(#aa-top)"/>
+  <rect x="10" y="238" width="420" height="2" rx="1" fill="#fff" opacity=".25"/>
+  <!-- the QR stand -->
+  <ellipse cx="146" cy="246" rx="86" ry="9" fill="#000" opacity=".22"/>
+  <path d="M86 92 L206 92 L218 244 L74 244 Z" fill="#e9dfd4"/>
+  <rect x="80" y="84" width="132" height="160" rx="12" fill="#fffdf9"/>
+  <rect x="80" y="84" width="132" height="4" rx="2" fill="#fff"/>
+  <g transform="translate(106 104)" fill="#2a1513">
+    <rect width="26" height="26" rx="4"/><rect x="5" y="5" width="16" height="16" rx="2" fill="#fffdf9"/><rect x="9" y="9" width="8" height="8" rx="1"/>
+    <rect x="54" width="26" height="26" rx="4"/><rect x="59" y="5" width="16" height="16" rx="2" fill="#fffdf9"/><rect x="63" y="9" width="8" height="8" rx="1"/>
+    <rect y="54" width="26" height="26" rx="4"/><rect x="5" y="59" width="16" height="16" rx="2" fill="#fffdf9"/><rect x="9" y="63" width="8" height="8" rx="1"/>
+    <rect x="32" y="2" width="7" height="7" rx="1"/><rect x="42" y="10" width="7" height="7" rx="1"/><rect x="32" y="18" width="7" height="7" rx="1"/>
+    <rect x="2" y="32" width="7" height="7" rx="1"/><rect x="18" y="34" width="7" height="7" rx="1"/><rect x="32" y="32" width="16" height="7" rx="1"/>
+    <rect x="56" y="32" width="7" height="7" rx="1"/><rect x="70" y="36" width="9" height="7" rx="1"/><rect x="40" y="44" width="7" height="12" rx="1"/>
+    <rect x="34" y="62" width="7" height="7" rx="1"/><rect x="48" y="56" width="7" height="7" rx="1"/><rect x="60" y="50" width="7" height="7" rx="1"/>
+    <rect x="56" y="64" width="16" height="7" rx="1"/><rect x="44" y="72" width="7" height="7" rx="1"/><rect x="72" y="72" width="7" height="7" rx="1"/>
+  </g>
+  <circle cx="146" cy="204" r="10" fill="#8f1d21"/>
+  <text x="146" y="208.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Hind Siliguri, sans-serif">ব</text>
+  <rect x="118" y="222" width="56" height="5" rx="2.5" fill="#2a1513" opacity=".18"/>
+  <!-- the phone -->
+  <ellipse cx="318" cy="248" rx="70" ry="8" fill="#000" opacity=".22"/>
+  <g transform="rotate(7 318 150)">
+    <rect x="262" y="40" width="116" height="210" rx="22" fill="#1d1210"/>
+    <rect x="262" y="40" width="116" height="210" rx="22" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>
+    <rect x="270" y="48" width="100" height="194" rx="15" fill="url(#aa-scr)"/>
+    <rect x="304" y="54" width="32" height="7" rx="3.5" fill="#1d1210"/>
+    <rect x="280" y="72" width="44" height="7" rx="3.5" fill="#2a1513" opacity=".75"/>
+    <g fill="#2a1513">
+      <rect x="280" y="92" width="22" height="22" rx="6" fill="#e3c7a8"/><rect x="308" y="95" width="44" height="6" rx="3" opacity=".6"/><rect x="308" y="106" width="26" height="5" rx="2.5" opacity=".3"/>
+      <rect x="280" y="122" width="22" height="22" rx="6" fill="#d9a77b"/><rect x="308" y="125" width="38" height="6" rx="3" opacity=".6"/><rect x="308" y="136" width="22" height="5" rx="2.5" opacity=".3"/>
+      <rect x="280" y="152" width="22" height="22" rx="6" fill="#c9d6b0"/><rect x="308" y="155" width="46" height="6" rx="3" opacity=".6"/><rect x="308" y="166" width="28" height="5" rx="2.5" opacity=".3"/>
+    </g>
+    <rect x="280" y="206" width="80" height="24" rx="12" fill="#8f1d21"/>
+    <rect x="298" y="215.5" width="44" height="5" rx="2.5" fill="#fff" opacity=".85"/>
+  </g>
+  <!-- order sent -->
+  <circle cx="388" cy="70" r="24" fill="#fffdf9"/>
+  <circle cx="388" cy="70" r="24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" opacity=".35"/>
+  <path d="M377 70.5l7 7 13-14" fill="none" stroke="#1f7a4d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>{{end}}
 {{/* Contact icons for the home page (decorative; the link or text next to them names them). */}}
 {{define "ci_phone"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>{{end}}
 {{define "ci_mail"}}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>{{end}}
@@ -152,19 +211,15 @@
   <a class="ci wa" href="{{$c.WhatsApp}}" rel="noopener" target="_blank" aria-label="WhatsApp {{$c.Phone}}" title="WhatsApp">{{template "ci_whatsapp"}}</a>
   <a class="ci" href="tel:{{$c.Phone}}" aria-label="{{tf $L "u_call_aria" $c.Phone}}" title="{{t $L "u_call"}}">{{template "ci_phone"}}</a>
   <a class="ci" href="mailto:{{$c.Email}}" aria-label="{{tf $L "u_email_aria" $c.Email}}" title="{{t $L "u_email"}}">{{template "ci_mail"}}</a></div>{{end}}
-{{define "authend"}}  </div>
-</main>
-</body></html>{{end}}
 
 {{define "forgot"}}{{template "authtop" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
-    {{if .Sent}}<div class="card form authform">
+    {{if .Sent}}<div class="authform">
       <h1>{{t $L "u_check_email"}}</h1>
       <p>{{t $L "u_sent"}}</p>
       <p class="muted">{{t $L "u_sent_note"}}</p>
       <p class="muted authfoot"><a href="/login">{{t $L "u_back_login"}}</a></p>
-      {{template "authhelp" .}}
     </div>{{else}}
-    <form method="post" action="/forgot" class="card form authform">
+    <form method="post" action="/forgot" class="authform">
       <h1>{{t $L "u_forgot"}}</h1>
       <p class="sub">{{t $L "u_forgot_sub"}}</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
@@ -175,19 +230,18 @@
       <p class="muted gnote">{{t $L "u_google_note"}}</p>
       {{template "gbtn" (dict "From" "forgot" "Text" (t $L "u_google_continue"))}}{{end}}
       <p class="muted authfoot"><a href="/login">{{t $L "u_back_login"}}</a></p>
-      {{template "authhelp" .}}
     </form>{{end}}
-{{template "authend"}}{{end}}
+{{template "authend" .}}{{end}}
 
 {{/* "This link doesn't work" is written out in English: html/template would turn the apostrophe
    of the text into &#39;, and the English page keeps its exact wording. */}}
 {{define "reset"}}{{template "authtop" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
-    {{if .Bad}}<div class="card form authform">
+    {{if .Bad}}<div class="authform">
       <h1>{{if eq $L "en"}}This link doesn't work{{else}}{{t $L "u_bad_link"}}{{end}}</h1>
       <p>{{t $L "u_bad_reset"}}</p>
       <p class="authfoot"><a class="btn" href="/forgot">{{t $L "u_new_link"}}</a></p>
     </div>{{else}}
-    <form method="post" action="/reset" class="card form authform">
+    <form method="post" action="/reset" class="authform">
       <h1>{{t $L "u_reset"}}</h1>
       <input type="hidden" name="token" value="{{.Token}}">
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
@@ -195,10 +249,10 @@
       <p class="muted help" id="pwhelp">{{t $L "u_reset_help"}}</p>
       <button class="btn big">{{t $L "u_save_password"}}</button>
     </form>{{end}}
-{{template "authend"}}{{end}}
+{{template "authend" .}}{{end}}
 
 {{define "verified"}}{{template "authtop" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
-    <div class="card form authform">
+    <div class="authform">
       {{if .OK}}<h1>{{t $L "u_verified"}}</h1>
       <p>{{t $L "u_verified_text"}}</p>
       <p class="authfoot"><a class="btn" href="/owner">{{t $L "u_go"}}</a></p>
@@ -206,7 +260,7 @@
       <p>{{t $L "u_bad_verify"}}</p>
       <p class="authfoot"><a class="btn" href="/staff/account">{{t $L "u_my_account"}}</a></p>{{end}}
     </div>
-{{template "authend"}}{{end}}
+{{template "authend" .}}{{end}}
 
 {{define "shead"}}{{template "phead" .}}{{$L := .Staff.Lang}}
 <body class="staff"{{if or (eq .Page "kitchen") (eq .Page "counter")}} data-wake{{end}}>
@@ -475,8 +529,9 @@
 {{define "staff_account"}}{{template "shead" .}}{{$L := .Staff.Lang}}{{$c := contact}}
 <div class="pagehead"><div><h1>{{t $L "s_account"}}</h1><p class="sub">{{t $L "s_account_sub"}}</p></div></div>
 {{if eq .Done "password"}}<p class="okmsg">{{t $L "s_pw_done"}}</p>{{end}}
+{{if eq .Done "name"}}<p class="okmsg">{{t $L "s_name_done"}}</p>{{end}}
 {{if or (eq .Done "email") (eq .Done "sent")}}<p class="okmsg">{{t $L "s_email_sent"}}</p>{{end}}
-{{with .Err}}{{if eq . "current"}}<p class="warn">{{t $L "s_pw_wrong"}}</p>{{else if eq . "short"}}<p class="warn">{{t $L "s_pw_short"}}</p>
+{{with .Err}}{{if eq . "name"}}<p class="warn">{{t $L "s_name_bad"}}</p>{{else if eq . "current"}}<p class="warn">{{t $L "s_pw_wrong"}}</p>{{else if eq . "short"}}<p class="warn">{{t $L "s_pw_short"}}</p>
 {{else if eq . "email"}}<p class="warn">{{t $L "s_email_bad"}}</p>{{else if eq . "email_taken"}}<p class="warn">{{t $L "s_email_taken"}}</p>
 {{else if eq . "nopw"}}<p class="warn">{{t $L "s_email_need_pw"}}</p>{{else if eq . "wait"}}<p class="warn">{{t $L "s_email_wait"}}</p>{{else if eq . "send"}}<p class="warn">{{t $L "s_email_fail"}}</p>{{end}}{{end}}
 
@@ -494,6 +549,15 @@
 
 <div class="acct-grid">
   <div>
+    {{if .Staff.Can "account.name"}}
+    <section class="panel">
+      <div class="panel-h"><span class="grow"><span class="phic">{{template "si_people"}}</span><span><h2>{{t $L "s_name"}}</h2><p>{{t $L "s_name_help"}}</p></span></span></div>
+      <form method="post" action="/staff/account/name" class="panel-b">
+        <label>{{t $L "s_name"}} <input name="name" required maxlength="40" autocomplete="name" value="{{.Staff.Name}}"></label>
+        <button class="btn">{{t $L "s_name_save"}}</button>
+      </form>
+    </section>
+    {{end}}
     {{if .Staff.Can "account.email"}}
     <section class="panel">
       <div class="panel-h"><span class="grow"><span class="phic">{{template "ci_mail"}}</span><span><h2>{{t $L "s_email"}}</h2><p>{{t $L "s_email_help"}}</p></span></span>

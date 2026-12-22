@@ -514,24 +514,66 @@ dialog.sheet { border-radius: 24px 24px 0 0; }
 .gaccount small { color: var(--muted); font-size: .8125rem; }
 .gaccount a { flex: none; font-size: .875rem; font-weight: 600; }
 .gline { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: .9375rem; }
-/* Signup: one column on phones. From tablet width the fields sit in two columns, the password next
-   to the "Create account" button and "Need help?" beside the logo, so the page fits on one screen. */
-@media (min-width: 720px) {
-  .authwrap.signupwrap { position: relative; max-width: 760px; margin: 20px auto; }
-  .authwrap.signupwrap > .brand { margin-bottom: 14px; }
-  .signupwrap .authform { padding: 24px 32px; }
-  .signupwrap .gbtn { margin-top: 12px; }
-  .signupwrap .orline { margin: 16px 0 0; }
-  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-  .fgrid > label, .fgrid > div > label { margin: 12px 0 6px; }
-  .fgrid .help { margin: 0; }
-  .fgrid > .fsubmit:nth-child(even) .btn { min-height: 42px; margin-top: 40px; }
-  .fgrid > .fsubmit:nth-child(odd) { grid-column: 1 / -1; }
-  .fsubmit .authfoot { margin: 8px 0 0; text-align: center; font-size: .875rem; }
-  .signupwrap .authhelp { position: absolute; top: 0; inset-inline-end: 0; margin: 0; padding: 0; border: 0; }
+/* ---------- account pages: log in, sign up, forgot password, new password (authtop in staff.html) ----------
+   Wide screens: a brand panel at the start side (the drawing, the home page's promise, three points)
+   and the form on white beside it. Phones: only the form, under the logo and the language picker. */
+body.authpage { background: var(--surface); }
+body.plain.authpage main { max-width: none; }
+.auth { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.auth-side { display: none; }
+body.authpage .auth-main { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 20px 20px 24px; }
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.auth-top .langpick svg { display: none; }
+.auth-top .langpick select { min-height: 38px; border-radius: 999px; padding-inline: 14px 30px; background-color: var(--surface); }
+.auth-body { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 400px; margin: 0 auto; padding: 36px 0 28px; }
+.auth .authform { margin: 0; padding: 0; }
+.auth .authform h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 700; }
+.auth .authform .sub { margin: 0 0 22px; color: var(--muted); font-size: 1rem; }
+.auth .authform > label, .auth .pwrow label { display: block; margin: 18px 0 7px; font-size: .875rem; font-weight: 600; }
+.auth .authform input:not([type=checkbox]):not([type=radio]) { min-height: 50px; margin: 0; padding-inline: 14px; border-radius: 12px; font-size: 1rem; background: var(--surface); }
+.auth .pwrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 18px 0 7px; }
+.auth .pwrow label { margin: 0; }
+.auth .pwrow a { font-size: .875rem; font-weight: 500; text-decoration: none; }
+.auth .pwrow a:hover { text-decoration: underline; }
+.auth .help { margin: 7px 0 0; color: var(--muted); font-size: .8125rem; }
+.auth .btn.big { min-height: 52px; margin-top: 26px; border-radius: 12px; font-size: 1rem; font-weight: 650; box-shadow: 0 1px 2px rgba(60, 20, 20, .18), 0 8px 20px -8px color-mix(in srgb, var(--brand) 60%, transparent); }
+.auth .gbtn { min-height: 50px; margin-top: 4px; border-color: var(--line-strong); border-radius: 12px; }
+.auth .orline { margin: 22px 0 2px; font-size: .8125rem; }
+.auth .gaccount { margin: 0 0 4px; border-radius: 12px; }
+.auth .warn, .auth .okmsg { margin: 0 0 18px; }
+.auth .authfoot { margin: 22px 0 0; color: var(--muted); text-align: center; font-size: .9375rem; }
+.auth .authfoot a { font-weight: 600; }
+/* password box: the Show button sits inside the field at its end */
+.pwbox { position: relative; }
+.pwbox input { padding-inline-end: 76px !important; }
+.pwshow { position: absolute; inset-block: 6px; inset-inline-end: 6px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.pwshow:hover { background: var(--subtle); color: var(--ink); }
+.pwshow:focus-visible { outline: none; box-shadow: var(--focus); }
+.auth .authhelp { margin: 0 auto; padding-top: 18px; width: 100%; max-width: 400px; }
+@media (min-width: 960px) {
+  .auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .auth-side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 36px clamp(32px, 4vw, 64px) 44px; overflow: hidden; color: #fff;
+    background: radial-gradient(120% 70% at 85% 0%, #a8292d 0%, transparent 60%), linear-gradient(160deg, #8f1d21 0%, #6a1417 62%, #4e0f11 100%); }
+  .auth-side::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background-image: radial-gradient(rgba(255, 255, 255, .22) 1px, transparent 1.2px); background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 55%); -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%); }
+  .auth-side > * { position: relative; z-index: 1; }
+  .auth-side .brand, .auth-side .brand:hover { color: #fff; }
+  .auth-side .brand .mark { background: #fff; color: #8f1d21; }
+  .auth-art { flex: none; width: 100%; max-width: 480px; height: auto; margin: auto 0 36px; align-self: center; }
+  .auth-say { margin-bottom: auto; }
+  .auth-say .say { margin: 0; max-width: 22ch; font-size: clamp(1.6rem, 1rem + 1.25vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+  .auth-say .say span { display: block; color: rgba(255, 255, 255, .68); }
+  .auth-say ul { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; font-size: .9375rem; color: rgba(255, 255, 255, .88); }
+  .auth-say li { display: flex; align-items: center; gap: 10px; }
+  .auth-say li svg { flex: none; padding: 3px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+  body.authpage .auth-main { padding: 28px clamp(24px, 4vw, 56px) 28px; }
+  .auth-main .auth-top { justify-content: flex-end; }
+  .auth-main .auth-top .brand { display: none; }
 }
+@media (min-width: 960px) and (max-height: 700px) { .auth-art { display: none; } .auth-say { margin-top: auto; } }
 
-/* ---------- staff ---------- */
+/* ---------- staff ---------- *//* ---------- staff ---------- */
 /* Sidebar: always open on wide screens; on narrow ones a top bar with a menu button slides it in. */
 .side { position: fixed; inset-block: 0; inset-inline: 0 auto; z-index: 30; width: 240px; display: flex; flex-direction: column; background: var(--surface); border-inline-end: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; }
 .sidehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 8px; }

@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 79be033 on 2026-12-22 -->
+<!-- presentation-sync: last synced at commit 15519fb on 2026-12-22 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -52,7 +52,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | K-11 | Undo "Mark ready" (kitchen) or "Mark served" (waiter) within a minute, from the message that appears. Each undo is in the activity log. | `orderAct` (`undo`) |
 | K-12 | Kitchen and counter screens keep the tablet awake where the browser allows it (otherwise a note says how), and staff screens can be installed on the home screen. | `app.js`, `web/static/manifest.webmanifest` |
 | K-13 | Every staff and owner page (sidebar, kitchen, counter, take order, sold out, my account, printed bill, and all the owner's pages) in English or the restaurant country's language, picked from a dropdown at the bottom of the sidebar; each staff member keeps their own choice. Arabic pages read right to left. | `staffLang` in `auth.go`, `internal/i18n`, `shead` template |
-| K-14 | My account: log out on all devices. The owner also changes their own password there (other devices are logged out) and sets their email. Staff can't change their password; the owner sets it. The page opens with who is logged in (name, phone, role and branch), then email and password side by side with "Log out on all devices" and Bosho's phone, WhatsApp, email and Facebook. | `account`, `accountPassword`, `logoutAll` in `auth.go`, `accountEmail` in `email.go` |
+| K-14 | My account: log out on all devices. The owner also sets their own name there, changes their own password (other devices are logged out) and sets their email. Staff can't change their password; the owner sets it. The page opens with who is logged in (name, phone, role and branch), then email and password side by side with "Log out on all devices" and Bosho's phone, WhatsApp, email and Facebook. | `account`, `accountName`, `accountPassword`, `logoutAll` in `auth.go`, `accountEmail` in `email.go` |
 | K-15 | Discount on a bill: the owner or a manager takes a percent or a taka amount off, with a reason that must be written. It comes off before service charge and VAT, can be changed or removed until the bill is paid, and every change goes into the activity log. Cashiers can't give discounts. | `internal/server/counter.go` (`sessionDiscount`), `billTotals` in `queries.go` |
 | K-16 | Printed bill from the counter, sized for a receipt printer or A4: before payment the bill for the table, after payment the receipt. It shows the branch's name, address and VAT number (BIN) and, once paid, an invoice number that each branch counts on its own (1, 2, 3), printed with the branch's code when it has one ("GUL-0042"). | `sessionPrint`, `sessionPaid` in `counter.go`, `staff_bill` template, `Restaurant.InvoiceLabel` |
 
@@ -83,7 +83,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 
 | ID | Feature | Where in code |
 | --- | --- | --- |
-| A-01 | Sign up creates a business, its first branch and the owner account, with the owner's email (or with Google, see A-10). | `internal/server/auth.go` (`signup`) |
+| A-01 | Sign up creates a business, its first branch and the owner account. The page asks only the restaurant name, phone, email and password (or, with Google, see A-10, the restaurant name and phone); the owner's name starts as "Owner" (or the Google account's name) and is changed later on My account. Login, sign-up and the password pages share one look: on wide screens a red Bosho panel with a drawing of a QR stand and a phone, the home page's promise and three points, beside the form; on phones just the form. Password boxes have a Show button. | `internal/server/auth.go` (`signup`); the page frame `authtop`, `authart` in `web/templates/staff.html` |
 | A-02 | Staff log in with phone and password (bcrypt); owners can also use Google (A-10). Already logged in skips the login page; after login, staff return to the page they asked for. Five wrong passwords lock that number for 15 minutes. | `login`, `?next=` |
 | A-03 | Each role does only its own tasks, checked by the server on every request, not just hidden on the page. Kitchen accepts, rejects and marks ready; waiter takes orders, marks served and answers calls; cashier takes payment. Discounts, removing an item from a bill and closing without payment are owner and manager only. Refused attempts are logged. | `internal/server/perm.go` (`rolePerms`, `need`), `perm_test.go` |
 | A-04 | Forgot password for owners: a link by email that works once for 1 hour and logs out every device. The page never says whether an account exists. Staff ask their owner instead. | `internal/server/email.go` (`forgot`, `resetSave`), `internal/mail` |

@@ -45,6 +45,7 @@ func (a *App) staffRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /staff/account", a.need(PermAccount, a.account))
 	mux.HandleFunc("POST /staff/account/password", a.need(PermOwnPassword, a.accountPassword))
 	mux.HandleFunc("POST /staff/account/logout-all", a.need(PermAccount, a.logoutAll))
+	mux.HandleFunc("POST /staff/account/name", a.need(PermOwnName, a.accountName))
 
 	mux.HandleFunc("GET /staff/kitchen", a.need(PermKitchenView, a.kitchen))
 	mux.HandleFunc("GET /staff/kitchen/board", a.poll(a.need(PermKitchenView, a.kitchenBoard)))
@@ -268,7 +269,16 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		email, pass = g.Email, ""
 		m["GoogleEmail"] = g.Email
 	}
-	if rest == "" || name == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) {
+	// The sign-up page asks only for what the account needs (restaurant, phone, email, password).
+	// The owner's name comes from Google, or starts as "Owner" in their language; they change it on
+	// My account.
+	if name == "" && viaGoogle {
+		name = clean(g.Name, 40)
+	}
+	if name == "" {
+		name = i18n.T(lang, "u_owner_name")
+	}
+	if rest == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) {
 		m["Err"] = i18n.T(lang, "u_err_fill")
 		if viaGoogle {
 			m["Err"] = i18n.T(lang, "u_err_fill_google")
@@ -362,6 +372,21 @@ func (a *App) staffLang(w http.ResponseWriter, r *http.Request, s *Staff) {
 func (a *App) account(w http.ResponseWriter, r *http.Request, s *Staff) {
 	q := r.URL.Query()
 	a.render(w, r, "staff_account", M{"Staff": s, "Page": "account", "Err": q.Get("err"), "Done": q.Get("done"), "Google": a.googleOn()})
+}
+
+// accountName: the owner's own name. Sign-up does not ask for it (it starts as "Owner" or the
+// Google account's name), so this is where they put it in.
+func (a *App) accountName(w http.ResponseWriter, r *http.Request, s *Staff) {
+	name := clean(r.FormValue("name"), 40)
+	if name == "" {
+		back(w, r, "/staff/account?err=name")
+		return
+	}
+	if name != s.Name {
+		a.db.Exec(`UPDATE staff_users SET name=? WHERE id=?`, name, s.ID)
+		a.audit(s.R.ID, name, "name changed", s.Name+" → "+name)
+	}
+	back(w, r, "/staff/account?done=name")
 }
 
 func (a *App) accountPassword(w http.ResponseWriter, r *http.Request, s *Staff) {

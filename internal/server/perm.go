@@ -13,6 +13,7 @@ const (
 	PermAccount     = "account.self"     // own logins, own language: everyone
 	PermOwnPassword = "account.password" // change own password: owner only (staff passwords are set by the owner)
 	PermOwnEmail    = "account.email"    // own email, for verification and "Forgot password"
+	PermOwnName     = "account.name"     // own name: owner only (sign-up does not ask it; staff names are set by the owner)
 
 	PermKitchenView   = "kitchen.view"
 	PermOrderAccept   = "order.accept" // accept or reject a new order
@@ -49,12 +50,12 @@ const (
 
 // allBranchPerms work in "All branches" mode: they are not about one branch. Every other route
 // asks an owner in that mode to pick a branch first (see authFor).
-var allBranchPerms = set(PermAccount, PermOwnPassword, PermOwnEmail, PermBranches, PermBusiness,
+var allBranchPerms = set(PermAccount, PermOwnPassword, PermOwnEmail, PermOwnName, PermBranches, PermBusiness,
 	PermDashboard, PermReports, PermClosingReport, PermActivity)
 
 // rolePerms is exactly what each role may do. Anything not listed is refused.
 var rolePerms = map[string]map[string]bool{
-	"owner": set(PermAccount, PermOwnPassword, PermOwnEmail, PermKitchenView, PermOrderAccept, PermOrderReady, PermOrderServe, PermOrderUndo,
+	"owner": set(PermAccount, PermOwnPassword, PermOwnEmail, PermOwnName, PermKitchenView, PermOrderAccept, PermOrderReady, PermOrderServe, PermOrderUndo,
 		PermChangeRequest, PermCallDone, PermStock, PermCounterView, PermBillView, PermBillPaid, PermBillVoid,
 		PermBillClose, PermBillDiscount, PermTablesOrder, PermDashboard, PermMenuEdit, PermTablesManage, PermStaffManage,
 		PermActivity, PermReports, PermClosingReport, PermSettings, PermNetworks, PermProfile, PermBranches, PermCharges, PermManagers, PermBusiness),

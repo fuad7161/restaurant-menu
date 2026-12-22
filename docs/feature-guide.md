@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `79be033` (2026-12-22).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `15519fb` (2026-12-22).
 
 ---
 
@@ -196,11 +196,12 @@ Each branch has its own settings.
 
 ## 7. Accounts and access (all staff)
 
-- **Sign up** creates a business, its first branch and the owner account, with the owner's email.
+- **Sign up** creates a business, its first branch and the owner account. It asks only what the account needs: the restaurant name, a phone number to log in with, an email for password resets and a password. The owner's name starts as "Owner" and is filled in later on My account.
+- **The look of the account pages**: login, sign-up, forgot password and new password share one design. On a computer a red Bosho panel with a drawing (a QR stand on a table and a phone with an order sent), "Guests order from the table. Your staff focus on the food." and three short points sits beside the form; on a phone only the form shows, under the logo. Password boxes have a **Show** button.
 - **Language**: login, sign-up, the password pages and the platform admin panel are in English, with a small language menu when the visitor's country has its own language (Bangla, Hindi or Arabic). The confirmation and password emails go out in the language the page was in.
 - Staff log in with phone number and password. Five wrong passwords lock that number for 15 minutes.
 - **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email, they are logged in. Otherwise they land on "Finish setting up" with their name and email filled in from Google, and add only the restaurant name and phone; no password is asked for. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
-- **My account**: log out on all devices. The owner also changes their own password and email there.
+- **My account**: log out on all devices. The owner also sets their own name (shown to staff and in the activity log) and changes their own password and email there.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
@@ -227,7 +228,7 @@ Each branch has its own settings.
 ## 8. Workflows, start to end
 
 ### A. A new restaurant gets set up (owner)
-1. Owner opens `/signup` and enters the restaurant name, their name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone (no password). This makes a business with one branch.
+1. Owner opens `/signup` and enters the restaurant name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone (no password). This makes a business with one branch. The owner's name starts as "Owner" (with Google, the Google account's name); they can change it on **My account**.
 2. The dashboard opens with a get-started checklist.
 3. **Profile**: country (it sets the languages), logo, brand colour, tagline, address, phone, BIN, Google review link.
 4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally Wi-Fi-only ordering.
