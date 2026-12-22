@@ -23,7 +23,7 @@ func (a *App) guestRoutes(mux *http.ServeMux) {
 		if a.goInside(w, r) { // logged-in staff skip the welcome page
 			return
 		}
-		a.render(w, "home", a.homeData(r, "en"))
+		a.render(w, r, "home", a.homeData(r, "en"))
 	})
 	mux.HandleFunc("GET /t/{tok}", a.gLanding)
 	mux.HandleFunc("POST /t/{tok}/enter", a.gEnter)
@@ -154,7 +154,7 @@ func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
 			m["IP"] = ip.String()
 		}
 		w.WriteHeader(http.StatusForbidden)
-		a.render(w, "guest_offsite", m)
+		a.render(w, r, "guest_offsite", m)
 		return nil, false
 	}
 	c.Dev = deviceToken(w, r)
@@ -268,9 +268,9 @@ func (a *App) gLanding(w http.ResponseWriter, r *http.Request) {
 	case c.G == nil:
 		m["Groups"] = a.openGroups(c.Tbl.ID)
 		a.infoData(c, m)
-		a.render(w, "guest_enter", m)
+		a.render(w, r, "guest_enter", m)
 	case c.G.Status == "pending":
-		a.render(w, "guest_wait", m)
+		a.render(w, r, "guest_wait", m)
 	case c.S.Status == "paid":
 		http.Redirect(w, r, c.url("/orders"), http.StatusSeeOther)
 	default:
@@ -286,7 +286,7 @@ func (a *App) gLanding(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		m["Cats"], m["Featured"] = cats, featured
-		a.render(w, "guest_menu", m)
+		a.render(w, r, "guest_menu", m)
 	}
 }
 
@@ -366,10 +366,6 @@ func (a *App) gLeave(w http.ResponseWriter, r *http.Request) {
 
 // gLang sets the guest's language (English when the link names none Bosho has) and returns to the table.
 func (a *App) gLang(w http.ResponseWriter, r *http.Request) {
-	l := r.URL.Query().Get("l")
-	if !i18n.Supported(l) {
-		l = "en"
-	}
-	setCookie(w, r, &http.Cookie{Name: "lang", Value: l, MaxAge: 365 * 86400})
+	setLang(w, r, r.URL.Query().Get("l"))
 	http.Redirect(w, r, "/t/"+r.PathValue("tok"), http.StatusSeeOther)
 }

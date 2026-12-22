@@ -17,7 +17,7 @@ func (a *App) ownerTables(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		shown = append(shown, t)
 	}
-	a.render(w, "owner_tables", M{"Staff": s, "Page": "qr", "Tables": shown, "Hidden": hidden, "ShowOff": showOff,
+	a.render(w, r, "owner_tables", M{"Staff": s, "Page": "qr", "Tables": shown, "Hidden": hidden, "ShowOff": showOff,
 		"Base": a.base(r), "Renewed": queryID(r, "renewed")})
 }
 
@@ -105,5 +105,5 @@ func (a *App) tablePrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		ts = only
 	}
-	a.render(w, "owner_print", M{"Staff": s, "Tables": ts, "One": one != 0})
+	a.render(w, r, "owner_print", M{"Staff": s, "Tables": ts, "One": one != 0})
 }

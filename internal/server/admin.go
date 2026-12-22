@@ -43,10 +43,10 @@ func (a *App) adminRoutes(mux *http.ServeMux) {
 			http.Redirect(w, r, "/admin", http.StatusSeeOther)
 			return
 		}
-		a.render(w, "admin_login", M{})
+		a.render(w, r, "admin_login", M{})
 	})
 	mux.HandleFunc("POST /admin/login", a.adminLogin)
-	mux.HandleFunc("GET /admin/code", func(w http.ResponseWriter, r *http.Request) { a.render(w, "admin_code", M{}) })
+	mux.HandleFunc("GET /admin/code", func(w http.ResponseWriter, r *http.Request) { a.render(w, r, "admin_code", M{}) })
 	mux.HandleFunc("POST /admin/code", a.adminCode)
 	mux.HandleFunc("POST /admin/logout", a.adminLogout)
 	mux.HandleFunc("GET /admin", a.admin(a.adminHome))
@@ -121,7 +121,7 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("admin login locked", "email", email, "ip", ip.String())
 		w.WriteHeader(http.StatusTooManyRequests)
 		m["Err"] = "Too many wrong tries. Wait 15 minutes and try again."
-		a.render(w, "admin_login", m)
+		a.render(w, r, "admin_login", m)
 		return
 	}
 	var id int64
@@ -132,7 +132,7 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 		a.limits.hit(ipKey, loginTries*2, loginLock)
 		slog.Warn("admin login failed", "email", email, "ip", ip.String())
 		m["Err"] = "Wrong email or password."
-		a.render(w, "admin_login", m)
+		a.render(w, r, "admin_login", m)
 		return
 	}
 	a.limits.reset(emailKey)
@@ -154,7 +154,7 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 	if err := a.mail.Send(ctx, adminCodeEmail(to, code)); err != nil {
 		slog.Error("admin code not sent", "admin", id, "err", err)
 		m["Err"] = "The code could not be emailed. Try again in a minute."
-		a.render(w, "admin_login", m)
+		a.render(w, r, "admin_login", m)
 		return
 	}
 	setCookie(w, r, &http.Cookie{Name: "bosho_admin_pending", Value: pending, MaxAge: int(adminCodeTTL.Seconds()), HttpOnly: true})
@@ -173,13 +173,13 @@ func (a *App) adminCode(w http.ResponseWriter, r *http.Request) {
 	var tries int
 	err = a.db.QueryRow(`SELECT admin_id,code_hash,tries FROM admin_codes WHERE pending=? AND expires_at>?`, tokenHash(c.Value), now()).Scan(&id, &codeHash, &tries)
 	if err != nil || tries >= adminCodeTries {
-		a.render(w, "admin_login", M{"Err": "The code has expired. Log in again for a new one."})
+		a.render(w, r, "admin_login", M{"Err": "The code has expired. Log in again for a new one."})
 		return
 	}
 	code := strings.TrimSpace(r.FormValue("code"))
 	if subtle.ConstantTimeCompare([]byte(tokenHash(code)), []byte(codeHash)) != 1 {
 		a.db.Exec(`UPDATE admin_codes SET tries=tries+1 WHERE pending=?`, tokenHash(c.Value))
-		a.render(w, "admin_code", M{"Err": "That code is not right. Check the newest email from Bosho."})
+		a.render(w, r, "admin_code", M{"Err": "That code is not right. Check the newest email from Bosho."})
 		return
 	}
 	tok := randToken(24)
@@ -315,7 +315,7 @@ func (a *App) adminHome(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	a.db.QueryRow(`SELECT (SELECT COUNT(*) FROM businesses),(SELECT COUNT(*) FROM restaurants WHERE status!='archived'),
 		(SELECT COUNT(*) FROM businesses WHERE plan='pro'),(SELECT COUNT(*) FROM businesses WHERE plan='business'),
 		(SELECT COUNT(*) FROM businesses WHERE plan!='free' AND plan_until>0 AND plan_until<=?)`, now()).Scan(&businesses, &branches, &pro, &biz, &ended)
-	a.render(w, "admin_home", M{"Admin": ad, "Rows": rows, "Q": q, "PlanFilter": plan, "Businesses": businesses, "BranchCount": branches,
+	a.render(w, r, "admin_home", M{"Admin": ad, "Rows": rows, "Q": q, "PlanFilter": plan, "Businesses": businesses, "BranchCount": branches,
 		"Pro": pro, "BusinessPlan": biz, "Ended": ended, "Free": businesses - pro - biz, "EmailVerify": a.cfg.EmailVerify})
 }
 

@@ -114,7 +114,7 @@ func (a *App) activity(w http.ResponseWriter, r *http.Request, s *Staff) {
 	for i := range ranges {
 		ranges[i].On = ranges[i].From == f && ranges[i].To == t
 	}
-	a.render(w, "owner_activity", M{"Staff": s, "Page": "activity", "Days": days, "Shown": len(rows), "Total": total,
+	a.render(w, r, "owner_activity", M{"Staff": s, "Page": "activity", "Days": days, "Shown": len(rows), "Total": total,
 		"Limit": auditLimit, "From": f, "To": t, "Today": today.Format(day), "Ranges": ranges, "Filtered": f != "" || t != ""})
 }
 

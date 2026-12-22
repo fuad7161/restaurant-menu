@@ -77,7 +77,7 @@ func (a *App) gJoinDecide(w http.ResponseWriter, r *http.Request) {
 	}
 	m := c.data()
 	a.barData(c, m, r.URL.Query().Get("tab"))
-	a.render(w, "g_bar", m)
+	a.render(w, r, "g_bar", m)
 }
 
 // addData is what the small add control on a dish card (g_add) and the dish sheet (g_sheet) show.
@@ -99,7 +99,7 @@ func (a *App) gAddControl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if it, ok := a.item(c.R.ID, pathID(r, "id")); ok {
-		a.render(w, "g_add", addData(c, it, r.URL.Query().Get("from"), r.URL.Query().Get("page")))
+		a.render(w, r, "g_add", addData(c, it, r.URL.Query().Get("from"), r.URL.Query().Get("page")))
 	}
 }
 
@@ -116,7 +116,7 @@ func (a *App) gDish(w http.ResponseWriter, r *http.Request) {
 	}
 	m := addData(c, it, "sheet", r.URL.Query().Get("page"))
 	m["Tags"] = itemTags(a.withPopular(c.R.ID, it))
-	a.render(w, "g_sheet", m)
+	a.render(w, r, "g_sheet", m)
 }
 
 // withPopular marks a single dish Popular when it is among the best sellers (menu() does this for the whole menu).
@@ -191,10 +191,10 @@ func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 		if from == "sheet" {
 			m["Err"] = msg
 			m["Tags"] = itemTags(a.withPopular(c.R.ID, it))
-			a.render(w, "g_sheet", m)
+			a.render(w, r, "g_sheet", m)
 			return
 		}
-		a.render(w, "g_msg", msg)
+		a.render(w, r, "g_msg", msg)
 	}
 	switch {
 	case c.S.Status != "open":
@@ -234,9 +234,9 @@ func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 			m["Dup"] = fmt.Sprintf(i18n.T(c.Lang, "dup_warn"), who, have, name)
 			if from == "sheet" {
 				m["Tags"] = itemTags(a.withPopular(c.R.ID, it))
-				a.render(w, "g_sheet", m)
+				a.render(w, r, "g_sheet", m)
 			} else {
-				a.render(w, "g_add", m)
+				a.render(w, r, "g_add", m)
 			}
 			return
 		}
@@ -260,13 +260,13 @@ func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 
 	if from != "sheet" { // the sheet answers with nothing, which closes it
 		m["Added"] = true
-		a.render(w, "g_add", m)
+		a.render(w, r, "g_add", m)
 	}
 	a.renderToast(w, c.Lang, fmt.Sprintf(i18n.T(c.Lang, "added_toast"), qty, name), "", "")
 	bar := c.data()
 	a.barData(c, bar, page)
 	bar["OOB"] = true
-	a.render(w, "g_bar", bar)
+	a.render(w, r, "g_bar", bar)
 	if page == "cart" {
 		a.renderCartListOOB(w, c)
 	}
@@ -275,7 +275,7 @@ func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 // renderToast appends a short message to the page's toast area (out of band). With undoURL the
 // toast gets an Undo button that posts there and swaps the answer into undoTarget.
 func (a *App) renderToast(w http.ResponseWriter, lang, msg, undoURL, undoTarget string) {
-	a.render(w, "toast", M{"Lang": lang, "Msg": msg, "UndoURL": undoURL, "UndoTarget": undoTarget})
+	a.render(w, nil, "toast", M{"Lang": lang, "Msg": msg, "UndoURL": undoURL, "UndoTarget": undoTarget})
 }
 
 func (a *App) renderCartListOOB(w http.ResponseWriter, c *gctx) {
@@ -283,7 +283,7 @@ func (a *App) renderCartListOOB(w http.ResponseWriter, c *gctx) {
 	a.barData(c, m, "cart")
 	a.cartTotals(c, m)
 	m["OOB"] = true
-	a.render(w, "g_cartlist", m)
+	a.render(w, nil, "g_cartlist", m)
 }
 
 // gName changes the name this phone orders under. Cart lines show the new name at once.
@@ -308,7 +308,7 @@ func (a *App) gCart(w http.ResponseWriter, r *http.Request) {
 	a.cartTotals(c, m)
 	m["Err"] = r.URL.Query().Get("err")
 	m["Suggest"] = a.suggestions(c.R.ID, m["Cart"].([]cartRow), 4)
-	a.render(w, "guest_cart", m)
+	a.render(w, r, "guest_cart", m)
 }
 
 // cartTotals adds what the cart would cost with service charge and VAT, as the bill will show them.
@@ -423,7 +423,7 @@ func (a *App) gCartUndo(w http.ResponseWriter, r *http.Request) {
 	bar := c.data()
 	a.barData(c, bar, "cart")
 	bar["OOB"] = true
-	a.render(w, "g_bar", bar)
+	a.render(w, r, "g_bar", bar)
 }
 
 func (a *App) gCartNote(w http.ResponseWriter, r *http.Request) {
@@ -439,7 +439,7 @@ func (a *App) gCartListFor(w http.ResponseWriter, c *gctx) {
 	m := c.data()
 	a.barData(c, m, "cart")
 	a.cartTotals(c, m)
-	a.render(w, "g_cartlist", m)
+	a.render(w, nil, "g_cartlist", m)
 }
 
 func (a *App) gPlaceOrder(w http.ResponseWriter, r *http.Request) {

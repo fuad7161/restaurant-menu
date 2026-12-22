@@ -41,7 +41,7 @@ func (a *App) pickBranch(w http.ResponseWriter, r *http.Request, s *Staff) {
 		back(w, r, "/owner/branches")
 		return
 	}
-	a.render(w, "pick_branch", M{"Staff": s, "Page": "pick", "Next": r.URL.RequestURI()})
+	a.render(w, r, "pick_branch", M{"Staff": s, "Page": "pick", "Next": r.URL.RequestURI()})
 }
 
 // branchSwitch saves the branch the owner works on for this login: a branch id, or "all".
@@ -96,7 +96,7 @@ func (a *App) ownerBranches(w http.ResponseWriter, r *http.Request, s *Staff) {
 			return rs.Scan(&b.ID, &b.BranchName, &b.Code, &b.Address, &b.Phone, &b.Status, &b.Sales, &b.Tables, &b.People)
 		}, a.dayStart(), s.R.BusinessID)
 	q := r.URL.Query()
-	a.render(w, "owner_branches", M{"Staff": s, "Page": "branches", "Rows": rows, "Max": plan.MaxBranches, "InUse": len(s.Branches),
+	a.render(w, r, "owner_branches", M{"Staff": s, "Page": "branches", "Rows": rows, "Max": plan.MaxBranches, "InUse": len(s.Branches),
 		"Plan": plan, "PlanEnd": a.planDay(plan.Until),
 		"Err": q.Get("err"), "Done": q.Get("done")})
 }

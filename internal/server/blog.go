@@ -138,7 +138,7 @@ func postsIn(lang string) []blogPost {
 func (a *App) blogRoutes(mux *http.ServeMux) {
 	for _, lang := range []string{"en", "bn"} {
 		mux.HandleFunc("GET "+blogBase(lang), func(w http.ResponseWriter, r *http.Request) {
-			a.render(w, "blog_index", a.blogIndexData(r, lang))
+			a.render(w, r, "blog_index", a.blogIndexData(r, lang))
 		})
 		mux.HandleFunc("GET "+blogBase(lang)+"/{slug}", func(w http.ResponseWriter, r *http.Request) {
 			p, ok := findPost(lang, r.PathValue("slug"))
@@ -146,7 +146,7 @@ func (a *App) blogRoutes(mux *http.ServeMux) {
 				http.NotFound(w, r)
 				return
 			}
-			a.render(w, "blog_post", a.blogPostData(r, p))
+			a.render(w, r, "blog_post", a.blogPostData(r, p))
 		})
 	}
 }

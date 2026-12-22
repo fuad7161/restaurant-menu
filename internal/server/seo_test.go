@@ -58,7 +58,7 @@ func TestPublicPagesForSearch(t *testing.T) {
 		if res.StatusCode != 200 || res.Header.Get("X-Robots-Tag") != "" {
 			t.Fatalf("%s: %d, X-Robots-Tag %q", path, res.StatusCode, res.Header.Get("X-Robots-Tag"))
 		}
-		for _, want := range []string{`<html lang="` + lang + `">`, `<meta name="description"`, `rel="canonical" href="` + srv.URL + path + `"`,
+		for _, want := range []string{`<html lang="` + lang + `" dir="ltr">`, `<meta name="description"`, `rel="canonical" href="` + srv.URL + path + `"`,
 			`hreflang="bn" href="` + srv.URL + `/bn"`, `property="og:image" content="` + srv.URL + `/static/img/og.png`,
 			`application/ld+json`, `id="faq"`, `id="plans"`, string(homeText[lang]["h1"])} {
 			if !strings.Contains(body, want) {

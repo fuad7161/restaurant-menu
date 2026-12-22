@@ -172,6 +172,11 @@ var templateFuncs = template.FuncMap{
 	"langs":    func() []string { return i18n.Langs },
 	"langname": i18n.Name,
 	"dir":      i18n.Dir,
+	// langonly is page data with only the language, for a head whose page data means something
+	// else (the admin pages' "Staff" is a list of rows).
+	"langonly": func(l any) M { return M{"Lang": l} },
+	// langfont is the extra font stylesheet a language needs ("fonts-hi.css"), or "".
+	"langfont": func(l string) string { return i18n.Get(l).Font },
 	// svcpage reports whether a staff page is a service screen, shown in the staff member's
 	// language (and right to left in Arabic). Owner pages are English only and stay left to
 	// right; only their sidebar follows the staff member's language.

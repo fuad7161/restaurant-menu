@@ -133,7 +133,7 @@ func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
 	if s.AllBranches {
 		byBranch = a.salesByBranch(s.R.BusinessID, from, now()+1)
 	}
-	a.render(w, "owner_reports", M{"Staff": s, "Page": "reports", "Days": days, "Daily": daily, "Total": total, "Bills": bills, "ByBranch": byBranch,
+	a.render(w, r, "owner_reports", M{"Staff": s, "Page": "reports", "Days": days, "Daily": daily, "Total": total, "Bills": bills, "ByBranch": byBranch,
 		"Dishes": dishes, "Hours": hours, "Today": t.Format("2006-01-02"), "From": time.Unix(from, 0).In(a.loc).Format("2006-01-02")})
 }
 
@@ -205,7 +205,7 @@ func (a *App) closing(w http.ResponseWriter, r *http.Request, s *Staff) {
 	if s.AllBranches {
 		byBranch = a.salesByBranch(s.R.BusinessID, start, end)
 	}
-	a.render(w, "owner_closing", M{"Staff": s, "Page": "reports", "Day": day.Format("2006-01-02"), "DayLong": day.Format("Monday, 2 January 2006"),
+	a.render(w, r, "owner_closing", M{"Staff": s, "Page": "reports", "Day": day.Format("2006-01-02"), "DayLong": day.Format("Monday, 2 January 2006"),
 		"Methods": methods, "Total": total, "Bills": bills, "Removed": removed, "Rejected": rejected, "ByBranch": byBranch,
 		"Discounts": discounts, "DiscountTotal": discountTotal, "Unpaid": unpaid, "OpenBills": openBills})
 }

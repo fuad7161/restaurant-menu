@@ -96,7 +96,7 @@ func TestBlogPages(t *testing.T) {
 		if code != 200 || hdr.Get("X-Robots-Tag") != "" {
 			t.Fatalf("%s: %d, X-Robots-Tag %q", base, code, hdr.Get("X-Robots-Tag"))
 		}
-		for _, want := range []string{`<html lang="` + lang + `">`, `rel="canonical" href="https://bosho.food` + base + `"`,
+		for _, want := range []string{`<html lang="` + lang + `" dir="ltr">`, `rel="canonical" href="https://bosho.food` + base + `"`,
 			`hreflang="en" href="https://bosho.food/blog"`, `hreflang="bn" href="https://bosho.food/bn/blog"`, `"@type":"Blog"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %s", base, want)

@@ -23,7 +23,7 @@ func (a *App) tablesWithGroups(rid int64) []tableRow {
 }
 
 func (a *App) staffTables(w http.ResponseWriter, r *http.Request, s *Staff) {
-	a.render(w, "staff_tables", M{"Staff": s, "Tables": a.tablesWithGroups(s.R.ID), "Page": "tables"})
+	a.render(w, r, "staff_tables", M{"Staff": s, "Tables": a.tablesWithGroups(s.R.ID), "Page": "tables"})
 }
 
 // staffOpenTable makes the waiter's phone a member of a group, then hands over to the normal guest screens.

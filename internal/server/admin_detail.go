@@ -112,7 +112,7 @@ func (a *App) adminBusiness(w http.ResponseWriter, r *http.Request, ad *Admin) {
 		untilField = time.Unix(b.PlanUntil-1, 0).In(a.loc).Format("2006-01-02")
 	}
 	q := r.URL.Query()
-	a.render(w, "admin_business", M{"Admin": ad, "B": b, "Tagline": tagline, "Color": color, "Logo": logo,
+	a.render(w, r, "admin_business", M{"Admin": ad, "B": b, "Tagline": tagline, "Color": color, "Logo": logo,
 		"Branches": branches, "Total": total, "Staff": staff, "Activity": activity, "Log": log,
 		"Plans": plans, "FreePlan": freePlan, "PlanEnd": a.planDay(b.PlanUntil), "UntilField": untilField,
 		"MinDay":      time.Now().In(a.loc).Format("2006-01-02"),
@@ -215,5 +215,5 @@ func (a *App) adminMenu(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	for _, c := range cats {
 		n += len(c.Items)
 	}
-	a.render(w, "admin_menu", M{"Admin": ad, "BizID": id, "Business": biz, "Branch": label, "Status": status, "Cats": cats, "Dishes": n})
+	a.render(w, r, "admin_menu", M{"Admin": ad, "BizID": id, "Business": biz, "Branch": label, "Status": status, "Cats": cats, "Dishes": n})
 }

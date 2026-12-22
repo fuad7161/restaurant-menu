@@ -8,24 +8,27 @@ import (
 	"testing"
 )
 
-// Every text has a Hindi and an Arabic version, and neither has a key English lacks.
+// Every language in the registry has every English text, and no key English lacks. This is the
+// test that fails when a text is added in one language only.
 func TestEveryLanguageHasEveryText(t *testing.T) {
-	for name, m := range map[string]map[string]string{"hi": hiTexts, "ar": arTexts} {
-		for k := range texts {
+	for _, l := range Langs {
+		m, ok := texts[l]
+		if !ok {
+			t.Fatalf("%s is in the registry but has no texts", l)
+		}
+		for k := range enTexts {
 			if strings.TrimSpace(m[k]) == "" {
-				t.Errorf("%s: %q is missing", name, k)
+				t.Errorf("%s: %q is missing", l, k)
 			}
 		}
 		for k := range m {
-			if _, ok := texts[k]; !ok {
-				t.Errorf("%s: %q is not an English key", name, k)
+			if _, ok := enTexts[k]; !ok {
+				t.Errorf("%s: %q is not an English key", l, k)
 			}
 		}
 	}
-	for k, s := range texts {
-		if strings.TrimSpace(s[0]) == "" || strings.TrimSpace(s[1]) == "" {
-			t.Errorf("%q: English or Bangla is empty", k)
-		}
+	if len(texts) != len(Langs) {
+		t.Errorf("texts has %d languages, the registry %d", len(texts), len(Langs))
 	}
 }
 
@@ -34,7 +37,7 @@ var verb = regexp.MustCompile(`%(\[\d+\])?[sdv]`)
 // A translation takes the same fmt arguments as the English: filled with distinct values, every
 // value shows up and fmt reports no mistake (a "%!" in the result).
 func TestTranslationsTakeTheSameArguments(t *testing.T) {
-	for k := range texts {
+	for k := range enTexts {
 		en := T("en", k)
 		var args []any
 		for i, v := range verb.FindAllString(en, -1) {
@@ -60,16 +63,50 @@ func TestTranslationsTakeTheSameArguments(t *testing.T) {
 
 func TestLangCookie(t *testing.T) {
 	for cookie, want := range map[string]string{"": "en", "en": "en", "bn": "bn", "hi": "hi", "ar": "ar", "fr": "en", "AR": "en"} {
-		r := httptest.NewRequest("GET", "/", nil)
-		if cookie != "" {
-			r.Header.Set("Cookie", "lang="+cookie+"; staff_lang="+cookie)
+		for _, name := range []string{Cookie, "lang", "staff_lang"} {
+			r := httptest.NewRequest("GET", "/", nil)
+			if cookie != "" {
+				r.Header.Set("Cookie", name+"="+cookie)
+			}
+			if got := Lang(r); got != want {
+				t.Errorf("guest %s=%q: %q, want %q", name, cookie, got, want)
+			}
+			if got := StaffLang(r); got != want {
+				t.Errorf("staff %s=%q: %q, want %q", name, cookie, got, want)
+			}
 		}
-		if got := Lang(r); got != want {
-			t.Errorf("guest cookie %q: %q, want %q", cookie, got, want)
-		}
-		if got := StaffLang(r); got != want {
-			t.Errorf("staff cookie %q: %q, want %q", cookie, got, want)
-		}
+	}
+	// the old cookies keep their meaning: a staff page prefers staff_lang, a guest page lang, and the
+	// new cookie beats both
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("Cookie", "lang=bn; staff_lang=ar")
+	if Lang(r) != "bn" || StaffLang(r) != "ar" {
+		t.Errorf("old cookies: guest %s, staff %s", Lang(r), StaffLang(r))
+	}
+	r.Header.Set("Cookie", "lang=bn; staff_lang=ar; "+Cookie+"=hi")
+	if Lang(r) != "hi" || StaffLang(r) != "hi" {
+		t.Errorf("new cookie: guest %s, staff %s", Lang(r), StaffLang(r))
+	}
+}
+
+// A choice counts only among the languages offered; otherwise the first offered one.
+func TestFromRequestOffered(t *testing.T) {
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("Cookie", Cookie+"=bn")
+	if got := FromRequest(r, false, []string{"en", "bn"}); got != "bn" {
+		t.Errorf("bn offered: %s", got)
+	}
+	if got := FromRequest(r, false, []string{"en", "hi"}); got != "en" {
+		t.Errorf("bn not offered: %s", got)
+	}
+	if got := FromRequest(httptest.NewRequest("GET", "/", nil), false, []string{"en", "ar"}); got != "en" {
+		t.Errorf("no choice: %s", got)
+	}
+}
+
+func TestNum(t *testing.T) {
+	if Num("bn", 120) != "১২০" || Num("en", 120) != "120" || Num("hi", 7) != "7" || Num("ar", 7) != "7" {
+		t.Error("wrong digits")
 	}
 }
 

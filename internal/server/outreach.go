@@ -253,7 +253,7 @@ func (a *App) outreachPage(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	if set.Picture != "" {
 		picture = "/uploads/" + set.Picture
 	}
-	a.render(w, "admin_outreach", M{
+	a.render(w, r, "admin_outreach", M{
 		"Admin": ad, "Leads": leads, "Tab": tab, "Tabs": leadTabs, "Counts": counts, "Q": q,
 		"Today": today, "Daily": dailyOutreach, "Statuses": leadStatus, "Set": set, "Picture": picture,
 		"TestFirst": testChat(set.TestPhone, set.First), "TestFollow": testChat(set.TestPhone, set.Follow),

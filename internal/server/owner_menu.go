@@ -14,7 +14,7 @@ import (
 func (a *App) ownerMenu(w http.ResponseWriter, r *http.Request, s *Staff) {
 	// ?add=cat or ?add=dish opens that form; ?cat= preselects the dish's category.
 	p := a.plan(s.R.BusinessID)
-	a.render(w, "owner_menu", M{"Staff": s, "Page": "menu", "Cats": a.menu(s.R.ID),
+	a.render(w, r, "owner_menu", M{"Staff": s, "Page": "menu", "Cats": a.menu(s.R.ID),
 		"Add": r.URL.Query().Get("add"), "AddCat": queryID(r, "cat"),
 		"Plan": p, "PlanEnd": a.planDay(p.Until), "Err": clean(r.URL.Query().Get("err"), 300)})
 }
@@ -143,7 +143,7 @@ func (a *App) itemEdit(w http.ResponseWriter, r *http.Request, s *Staff) {
 		http.NotFound(w, r)
 		return
 	}
-	a.render(w, "owner_item", M{"Staff": s, "Page": "menu", "It": it, "Cats": a.menu(s.R.ID),
+	a.render(w, r, "owner_item", M{"Staff": s, "Page": "menu", "It": it, "Cats": a.menu(s.R.ID),
 		"AllGroups": a.optionGroups(it.ID), "Saved": r.URL.Query().Get("saved") != ""})
 }
 

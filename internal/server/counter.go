@@ -54,7 +54,7 @@ func (a *App) counterData(s *Staff) M {
 }
 
 func (a *App) counter(w http.ResponseWriter, r *http.Request, s *Staff) {
-	a.render(w, "counter", a.counterData(s))
+	a.render(w, r, "counter", a.counterData(s))
 }
 
 func (a *App) counterList(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -74,7 +74,7 @@ func (a *App) sessionDetail(w http.ResponseWriter, r *http.Request, s *Staff) {
 		http.NotFound(w, r)
 		return
 	}
-	a.render(w, "session", M{"Staff": s, "B": b, "Orders": a.loadOrders(`o.session_id=?`, b.ID), "Bill": a.bill(b.ID, s.R), "Page": "counter",
+	a.render(w, r, "session", M{"Staff": s, "B": b, "Orders": a.loadOrders(`o.session_id=?`, b.ID), "Bill": a.bill(b.ID, s.R), "Page": "counter",
 		"Err": r.URL.Query().Get("err")})
 }
 
@@ -238,5 +238,5 @@ func (a *App) sessionPrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 		m["Method"] = i18n.T(s.Lang, "m_"+method)
 	}
 	m["At"] = time.Unix(at, 0).In(a.loc).Format("2 Jan 2006, 3:04 pm")
-	a.render(w, "staff_bill", m)
+	a.render(w, r, "staff_bill", m)
 }

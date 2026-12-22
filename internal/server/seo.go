@@ -6,6 +6,8 @@ import (
 	"html/template"
 	"net/http"
 	"strings"
+
+	"bosho/internal/i18n"
 )
 
 // The public home page in English (/) and Bangla (/bn), and what search engines and AI search
@@ -28,7 +30,7 @@ func (a *App) seoRoutes(mux *http.ServeMux) {
 		if a.goInside(w, r) {
 			return
 		}
-		a.render(w, "home", a.homeData(r, "bn"))
+		a.render(w, r, "home", a.homeData(r, "bn"))
 	})
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -144,14 +146,8 @@ func homePlans(lang string) []homePlanCard {
 	return out
 }
 
-// num writes a number in Bangla digits on the Bangla page.
-func num(lang string, n int) string {
-	s := fmt.Sprint(n)
-	if lang != "bn" {
-		return s
-	}
-	return strings.NewReplacer("0", "০", "1", "১", "2", "২", "3", "৩", "4", "৪", "5", "৫", "6", "৬", "7", "৭", "8", "৮", "9", "৯").Replace(s)
-}
+// num writes a number in the language's digits: Bangla digits on Bangla pages (i18n.Num).
+func num(lang string, n int) string { return i18n.Num(lang, n) }
 
 // jsonLD describes Bosho for search engines and AI tools: the organisation, the website, the
 // app with its free plan, and the questions and answers shown on the page.

@@ -26,7 +26,7 @@ const (
 )
 
 func (a *App) emailRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /forgot", func(w http.ResponseWriter, r *http.Request) { a.render(w, "forgot", M{"Google": a.googleOn()}) })
+	mux.HandleFunc("GET /forgot", func(w http.ResponseWriter, r *http.Request) { a.render(w, r, "forgot", M{"Google": a.googleOn()}) })
 	mux.HandleFunc("POST /forgot", a.forgot)
 	mux.HandleFunc("GET /reset", a.resetForm)
 	mux.HandleFunc("POST /reset", a.resetSave)
@@ -112,11 +112,11 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 	ip, _ := a.clientIP(r)
 	done := M{"Sent": true}
 	if who == "" {
-		a.render(w, "forgot", M{"Err": "Enter your phone number or email.", "Google": a.googleOn()})
+		a.render(w, r, "forgot", M{"Err": "Enter your phone number or email.", "Google": a.googleOn()})
 		return
 	}
 	if !a.limits.hit("forgot:"+strings.ToLower(who), 3, time.Hour) || !a.limits.hit("forgotip:"+ip.String(), 20, time.Hour) {
-		a.render(w, "forgot", done)
+		a.render(w, r, "forgot", done)
 		return
 	}
 	var id int64
@@ -133,7 +133,7 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 	default:
 		a.sendLink(r, id, name, email, "reset_password")
 	}
-	a.render(w, "forgot", done)
+	a.render(w, r, "forgot", done)
 }
 
 // resetToken finds a usable token of the given purpose.
@@ -146,13 +146,13 @@ func (a *App) resetToken(tok string) (staffID int64, ok bool) {
 func (a *App) resetForm(w http.ResponseWriter, r *http.Request) {
 	tok := r.URL.Query().Get("token")
 	_, ok := a.resetToken(tok)
-	a.render(w, "reset", M{"Token": tok, "Bad": !ok})
+	a.render(w, r, "reset", M{"Token": tok, "Bad": !ok})
 }
 
 func (a *App) resetSave(w http.ResponseWriter, r *http.Request) {
 	tok, pass := r.FormValue("token"), r.FormValue("password")
 	if len(pass) < 8 {
-		a.render(w, "reset", M{"Token": tok, "Err": "The password needs at least 8 characters."})
+		a.render(w, r, "reset", M{"Token": tok, "Err": "The password needs at least 8 characters."})
 		return
 	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
@@ -175,7 +175,7 @@ func (a *App) resetSave(w http.ResponseWriter, r *http.Request) {
 		return exec(q, `DELETE FROM staff_sessions WHERE staff_id=?`, staffID)
 	})
 	if errors.Is(err, sql.ErrNoRows) {
-		a.render(w, "reset", M{"Bad": true})
+		a.render(w, r, "reset", M{"Bad": true})
 		return
 	}
 	if err != nil {
@@ -208,7 +208,7 @@ func (a *App) verifyEmail(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		a.audit(rid, name, "email confirmed", name)
 	}
-	a.render(w, "verified", M{"OK": err == nil})
+	a.render(w, r, "verified", M{"OK": err == nil})
 }
 
 // accountEmail sets or changes the owner's email. The current password is asked for, because the

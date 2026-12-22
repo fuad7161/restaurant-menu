@@ -112,6 +112,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET "+livePath, a.liveStream)
 	a.guestRoutes(mux)
 	a.seoRoutes(mux)
+	mux.HandleFunc("GET /lang", a.langSwitch)
 	a.staffRoutes(mux)
 	a.googleRoutes(mux)
 	a.emailRoutes(mux)
@@ -121,7 +122,16 @@ func (a *App) Handler() http.Handler {
 	return a.protect(a.bumpOnWrite(mux))
 }
 
-func (a *App) render(w http.ResponseWriter, name string, data any) {
+// render writes a page or a fragment. Every page knows its language: when the handler's data
+// (an M, or nil) names none, render adds the request's (see withLang).
+func (a *App) render(w http.ResponseWriter, r *http.Request, name string, data any) {
+	if m, ok := data.(M); ok || data == nil {
+		if m == nil {
+			m = M{}
+		}
+		a.withLang(r, m)
+		data = m
+	}
 	var buf bytes.Buffer
 	if err := a.tpl.ExecuteTemplate(&buf, name, data); err != nil {
 		log.Println("template", name, err)

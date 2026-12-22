@@ -78,7 +78,7 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 		if from == "" {
 			from = "login"
 		}
-		a.render(w, from, M{"Err": msg, "Google": true, "Next": next})
+		a.render(w, r, from, M{"Err": msg, "Google": true, "Next": next})
 	}
 	q := r.URL.Query()
 	if q.Get("error") != "" {

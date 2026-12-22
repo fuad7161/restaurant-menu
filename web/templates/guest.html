@@ -6,7 +6,7 @@
 <meta name="theme-color" content="{{themecolor .R.Color}}">
 <title>{{.R.DisplayName}}</title>
 {{template "icons" .R.Logo}}
-<link rel="stylesheet" href="{{asset "fonts/fonts.css"}}">
+{{template "fonts" .Lang}}
 <link rel="stylesheet" href="{{asset "app.css"}}">
 <style>{{theme .R.Color}}</style>
 <script src="{{asset "htmx.min.js"}}" defer></script>
@@ -308,7 +308,7 @@
 
 {{range $o := .Orders}}
 <section class="order st-{{$o.Status}}" data-order="{{$o.ID}}" data-status="{{$o.Status}}">
-  <header><b>{{t $.Lang "order"}} #{{$o.N}}</b>{{if $o.Addon}} <span class="badge">{{t $.Lang "addon"}}</span>{{end}}
+  <header><b>{{t $.Lang "order"}} <span dir="ltr">#{{$o.N}}</span></b>{{if $o.Addon}} <span class="badge">{{t $.Lang "addon"}}</span>{{end}}
     <span class="status">{{t $.Lang (print "st_" $o.Status)}}</span></header>
   {{if $o.Step}}
   <ol class="steps">
@@ -400,8 +400,8 @@
 <p class="noprint"><a href="/t/{{.Tok}}/orders"><span class="flip" aria-hidden="true">←</span> {{t .Lang "back"}}</a></p>
 <section class="bill receipt">
   <h2>{{t .Lang "receipt_title"}}</h2>
-  <p class="rhead"><b>{{.R.DisplayName}}</b>{{if .R.Address}}<br>{{.R.Address}}{{end}}{{if .R.Phone}}<br>{{.R.Phone}}{{end}}{{if .R.BIN}}<br>{{t .Lang "bin"}}: {{.R.BIN}}{{end}}</p>
-  <p class="rmeta muted">{{if .Bill.InvoiceNo}}{{tf .Lang "invoice_no" (.R.InvoiceLabel .Bill.InvoiceNo)}} · {{end}}{{t .Lang "table"}} {{.Tbl.Label}} · {{t .Lang "group"}} {{.S.Label}}<br>{{.PaidAt}}{{if not .Bill.InvoiceNo}} · #{{.Ref}}{{end}}</p>
+  <p class="rhead"><b>{{.R.DisplayName}}</b>{{if .R.Address}}<br>{{.R.Address}}{{end}}{{if .R.Phone}}<br><span class="ltr">{{.R.Phone}}</span>{{end}}{{if .R.BIN}}<br>{{t .Lang "bin"}}: <span class="ltr">{{.R.BIN}}</span>{{end}}</p>
+  <p class="rmeta muted">{{if .Bill.InvoiceNo}}{{tf .Lang "invoice_no" (.R.InvoiceLabel .Bill.InvoiceNo)}} · {{end}}{{t .Lang "table"}} {{.Tbl.Label}} · {{t .Lang "group"}} {{.S.Label}}<br>{{.PaidAt}}{{if not .Bill.InvoiceNo}} · <span dir="ltr">#{{.Ref}}</span>{{end}}</p>
   {{range .Bill.Lines}}<div class="total"><span>{{.Qty}} × <bdi>{{pick $.Lang .NameBn .NameEn}}</bdi></span><span>{{money .Amount}}</span></div>{{end}}
   <div class="total line"><span>{{t .Lang "subtotal"}}</span><span>{{money .Bill.Subtotal}}</span></div>
   {{if .Bill.Discount}}<div class="total"><span>{{t .Lang "discount"}}{{if .Bill.DiscountPercent}} ({{pct .Bill.DiscountPercent}}%){{end}}</span><span>−{{money .Bill.Discount}}</span></div>{{end}}

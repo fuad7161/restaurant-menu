@@ -1,16 +1,18 @@
 package server
 
 import (
+	"bosho/internal/i18n"
 	"bytes"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
 
-// The language links set the guest's and the staff member's language: any of the four, and
-// English for anything else.
+// The language links set the one language cookie: any of the four, and English for anything
+// else.
 func TestLanguageSwitches(t *testing.T) {
 	a := &App{}
 	for l, want := range map[string]string{"en": "en", "bn": "bn", "hi": "hi", "ar": "ar", "fr": "en", "": "en"} {
@@ -18,8 +20,8 @@ func TestLanguageSwitches(t *testing.T) {
 		r.SetPathValue("tok", "abc")
 		w := httptest.NewRecorder()
 		a.gLang(w, r)
-		if c := w.Result().Cookies(); len(c) != 1 || c[0].Name != "lang" || c[0].Value != want {
-			t.Errorf("guest ?l=%s: cookies %v, want lang=%s", l, c, want)
+		if c := w.Result().Cookies(); len(c) != 1 || c[0].Name != i18n.Cookie || c[0].Value != want {
+			t.Errorf("guest ?l=%s: cookies %v, want %s=%s", l, c, i18n.Cookie, want)
 		}
 		if got := w.Header().Get("Location"); got != "/t/abc" {
 			t.Errorf("guest ?l=%s: back to %q", l, got)
@@ -28,8 +30,8 @@ func TestLanguageSwitches(t *testing.T) {
 		r = httptest.NewRequest("GET", "/staff/lang?l="+l+"&next=/staff/kitchen", nil)
 		w = httptest.NewRecorder()
 		a.staffLang(w, r, &Staff{Role: "kitchen"})
-		if c := w.Result().Cookies(); len(c) != 1 || c[0].Name != "staff_lang" || c[0].Value != want {
-			t.Errorf("staff ?l=%s: cookies %v, want staff_lang=%s", l, c, want)
+		if c := w.Result().Cookies(); len(c) != 1 || c[0].Name != i18n.Cookie || c[0].Value != want {
+			t.Errorf("staff ?l=%s: cookies %v, want %s=%s", l, c, i18n.Cookie, want)
 		}
 		if got := w.Header().Get("Location"); got != "/staff/kitchen" {
 			t.Errorf("staff ?l=%s: back to %q", l, got)
@@ -72,11 +74,8 @@ func TestLanguagePagesRender(t *testing.T) {
 		}
 
 		s := &Staff{ID: 5, Name: "Karim", Role: "owner", R: r, Lang: l}
-		k := render("stock", M{"Staff": s, "Cats": cats, "Page": "stock"})
-		want := `<html lang="` + l + `">`
-		if dir == "rtl" {
-			want = `<html lang="` + l + `" dir="rtl">`
-		}
+		k := render("stock", M{"Staff": s, "Lang": l, "Cats": cats, "Page": "stock"})
+		want := `<html lang="` + l + `" dir="` + dir + `">`
 		if !strings.Contains(k, want) {
 			t.Errorf("stock %s: no %s", l, want)
 		}
@@ -96,8 +95,8 @@ func TestLanguagePagesRender(t *testing.T) {
 			}
 		}
 
-		o := render("owner_menu", M{"Staff": s, "Page": "menu", "Cats": cats, "Plan": BizPlan{Plan: freePlan, Chosen: freePlan}})
-		if !strings.Contains(o, `<html lang="en">`) {
+		o := render("owner_menu", M{"Staff": s, "Lang": l, "Page": "menu", "Cats": cats, "Plan": BizPlan{Plan: freePlan, Chosen: freePlan}})
+		if !strings.Contains(o, `<html lang="en" dir="ltr">`) {
 			t.Errorf("owner menu with staff language %s: not an English, left-to-right page", l)
 		}
 		if !strings.Contains(o, `class="side" lang="`+l+`" dir="`+dir+`"`) {
@@ -133,5 +132,24 @@ func TestGuestLanguageDefault(t *testing.T) {
 	}
 	if b := get("lang=bn"); !strings.Contains(b, "স্বাগতম! ফোন থেকেই অর্ডার করুন।") {
 		t.Error("a guest who picked Bangla does not see it")
+	}
+}
+
+// /lang keeps the language in the one cookie and goes back to a page on this site only.
+func TestLangSwitchRoute(t *testing.T) {
+	a := &App{}
+	for next, want := range map[string]string{
+		"/login": "/login", "/owner/menu": "/owner/menu", "/bn": "/bn", "": "/",
+		"https://evil.example": "/", "//evil.example": "/", "/\\evil.example": "/", "/lang?l=bn": "/",
+	} {
+		r := httptest.NewRequest("GET", "/lang?l=ar&next="+url.QueryEscape(next), nil)
+		w := httptest.NewRecorder()
+		a.langSwitch(w, r)
+		if got := w.Header().Get("Location"); got != want {
+			t.Errorf("next=%q: back to %q, want %q", next, got, want)
+		}
+		if c := w.Result().Cookies(); len(c) != 1 || c[0].Name != i18n.Cookie || c[0].Value != "ar" {
+			t.Errorf("next=%q: cookies %v", next, c)
+		}
 	}
 }

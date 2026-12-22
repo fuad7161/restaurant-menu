@@ -33,7 +33,7 @@ func (a *App) ownerStaff(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 	}
 	w.Header().Set("Cache-Control", "no-store") // the page shows passwords
-	a.render(w, "owner_staff", M{"Staff": s, "Page": "staff", "People": people, "Err": r.URL.Query().Get("err"), "OK": r.URL.Query().Get("ok") != ""})
+	a.render(w, r, "owner_staff", M{"Staff": s, "Page": "staff", "People": people, "Err": r.URL.Query().Get("err"), "OK": r.URL.Query().Get("ok") != ""})
 }
 
 func (a *App) staffCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -116,7 +116,7 @@ func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 }
 
 func (a *App) settings(w http.ResponseWriter, r *http.Request, s *Staff) {
-	a.render(w, "owner_settings", M{"Staff": s, "Page": "settings", "Saved": r.URL.Query().Get("saved") != "",
+	a.render(w, r, "owner_settings", M{"Staff": s, "Page": "settings", "Saved": r.URL.Query().Get("saved") != "",
 		"NetCount": len(splitNetworks(s.R.Networks))})
 }
 

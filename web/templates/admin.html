@@ -1,6 +1,6 @@
 {{/* Platform admin panel (internal/server/admin.go). Admin pages pass .Admin, never .Staff. */}}
 
-{{define "admin_login"}}{{template "phead"}}
+{{define "admin_login"}}{{template "phead" (langonly .Lang)}}
 <body class="plain">
 <main>
   <div class="authwrap">
@@ -17,7 +17,7 @@
 </main>
 </body></html>{{end}}
 
-{{define "admin_code"}}{{template "phead"}}
+{{define "admin_code"}}{{template "phead" (langonly .Lang)}}
 <body class="plain">
 <main>
   <div class="authwrap">
@@ -34,7 +34,7 @@
 </main>
 </body></html>{{end}}
 
-{{define "ahead"}}{{template "phead"}}
+{{define "ahead"}}{{template "phead" (langonly .Lang)}}
 <body class="plain admin">
 <main class="adminmain">
 <header class="pagehead"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">ব</span><b>Bosho admin</b></a>

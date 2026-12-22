@@ -1,6 +1,6 @@
 package i18n
 
-// arTexts are the Arabic texts, with the same keys as texts (i18n_test.go checks that none is
+// arTexts are the Arabic texts, with the same keys as enTexts (i18n_test.go checks that none is
 // missing and that the fmt verbs match the English). Arabic pages are right to left; "−1" is
 // wrapped in a left-to-right isolate (U+2066 … U+2069) so the minus stays before the 1.
 var arTexts = map[string]string{
@@ -129,7 +129,7 @@ var arTexts = map[string]string{
 	"confirm_send_one": "إرسال صنف واحد إلى المطبخ؟",
 	"send":             "أرسل",
 	"goes_well":        "يناسبه أيضًا",
-	"order_sent":       "تم إرسال الطلب #%d إلى المطبخ.",
+	"order_sent":       "تم إرسال الطلب \u2066#%d\u2069 إلى المطبخ.",
 
 	// order status and bill
 	"progress":      "مراحل التحضير",
@@ -228,7 +228,7 @@ var arTexts = map[string]string{
 	"s_no_guests":          "لا توجد أسماء ضيوف",
 	"s_opened":             "فُتحت %s",
 	"s_back_counter":       "→ الكاشير",
-	"s_order_no":           "طلب #%d",
+	"s_order_no":           "طلب \u2066#%d\u2069",
 	"s_remove":             "أزل",
 	"s_remove_ask":         "لماذا يُزال هذا الصنف من الفاتورة؟",
 	"s_take_payment":       "استلم الدفع",
@@ -237,7 +237,7 @@ var arTexts = map[string]string{
 	"s_close_ask":          "إغلاق هذه المجموعة بدون دفع؟ ستُلغى الطلبات التي لم تُقدَّم.",
 	"discount":             "خصم",
 	"bin":                  "BIN",
-	"invoice_no":           "فاتورة #%s",
+	"invoice_no":           "فاتورة \u2066#%s\u2069",
 	"s_disc_help":          "يُخصم من المجموع الفرعي؛ وتُحسب رسوم الخدمة والضريبة على الباقي. يُسجَّل في سجل النشاط.",
 	"s_disc_percent":       "نسبة مئوية",
 	"s_disc_amount":        "تاكا",

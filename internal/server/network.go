@@ -124,7 +124,7 @@ func (a *App) networks(w http.ResponseWriter, r *http.Request, s *Staff) {
 		m["MyNet"] = networkOf(ip).String()
 		m["MyAllowed"] = networkAllowed(s.R.Networks, ip, true)
 	}
-	a.render(w, "owner_networks", m)
+	a.render(w, r, "owner_networks", m)
 }
 
 // networksSave handles add-mine, add (typed), remove and clear.

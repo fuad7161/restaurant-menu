@@ -85,7 +85,7 @@ func (a *App) boardData(s *Staff) M {
 }
 
 func (a *App) kitchen(w http.ResponseWriter, r *http.Request, s *Staff) {
-	a.render(w, "kitchen", a.boardData(s))
+	a.render(w, r, "kitchen", a.boardData(s))
 }
 
 func (a *App) kitchenBoard(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -188,7 +188,7 @@ func (a *App) orderAct(w http.ResponseWriter, r *http.Request, s *Staff) {
 		serverError(w, err)
 		return
 	}
-	a.render(w, "k_board", a.boardData(s))
+	a.render(w, r, "k_board", a.boardData(s))
 	if toast != "" {
 		undoURL := ""
 		if undo {
@@ -277,7 +277,7 @@ func (a *App) itemAct(w http.ResponseWriter, r *http.Request, s *Staff) {
 		serverError(w, err)
 		return
 	}
-	a.render(w, "k_board", a.boardData(s))
+	a.render(w, r, "k_board", a.boardData(s))
 }
 
 func (a *App) callDone(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -285,11 +285,11 @@ func (a *App) callDone(w http.ResponseWriter, r *http.Request, s *Staff) {
 		serverError(w, err)
 		return
 	}
-	a.render(w, "k_board", a.boardData(s))
+	a.render(w, r, "k_board", a.boardData(s))
 }
 
 func (a *App) stock(w http.ResponseWriter, r *http.Request, s *Staff) {
-	a.render(w, "stock", M{"Staff": s, "Cats": a.menu(s.R.ID), "Page": "stock"})
+	a.render(w, r, "stock", M{"Staff": s, "Cats": a.menu(s.R.ID), "Page": "stock"})
 }
 
 func (a *App) stockToggle(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -299,6 +299,6 @@ func (a *App) stockToggle(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return
 	}
 	if it, ok := a.item(s.R.ID, id); ok {
-		a.render(w, "stock_row", M{"It": it, "L": s.Lang})
+		a.render(w, r, "stock_row", M{"It": it, "L": s.Lang})
 	}
 }

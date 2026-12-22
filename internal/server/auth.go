@@ -35,7 +35,7 @@ func (a *App) staffRoutes(mux *http.ServeMux) {
 		if a.goInside(w, r) {
 			return
 		}
-		a.render(w, "login", M{"Next": safeNext(r.URL.Query().Get("next")), "Done": r.URL.Query().Get("done"), "Google": a.googleOn()})
+		a.render(w, r, "login", M{"Next": safeNext(r.URL.Query().Get("next")), "Done": r.URL.Query().Get("done"), "Google": a.googleOn()})
 	})
 	mux.HandleFunc("POST /login", a.login)
 	mux.HandleFunc("GET /signup", a.signupForm)
@@ -213,7 +213,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		slog.Warn("login locked", "phone", phone, "ip", ip.String())
 		w.WriteHeader(http.StatusTooManyRequests)
 		m["Err"] = "Too many wrong passwords. Wait 15 minutes and try again."
-		a.render(w, "login", m)
+		a.render(w, r, "login", m)
 		return
 	}
 	var id int64
@@ -223,13 +223,13 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		a.limits.hit(phoneKey, loginTries, loginLock)
 		a.limits.hit(ipKey, loginTriesNet, loginLock)
 		m["Err"] = "Wrong phone number or password."
-		a.render(w, "login", m)
+		a.render(w, r, "login", m)
 		return
 	}
 	a.limits.reset(phoneKey)
 	if status == "archived" && role != "owner" {
 		m["Err"] = "This branch is no longer in use. Ask the owner."
-		a.render(w, "login", m)
+		a.render(w, r, "login", m)
 		return
 	}
 	a.startStaffSession(w, r, id)
@@ -252,7 +252,7 @@ func (a *App) signupForm(w http.ResponseWriter, r *http.Request) {
 	} else if g, ok := a.googleSignupOf(r); ok && a.googleOn() {
 		m["GoogleEmail"], m["Name"] = g.Email, g.Name
 	}
-	a.render(w, "signup", m)
+	a.render(w, r, "signup", m)
 }
 
 func (a *App) signup(w http.ResponseWriter, r *http.Request) {
@@ -272,19 +272,19 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		if viaGoogle {
 			m["Err"] = "Fill in the restaurant name, your name and phone number."
 		}
-		a.render(w, "signup", m)
+		a.render(w, r, "signup", m)
 		return
 	}
 	if email == "" {
 		m["Err"] = "Enter a working email address. Bosho sends a link there if you forget your password."
-		a.render(w, "signup", m)
+		a.render(w, r, "signup", m)
 		return
 	}
 	var taken bool
 	a.db.QueryRow(`SELECT EXISTS(SELECT 1 FROM staff_users WHERE lower(email)=lower(?))`, email).Scan(&taken)
 	if taken {
 		m["Err"] = "That email already has an account. Log in, or use \"Forgot password?\"."
-		a.render(w, "signup", m)
+		a.render(w, r, "signup", m)
 		return
 	}
 	passwordSet := pass != ""
@@ -318,7 +318,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		rid, name, phone, email, string(hash), passwordSet, verifiedAt)
 	if err != nil {
 		m["Err"] = "That phone number already has an account."
-		a.render(w, "signup", m)
+		a.render(w, r, "signup", m)
 		return
 	}
 	if tx.Commit() != nil {
@@ -346,11 +346,7 @@ func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 // staffLang sets the language of the service screens (English when the link names none Bosho
 // has) and returns to the page.
 func (a *App) staffLang(w http.ResponseWriter, r *http.Request, s *Staff) {
-	l := r.URL.Query().Get("l")
-	if !i18n.Supported(l) {
-		l = "en"
-	}
-	setCookie(w, r, &http.Cookie{Name: "staff_lang", Value: l, MaxAge: 365 * 86400, HttpOnly: true})
+	setLang(w, r, r.URL.Query().Get("l"))
 	to := safeNext(r.URL.Query().Get("next"))
 	if to == "" {
 		to = safeNext(pageOf(r.Referer())) // back to the page the switch was pressed on
@@ -364,7 +360,7 @@ func (a *App) staffLang(w http.ResponseWriter, r *http.Request, s *Staff) {
 // account lets any staff member change their own password and log out on every device.
 func (a *App) account(w http.ResponseWriter, r *http.Request, s *Staff) {
 	q := r.URL.Query()
-	a.render(w, "staff_account", M{"Staff": s, "Page": "account", "Err": q.Get("err"), "Done": q.Get("done"), "Google": a.googleOn()})
+	a.render(w, r, "staff_account", M{"Staff": s, "Page": "account", "Err": q.Get("err"), "Done": q.Get("done"), "Google": a.googleOn()})
 }
 
 func (a *App) accountPassword(w http.ResponseWriter, r *http.Request, s *Staff) {

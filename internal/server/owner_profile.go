@@ -50,7 +50,7 @@ func (a *App) renderProfile(w http.ResponseWriter, r *http.Request, s *Staff, f 
 	if f.Action == "/owner/business" {
 		page = "business"
 	}
-	a.render(w, "owner_profile", M{"Staff": s, "Page": page, "F": f, "Swatches": Swatches, "Saved": q.Get("saved") != "", "Err": q.Get("err")})
+	a.render(w, r, "owner_profile", M{"Staff": s, "Page": page, "F": f, "Swatches": Swatches, "Saved": q.Get("saved") != "", "Err": q.Get("err")})
 }
 
 func (a *App) profileSave(w http.ResponseWriter, r *http.Request, s *Staff) {

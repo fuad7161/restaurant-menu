@@ -61,7 +61,7 @@ func (a *App) gOrders(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	a.render(w, "guest_orders", a.liveData(c, ""))
+	a.render(w, r, "guest_orders", a.liveData(c, ""))
 }
 
 func (a *App) gOrdersLive(w http.ResponseWriter, r *http.Request) {
@@ -109,7 +109,7 @@ func (a *App) gItemChange(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	a.render(w, "g_live", a.liveData(c, ""))
+	a.render(w, r, "g_live", a.liveData(c, ""))
 }
 
 // callCooldown is how long after staff answer a call the same button stays off, against repeated taps.
@@ -166,7 +166,7 @@ func (a *App) gCall(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	a.render(w, "g_live", a.liveData(c, i18n.T(c.Lang, "waiter_coming")))
+	a.render(w, r, "g_live", a.liveData(c, i18n.T(c.Lang, "waiter_coming")))
 }
 
 func (a *App) gBill(w http.ResponseWriter, r *http.Request) {
@@ -188,7 +188,7 @@ func (a *App) gBill(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
-	a.render(w, "g_live", a.liveData(c, ""))
+	a.render(w, r, "g_live", a.liveData(c, ""))
 }
 
 func (a *App) gReview(w http.ResponseWriter, r *http.Request) {
@@ -245,5 +245,5 @@ func (a *App) gReceipt(w http.ResponseWriter, r *http.Request) {
 	m["Method"] = i18n.T(c.Lang, "m_"+method)
 	m["PaidAt"] = time.Unix(at, 0).In(a.loc).Format("2 Jan 2006, 3:04 pm")
 	m["Ref"] = fmt.Sprintf("%d-%d", c.R.ID, c.S.ID)
-	a.render(w, "guest_receipt", m)
+	a.render(w, r, "guest_receipt", m)
 }

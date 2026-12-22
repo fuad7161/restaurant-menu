@@ -1,6 +1,6 @@
 package i18n
 
-// hiTexts are the Hindi texts, with the same keys as texts (i18n_test.go checks that none is
+// hiTexts are the Hindi texts, with the same keys as enTexts (i18n_test.go checks that none is
 // missing and that the fmt verbs match the English).
 var hiTexts = map[string]string{
 	"table":            "टेबल",
