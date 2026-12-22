@@ -91,7 +91,7 @@ A search for "Bosho" or "bosho.food" should find the site within days to a coupl
 | --- | --- | --- |
 | After a day | UptimeRobot, or bosho.food in a private window | Page loads in 1 to 2 seconds, not 20+ |
 | In 3 to 7 days | Search Console → Pages | `/` and `/bn` listed as Indexed; `/login`, `/signup` and similar shown as "Excluded by noindex" or "Blocked by robots.txt" (expected) |
-| In 3 to 7 days | Search Console → Sitemaps | Status Success, 2 discovered pages |
+| In 3 to 7 days | Search Console → Sitemaps | Status Success, 16 discovered pages |
 | After 1 to 2 weeks | Search Console → Performance | Searches that show Bosho, with views and clicks; use the list to tune the page text |
 | Monthly | Search Console → Security & Manual actions | "No issues detected" |
 | Monthly | Google, ChatGPT, Perplexity | Ask "QR ordering system for restaurants in Bangladesh" and search "Bosho QR menu"; note whether Bosho appears |

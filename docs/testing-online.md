@@ -81,7 +81,7 @@ curl -sI https://bosho.food/login | grep -i x-robots-tag
 ```
 
 - The title is "Bosho – QR Menu & Table Ordering for Restaurants in Bangladesh", and the `og:image` address starts with `https://bosho.food/`.
-- The sitemap lists `https://bosho.food/` and `https://bosho.food/bn` (another address means `BASE_URL` on Render is wrong).
+- The sitemap lists 16 addresses: the four home pages, the four blog indexes and the eight articles (another address means `BASE_URL` on Render is wrong).
 - `/login` shows `x-robots-tag: noindex, nofollow`.
 - Facebook Sharing Debugger (https://developers.facebook.com/tools/debug/): paste `https://bosho.food`, click **Scrape Again**; the preview shows the red Bosho picture and title.
 
