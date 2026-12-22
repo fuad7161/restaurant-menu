@@ -229,8 +229,8 @@ Every plan has every feature. Contact Bosho for Pro and Business prices.
 `, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
 }
 
-// homeText is the home page's text in English and Bangla. Both maps must have the same keys
-// (seo_test.go checks).
+// homeText is the home page's text by language: English and Bangla here, Hindi in home_hi.go,
+// Arabic in home_ar.go. Every map must have the same keys (seo_test.go checks).
 var homeText = map[string]map[string]template.HTML{
 	"en": {
 		"title":       "Bosho – QR Menu & Table Ordering for Restaurants in Bangladesh",
@@ -248,6 +248,7 @@ var homeText = map[string]map[string]template.HTML{
 		"d_kacchi": "Kacchi Biryani", "d_kebab": "Seekh Kebab", "d_borhani": "Borhani", "d_thali": "Bhorta Thali", "d_tea": "Tea", "d_fuchka": "Fuchka",
 		"d_kacchi_alt": "কাচ্চি বিরিয়ানি", "d_kebab_alt": "শিক কাবাব", "d_borhani_alt": "বোরহানি", "d_thali_alt": "ভর্তা থালি",
 		"ui_you_initial": "Y", "ui_lang_local": "বাং",
+		"ui_nav_main": "Main", "ui_nav_menu": "Menu", "ui_nav_footer": "Footer",
 		"ui_wifi": "Orders only on your Wi-Fi", "ui_sales": "Sales, last 7 days", "ui_colour": "Try a colour", "ui_closing": "Closing report",
 		"ui_c1": "Biryani", "ui_c2": "Kebab", "ui_c3": "Drinks",
 		"proof_h":    "Runs on the phones, tablets and printers you already have",
@@ -327,6 +328,7 @@ var homeText = map[string]map[string]template.HTML{
 		"d_kacchi": "কাচ্চি বিরিয়ানি", "d_kebab": "শিক কাবাব", "d_borhani": "বোরহানি", "d_thali": "ভর্তা থালি", "d_tea": "চা", "d_fuchka": "ফুচকা",
 		"d_kacchi_alt": "Kacchi Biryani", "d_kebab_alt": "Seekh Kebab", "d_borhani_alt": "Borhani", "d_thali_alt": "Bhorta Thali",
 		"ui_you_initial": "আ", "ui_lang_local": "বাং",
+		"ui_nav_main": "প্রধান", "ui_nav_menu": "মেনু", "ui_nav_footer": "ফুটার",
 		"ui_wifi": "শুধু আপনার ওয়াই-ফাইতে অর্ডার", "ui_sales": "গত ৭ দিনের বিক্রি", "ui_colour": "একটা রং বেছে দেখুন", "ui_closing": "দিনশেষের রিপোর্ট",
 		"ui_c1": "বিরিয়ানি", "ui_c2": "কাবাব", "ui_c3": "পানীয়",
 		"proof_h":    "আপনার কাছে থাকা ফোন, ট্যাবলেট আর প্রিন্টারেই চলে",
@@ -391,6 +393,8 @@ var homeText = map[string]map[string]template.HTML{
 		"blog_read": "%s মিনিটে পড়া", "blog_all": "সব লেখা", "blog_more": "আরও লেখা", "blog_other": "Read in English",
 		"blog_cta_h": "আপনার রেস্টুরেন্টে বসো চালিয়ে দেখুন", "blog_cta_p": "QR মেনু আর টেবিলে অর্ডার, ১০০টি খাবার পর্যন্ত ফ্রি। বেশিরভাগ রেস্টুরেন্ট ১০ মিনিটের মধ্যে চালু হয়ে যায়।",
 	},
+	"hi": homeTextHi,
+	"ar": homeTextAr,
 }
 
 // homeFAQ is shown on the page and repeated in the FAQPage data and llms.txt. Answers must stay
@@ -405,7 +409,7 @@ var homeFAQ = map[string][]faqItem{
 		{"Does Bosho handle VAT and service charge?", "Yes. You set your VAT and service charge percentages once. Bills and receipts show them, with your BIN and invoice number, and the server always does the sums."},
 		{"Does it work for a restaurant with several branches?", "Yes. Each branch has its own menu, tables, staff and invoice numbers, and the owner sees all branches together in the dashboard and reports. The Free plan has 1 branch; Pro and Business have more."},
 		{"How long does it take to set up?", "Most restaurants are ready in about ten minutes: add the menu, print the QR cards and put them on the tables. We can also set it up for you."},
-		{"Is Bosho in Bangla?", "Yes. Guests can use the menu in Bangla, English, Hindi or Arabic and switch at any time; Arabic reads right to left. The kitchen, waiter and counter screens work in all four languages. Dish names are typed in Bangla and English, so Hindi and Arabic readers see the English names. The owner's pages are in English."},
+		{"Is Bosho in Bangla?", "Yes. Guests see the menu in English and the language of the restaurant's country: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, where pages read right to left. They can switch at any time. The owner types each dish name in English and in that language. The kitchen, waiter, counter and owner's pages work in the same languages."},
 	},
 	"bn": {
 		{"বসো কী?", "বসো হলো বাংলাদেশের রেস্টুরেন্টের জন্য একটি QR মেনু ও টেবিল অর্ডার সিস্টেম। প্রতিটি টেবিলে একটি QR কোড থাকে। অতিথিরা সেটি স্ক্যান করে ছবিসহ মেনু বাংলা, ইংরেজি, হিন্দি বা আরবিতে দেখেন, নিজের ফোন থেকে অর্ডার দেন আর বিল চান। অর্ডার সোজা কিচেন স্ক্রিনে চলে যায়।"},
@@ -416,6 +420,8 @@ var homeFAQ = map[string][]faqItem{
 		{"ভ্যাট ও সার্ভিস চার্জ কি হিসাব হয়?", "হ্যাঁ। ভ্যাট ও সার্ভিস চার্জের হার একবার ঠিক করে দিলেই হয়। বিল ও রসিদে সেগুলো দেখায়, সাথে আপনার BIN আর ইনভয়েস নম্বর, আর হিসাব সবসময় সার্ভার নিজেই করে।"},
 		{"একাধিক শাখার রেস্টুরেন্টে কি চলে?", "হ্যাঁ। প্রতিটি শাখার নিজস্ব মেনু, টেবিল, স্টাফ আর ইনভয়েস নম্বর থাকে, আর মালিক ড্যাশবোর্ড ও রিপোর্টে সব শাখা একসাথে দেখেন। ফ্রি প্ল্যানে ১টি শাখা; প্রো ও বিজনেসে আরও বেশি।"},
 		{"সেটআপ করতে কত সময় লাগে?", "বেশিরভাগ রেস্টুরেন্ট দশ মিনিটের মতো সময়েই প্রস্তুত: মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রাখুন। চাইলে আমরাই সেটআপ করে দিতে পারি।"},
-		{"বসো কি বাংলায় চলে?", "হ্যাঁ। অতিথিরা মেনু বাংলা, ইংরেজি, হিন্দি বা আরবিতে দেখতে পারেন, যেকোনো সময় ভাষা বদলানো যায়; আরবি ডান থেকে বামে পড়া হয়। কিচেন, ওয়েটার আর কাউন্টারের স্ক্রিনও চার ভাষাতেই চলে। খাবারের নাম বাংলা ও ইংরেজিতে লেখা হয়, তাই হিন্দি ও আরবি পাঠকেরা ইংরেজি নাম দেখেন। মালিকের পেজগুলো ইংরেজিতে।"},
+		{"বসো কি বাংলায় চলে?", "হ্যাঁ। অতিথিরা মেনু দেখেন ইংরেজিতে আর রেস্টুরেন্টের দেশের ভাষায়: বাংলাদেশে বাংলা, ভারতে হিন্দি, আরব দেশে আরবি (ডান থেকে বামে)। যেকোনো সময় ভাষা বদলানো যায়। মালিক প্রতিটি খাবারের নাম ইংরেজিতে আর সেই ভাষায় লেখেন। কিচেন, ওয়েটার, কাউন্টার আর মালিকের পেজও একই ভাষাগুলোতে চলে।"},
 	},
+	"hi": homeFAQHi,
+	"ar": homeFAQAr,
 }

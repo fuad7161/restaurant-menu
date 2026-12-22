@@ -15,19 +15,20 @@ import (
 )
 
 type cartRow struct {
-	ID, ItemID                           int64
-	NameBn, NameEn, Options, Note, Guest string
-	Unit                                 int64
-	Qty                                  int
-	Available                            bool
+	ID, ItemID                   int64
+	NameEn, Options, Note, Guest string
+	Names                        Names
+	Unit                         int64
+	Qty                          int
+	Available                    bool
 }
 
 func (a *App) cart(q database.Querier, sid int64) ([]cartRow, int, int64) {
-	rows := database.List(q, `SELECT c.id,c.menu_item_id,m.name_bn,m.name_en,c.options_text,c.note,g.display_name,m.price+c.options_extra,c.quantity,(m.is_available AND NOT m.deleted)
+	rows := database.List(q, `SELECT c.id,c.menu_item_id,`+namesJSON("m")+`,m.name_en,c.options_text,c.note,g.display_name,m.price+c.options_extra,c.quantity,(m.is_available AND NOT m.deleted)
 		FROM cart_items c JOIN menu_items m ON m.id=c.menu_item_id JOIN session_guests g ON g.id=c.guest_id
 		WHERE c.session_id=? AND c.quantity>0 ORDER BY c.id`,
 		func(r *sql.Rows, c *cartRow) error {
-			return r.Scan(&c.ID, &c.ItemID, &c.NameBn, &c.NameEn, &c.Options, &c.Note, &c.Guest, &c.Unit, &c.Qty, &c.Available)
+			return r.Scan(&c.ID, &c.ItemID, &c.Names, &c.NameEn, &c.Options, &c.Note, &c.Guest, &c.Unit, &c.Qty, &c.Available)
 		}, sid)
 	n, total := 0, int64(0)
 	for _, c := range rows {
@@ -164,8 +165,6 @@ func chosenOptions(r *http.Request, it Item, lang string) ([]Opt, map[int64]bool
 	return sel, ids, msg
 }
 
-func guestName(lang, bn, en string) string { return i18n.Pick(lang, bn, en) }
-
 func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 	c, ok := a.joined(w, r)
 	if !ok {
@@ -222,7 +221,7 @@ func (a *App) gCartAdd(w http.ResponseWriter, r *http.Request) {
 		extra += o.Extra
 	}
 	optText := strings.Join(names, ", ")
-	name := guestName(c.Lang, it.NameBn, it.NameEn)
+	name := it.Name(c.Lang)
 
 	if r.FormValue("confirm") != "1" {
 		// Warn when someone else at the table already has this dish in the cart.
@@ -395,13 +394,13 @@ func (a *App) gCartQty(w http.ResponseWriter, r *http.Request) {
 	a.db.Exec(`DELETE FROM cart_items WHERE session_id=? AND quantity<=0 AND id!=?`, c.S.ID, id)
 	if r.FormValue("d") == "-1" {
 		var left int
-		var bn, en string
+		var it Item
 		err := a.db.QueryRow(`UPDATE cart_items c SET quantity=GREATEST(c.quantity-1,0) FROM menu_items m
-			WHERE c.id=? AND c.session_id=? AND c.quantity>0 AND m.id=c.menu_item_id RETURNING c.quantity,m.name_bn,m.name_en`, id, c.S.ID).Scan(&left, &bn, &en)
+			WHERE c.id=? AND c.session_id=? AND c.quantity>0 AND m.id=c.menu_item_id RETURNING c.quantity,`+namesJSON("m")+`,m.name_en`, id, c.S.ID).Scan(&left, &it.Names, &it.NameEn)
 		a.gCartListFor(w, c)
 		if err == nil && left == 0 {
 			// The line stays hidden with quantity 0 until Undo brings it back or another removal clears it.
-			a.renderToast(w, c.Lang, fmt.Sprintf(i18n.T(c.Lang, "removed_toast"), guestName(c.Lang, bn, en)),
+			a.renderToast(w, c.Lang, fmt.Sprintf(i18n.T(c.Lang, "removed_toast"), it.Name(c.Lang)),
 				c.url("/cart/"+strconv.FormatInt(id, 10)+"/undo"), "#cartlist")
 		}
 		return
@@ -485,7 +484,7 @@ func (a *App) gPlaceOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, row := range rows {
 		if !row.Available {
-			fail(fmt.Sprintf(i18n.T(c.Lang, "err_soldout"), guestName(c.Lang, row.NameBn, row.NameEn)))
+			fail(fmt.Sprintf(i18n.T(c.Lang, "err_soldout"), row.Names.In(c.Lang, row.NameEn)))
 			return
 		}
 	}
@@ -500,8 +499,8 @@ func (a *App) gPlaceOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	// Every write is checked: one failed line must not leave a half order behind.
 	for _, row := range rows {
-		if err := exec(tx, `INSERT INTO order_items(order_id,menu_item_id,name_bn,name_en,unit_price,quantity,options_text,note) VALUES(?,?,?,?,?,?,?,?)`,
-			oid, row.ItemID, row.NameBn, row.NameEn, row.Unit, row.Qty, row.Options, row.Note); err != nil {
+		if err := exec(tx, `INSERT INTO order_items(order_id,menu_item_id,names,name_en,unit_price,quantity,options_text,note) VALUES(?,?,?,?,?,?,?,?)`,
+			oid, row.ItemID, row.Names, row.NameEn, row.Unit, row.Qty, row.Options, row.Note); err != nil {
 			fail(i18n.T(c.Lang, "error"))
 			return
 		}

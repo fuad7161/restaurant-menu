@@ -62,7 +62,7 @@ func TestLanguagePagesRender(t *testing.T) {
 	for _, l := range i18n.Langs {
 		dir := i18n.Dir(l)
 		r := Restaurant{ID: 1, Name: "Kacchi Ghar", Color: "#8f1d21", IsOpen: true, Country: country[l]}
-		cats := []Cat{{ID: 1, NameBn: "বিরিয়ানি", NameEn: "Biryani", Items: []Item{{ID: 7, CatID: 1, NameBn: "কাচ্চি", NameEn: "Kacchi", Price: 32000, Available: true}}}}
+		cats := []Cat{{ID: 1, Names: Names{"bn": "বিরিয়ানি"}, NameEn: "Biryani", Items: []Item{{ID: 7, CatID: 1, Names: Names{"bn": "কাচ্চি"}, NameEn: "Kacchi", Price: 32000, Available: true}}}}
 		offered := i18n.Offered(country[l])
 
 		g := render("ghead", M{"R": r, "Lang": l, "Tok": "abc"})
@@ -104,8 +104,8 @@ func TestLanguagePagesRender(t *testing.T) {
 		}
 
 		o := render("owner_menu", M{"Staff": s, "Lang": l, "Page": "menu", "Cats": cats, "Plan": BizPlan{Plan: freePlan, Chosen: freePlan}})
-		if !strings.Contains(o, `<html lang="en" dir="ltr">`) {
-			t.Errorf("owner menu with staff language %s: not an English, left-to-right page", l)
+		if want := `<html lang="` + l + `" dir="` + dir + `">`; !strings.Contains(o, want) {
+			t.Errorf("owner menu with staff language %s: no %s", l, want)
 		}
 		if !strings.Contains(o, `class="side" lang="`+l+`" dir="`+dir+`"`) {
 			t.Errorf("owner menu with staff language %s: the sidebar is not in it", l)

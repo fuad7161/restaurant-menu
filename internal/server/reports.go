@@ -105,7 +105,7 @@ func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
 	}
 
 	// Dishes are counted by name, so a dish copied to several branches is one line across them.
-	dishes := database.List(a.db, `SELECT CASE WHEN i.name_en!='' THEN i.name_en ELSE i.name_bn END,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
+	dishes := database.List(a.db, `SELECT `+orderNameSQL+`,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
 		FROM order_items i JOIN orders o ON o.id=i.order_id
 		WHERE `+owhere+` AND o.placed_at>=? AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
 		GROUP BY 1 ORDER BY 3 DESC`,
@@ -164,7 +164,7 @@ func (a *App) closing(w http.ResponseWriter, r *http.Request, s *Staff) {
 		total += m.Amount
 		bills += m.Count
 	}
-	removed := database.List(a.db, `SELECT i.cancelled_by,CASE WHEN i.name_en!='' THEN i.name_en ELSE i.name_bn END,i.cancel_reason,t.label,i.quantity,(i.quantity*i.unit_price)::BIGINT,`+branchLabelSQL+`
+	removed := database.List(a.db, `SELECT i.cancelled_by,`+orderNameSQL+`,i.cancel_reason,t.label,i.quantity,(i.quantity*i.unit_price)::BIGINT,`+branchLabelSQL+`
 		FROM order_items i JOIN orders o ON o.id=i.order_id JOIN table_sessions s ON s.id=o.session_id JOIN tables t ON t.id=s.table_id JOIN restaurants rb ON rb.id=o.restaurant_id
 		WHERE `+owhere+` AND o.placed_at>=? AND o.placed_at<? AND i.status='cancelled'
 		  AND i.cancel_reason NOT IN ('guest cancelled before accept','guest request') ORDER BY i.id`,
@@ -233,7 +233,7 @@ func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
 	switch what {
 	case "orders.csv":
 		head = []string{"time", "branch", "table", "group", "order", "order status", "dish", "options", "note", "quantity", "unit price", "line total", "item status", "removed by", "reason", "placed by"}
-		query = `SELECT o.placed_at,` + branchLabelSQL + `,t.label,s.group_label,o.id::TEXT,o.status,CASE WHEN i.name_en!='' THEN i.name_en ELSE i.name_bn END,i.options_text,i.note,
+		query = `SELECT o.placed_at,` + branchLabelSQL + `,t.label,s.group_label,o.id::TEXT,o.status,` + orderNameSQL + `,i.options_text,i.note,
 			i.quantity::TEXT,i.unit_price,(i.quantity*i.unit_price)::BIGINT,i.status,i.cancelled_by,i.cancel_reason,o.placed_by
 			FROM order_items i JOIN orders o ON o.id=i.order_id JOIN table_sessions s ON s.id=o.session_id JOIN tables t ON t.id=s.table_id JOIN restaurants rb ON rb.id=o.restaurant_id
 			WHERE ` + col("o") + ` AND o.placed_at>=? AND o.placed_at<? ORDER BY o.id,i.id`
@@ -244,7 +244,7 @@ func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
 			WHERE ` + col("p") + ` AND p.created_at>=? AND p.created_at<? ORDER BY p.id`
 	case "reviews.csv":
 		head = []string{"time", "branch", "table", "dish", "rating", "comment"}
-		query = `SELECT v.created_at,` + branchLabelSQL + `,t.label,COALESCE((SELECT CASE WHEN m.name_en!='' THEN m.name_en ELSE m.name_bn END FROM menu_items m WHERE m.id=v.menu_item_id),'(overall)'),
+		query = `SELECT v.created_at,` + branchLabelSQL + `,t.label,COALESCE((SELECT COALESCE(NULLIF(m.name_en,''),(SELECT x.name FROM menu_item_texts x WHERE x.item_id=m.id AND x.name<>'' ORDER BY x.lang LIMIT 1),'') FROM menu_items m WHERE m.id=v.menu_item_id),'(overall)'),
 			v.rating::TEXT,v.comment
 			FROM reviews v JOIN table_sessions s ON s.id=v.session_id JOIN tables t ON t.id=s.table_id JOIN restaurants rb ON rb.id=v.restaurant_id
 			WHERE ` + col("v") + ` AND v.created_at>=? AND v.created_at<? ORDER BY v.id`

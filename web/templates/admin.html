@@ -1,294 +1,301 @@
-{{/* Platform admin panel (internal/server/admin.go). Admin pages pass .Admin, never .Staff. */}}
+{{/* Platform admin panel (internal/server/admin.go). Admin pages pass .Admin, never .Staff.
+     Texts are in internal/i18n/admin.go (keys "a_..."); the language menu shows when the visitor's
+     country offers more than English. */}}
 
-{{define "admin_login"}}{{template "phead" (langonly .Lang)}}
+{{define "admin_login"}}{{$L := or .Lang "en"}}{{template "phead" (langonly .Lang)}}
 <body class="plain">
 <main>
   <div class="authwrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho admin</b></a>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>{{t $L "a_brand"}}</b></a>
+    {{if .Langs}}{{template "langpick" .}}{{end}}
     <form method="post" action="/admin/login" class="card form authform">
-      <h1>Admin login</h1>
-      <p class="sub">We email you a 6-digit code after the password.</p>
+      <h1>{{t $L "a_login_title"}}</h1>
+      <p class="sub">{{t $L "a_login_sub"}}</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
-      <label>Email <input name="email" type="email" value="{{.Email}}" required autocomplete="username"></label>
-      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-      <button class="btn big">Continue</button>
+      <label>{{t $L "s_email"}} <input name="email" type="email" value="{{.Email}}" required autocomplete="username"></label>
+      <label>{{t $L "a_password"}} <input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="btn big">{{t $L "continue"}}</button>
     </form>
   </div>
 </main>
 </body></html>{{end}}
 
-{{define "admin_code"}}{{template "phead" (langonly .Lang)}}
+{{define "admin_code"}}{{$L := or .Lang "en"}}{{template "phead" (langonly .Lang)}}
 <body class="plain">
 <main>
   <div class="authwrap">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho admin</b></a>
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>{{t $L "a_brand"}}</b></a>
+    {{if .Langs}}{{template "langpick" .}}{{end}}
     <form method="post" action="/admin/code" class="card form authform">
-      <h1>Enter the code</h1>
-      <p class="sub">We emailed you a 6-digit code. It expires in 10 minutes.</p>
+      <h1>{{t $L "a_code_title"}}</h1>
+      <p class="sub">{{t $L "a_code_sub"}}</p>
       {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
-      <label>Code <input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" autofocus></label>
-      <button class="btn big">Log in</button>
-      <p class="muted authfoot"><a href="/admin/login">Start again</a></p>
+      <label>{{t $L "a_code"}} <input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" autofocus></label>
+      <button class="btn big">{{t $L "a_login_btn"}}</button>
+      <p class="muted authfoot"><a href="/admin/login">{{t $L "a_start_again"}}</a></p>
     </form>
   </div>
 </main>
 </body></html>{{end}}
 
-{{define "ahead"}}{{template "phead" (langonly .Lang)}}
+{{define "ahead"}}{{$L := or .Lang "en"}}{{template "phead" (langonly .Lang)}}
 <body class="plain admin">
 <main class="adminmain">
-<header class="pagehead"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">ব</span><b>Bosho admin</b></a>
-  <nav class="anav" aria-label="Admin"><a href="/admin">Businesses</a><a href="/admin/outreach">Outreach</a></nav>
-  <form method="post" action="/admin/logout" class="inline"><span class="muted">{{.Admin.Email}}</span> <button class="btn sm ghost">Log out</button></form></header>
+<header class="pagehead"><a class="brand" href="/admin"><span class="mark" aria-hidden="true">ব</span><b>{{t $L "a_brand"}}</b></a>
+  <nav class="anav" aria-label="{{t $L "a_nav"}}"><a href="/admin">{{t $L "a_businesses"}}</a><a href="/admin/outreach">{{t $L "a_outreach"}}</a></nav>
+  {{if .Langs}}{{template "langpick" .}}{{end}}
+  <form method="post" action="/admin/logout" class="inline"><span class="muted ltr">{{.Admin.Email}}</span> <button class="btn sm ghost">{{t $L "s_logout"}}</button></form></header>
 {{end}}
 
-{{/* planbadge: a business row's plan, marked when its paid time is over. */}}
-{{define "planbadge"}}<span class="badge plan-{{.PlanKey}}{{if .PlanEnded}} plan-ended{{end}}">{{.Plan.Name}}{{if .PlanEnded}} (ended){{end}}</span>{{end}}
+{{/* planbadge: a business row's plan, marked when its paid time is over. Called with
+     (dict "B" row "Lang" language). Plan names are product names and stay as they are. */}}
+{{define "planbadge"}}{{with .B}}<span class="badge plan-{{.PlanKey}}{{if .PlanEnded}} plan-ended{{end}}">{{.Plan.Name}}{{if .PlanEnded}} ({{t $.Lang "a_ended"}}){{end}}</span>{{end}}{{end}}
 
-{{define "admin_home"}}{{template "ahead" .}}
+{{define "admin_home"}}{{$L := or .Lang "en"}}{{template "ahead" .}}
 <div class="stats">
-  <div class="stat"><span>Businesses</span><b>{{.Businesses}}</b></div>
-  <div class="stat"><span>Branches in use</span><b>{{.BranchCount}}</b></div>
+  <div class="stat"><span>{{t $L "a_businesses"}}</span><b>{{.Businesses}}</b></div>
+  <div class="stat"><span>{{t $L "a_branches_in_use"}}</span><b>{{.BranchCount}}</b></div>
   <div class="stat"><span>Free · Pro · Business</span><b>{{.Free}} · {{.Pro}} · {{.BusinessPlan}}</b></div>
-  <div class="stat"><span>Paid plans ended</span><b>{{.Ended}}</b></div>
-  <div class="stat"><span>Email verification (EMAIL_VERIFY)</span><b>{{if .EmailVerify}}On{{else}}Off{{end}}</b></div>
+  <div class="stat"><span>{{t $L "a_paid_ended"}}</span><b>{{.Ended}}</b></div>
+  <div class="stat"><span>{{t $L "a_email_verify_stat"}}</span><b>{{if .EmailVerify}}{{t $L "a_on"}}{{else}}{{t $L "a_off"}}{{end}}</b></div>
 </div>
-<form method="get" class="rowform"><label>Search <input type="search" name="q" value="{{.Q}}" placeholder="Business, owner, phone or email"></label>
-  {{if .PlanFilter}}<input type="hidden" name="plan" value="{{.PlanFilter}}">{{end}}<button class="btn">Search</button></form>
-<nav class="filters" aria-label="Filter by plan">
+<form method="get" class="rowform"><label>{{t $L "a_search"}} <input type="search" name="q" value="{{.Q}}" placeholder="{{t $L "a_search_ph"}}"></label>
+  {{if .PlanFilter}}<input type="hidden" name="plan" value="{{.PlanFilter}}">{{end}}<button class="btn">{{t $L "a_search"}}</button></form>
+<nav class="filters" aria-label="{{t $L "a_filter_plan"}}">
   {{range $f := (words "" "free" "pro" "business" "ended" "full")}}<a class="btn sm ghost{{if eq $f $.PlanFilter}} on{{end}}" href="/admin?plan={{$f}}{{if $.Q}}&amp;q={{$.Q}}{{end}}">
-    {{if eq $f ""}}All{{else if eq $f "free"}}Free{{else if eq $f "pro"}}Pro{{else if eq $f "business"}}Business{{else if eq $f "ended"}}Paid time over{{else}}Menu full{{end}}</a>{{end}}
+    {{if eq $f ""}}{{t $L "a_all"}}{{else if eq $f "free"}}Free{{else if eq $f "pro"}}Pro{{else if eq $f "business"}}Business{{else if eq $f "ended"}}{{t $L "a_f_ended"}}{{else}}{{t $L "a_f_full"}}{{end}}</a>{{end}}
 </nav>
 <div class="list">
 {{range .Rows}}<a class="lrow wrap" href="/admin/businesses/{{.ID}}">
-  <span class="grow"><b>{{.Name}}</b> {{template "planbadge" .}}<br><span class="muted small1">{{.Owner}} · {{.Phone}}{{if .Email}} · {{.Email}}{{if .Verified}} ✓{{else}} (not confirmed){{end}}{{end}}</span></span>
-  <span class="muted">{{.Dishes}}{{if .DishLimit}} of {{.DishLimit}}{{end}} dishes</span>
-  <span class="muted">{{.Branches}}{{if .Max}} of {{.Max}}{{end}} branches</span>
-  <span class="muted">{{.OrdersToday}} orders today · {{.Orders}} in all</span>
-  <span class="muted small1">joined {{date .Created}}<br>last active {{date .LastActive}}</span></a>
-{{else}}<div class="lrow"><span class="muted">No businesses{{if or .Q .PlanFilter}} match{{end}}.</span></div>{{end}}
+  <span class="grow"><b>{{.Name}}</b> {{template "planbadge" (dict "B" . "Lang" $L)}}<br><span class="muted small1">{{.Owner}} · <span class="ltr">{{.Phone}}</span>{{if .Email}} · <span class="ltr">{{.Email}}</span>{{if .Verified}} ✓{{else}} ({{t $L "a_not_confirmed"}}){{end}}{{end}}</span></span>
+  <span class="muted">{{if .DishLimit}}{{tf $L "a_n_of_dishes" .Dishes .DishLimit}}{{else}}{{tf $L "a_n_dishes" .Dishes}}{{end}}</span>
+  <span class="muted">{{if .Max}}{{tf $L "a_n_of_branches" .Branches .Max}}{{else}}{{tf $L "a_n_branches" .Branches}}{{end}}</span>
+  <span class="muted">{{tf $L "a_orders_today_all" .OrdersToday .Orders}}</span>
+  <span class="muted small1">{{tf $L "a_joined" (date .Created)}}<br>{{tf $L "a_last_active_at" (date .LastActive)}}</span></a>
+{{else}}<div class="lrow"><span class="muted">{{if or .Q .PlanFilter}}{{t $L "a_no_biz_match"}}{{else}}{{t $L "a_no_biz"}}{{end}}</span></div>{{end}}
 </div>
 </main></body></html>{{end}}
 
-{{define "admin_business"}}{{template "ahead" .}}
+{{define "admin_business"}}{{$L := or .Lang "en"}}{{template "ahead" .}}
 {{$b := .B}}
-<p><a href="/admin">← All businesses</a></p>
-<header class="pagehead"><h1>{{$b.Name}} {{template "planbadge" $b}}</h1></header>
-{{if .Saved}}<p class="okmsg">Saved.</p>{{end}}
+<p><a href="/admin"><span class="flip" aria-hidden="true">←</span> {{t $L "a_all_biz"}}</a></p>
+<header class="pagehead"><h1>{{$b.Name}} {{template "planbadge" (dict "B" $b "Lang" $L)}}</h1></header>
+{{if .Saved}}<p class="okmsg">{{t $L "a_saved"}}</p>{{end}}
 {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 
 <div class="stats">
-  <div class="stat"><span>Dishes</span><b>{{$b.Dishes}}{{if $b.DishLimit}} / {{$b.DishLimit}}{{end}}</b></div>
-  <div class="stat"><span>Orders today · 30 days · all</span><b>{{.Total.OrdersToday}} · {{.Total.Orders30}} · {{.Total.Orders}}</b></div>
-  <div class="stat"><span>Paid sales, last 30 days</span><b>{{money .Total.Sales30}}</b></div>
-  <div class="stat"><span>Paid sales, all time</span><b>{{money .Total.Sales}}</b></div>
+  <div class="stat"><span>{{t $L "a_dishes"}}</span><b>{{$b.Dishes}}{{if $b.DishLimit}} / {{$b.DishLimit}}{{end}}</b></div>
+  <div class="stat"><span>{{t $L "a_orders_periods"}}</span><b>{{.Total.OrdersToday}} · {{.Total.Orders30}} · {{.Total.Orders}}</b></div>
+  <div class="stat"><span>{{t $L "a_sales30"}}</span><b>{{money .Total.Sales30}}</b></div>
+  <div class="stat"><span>{{t $L "a_sales_all"}}</span><b>{{money .Total.Sales}}</b></div>
 </div>
 
 <div class="two">
   <section class="card">
-    <h2>Owner and business</h2>
+    <h2>{{t $L "a_owner_biz"}}</h2>
     <dl class="kv">
-      <dt>Owner</dt><dd>{{$b.Owner}}</dd>
-      <dt>Phone</dt><dd>{{if $b.Phone}}<a href="tel:{{$b.Phone}}">{{$b.Phone}}</a>{{else}}–{{end}}</dd>
-      <dt>Email</dt><dd>{{if $b.Email}}<a href="mailto:{{$b.Email}}">{{$b.Email}}</a> {{if $b.Verified}}(confirmed){{else}}(not confirmed){{end}}{{else}}–{{end}}</dd>
-      <dt>Login</dt><dd>{{if $b.GoogleOnly}}Google only (no password set){{else}}Phone and password{{end}}</dd>
-      <dt>Signed up</dt><dd>{{date $b.Created}}</dd>
-      <dt>Last active</dt><dd>{{date $b.LastActive}}</dd>
-      <dt>Last order</dt><dd>{{date .Total.LastOrder}}</dd>
-      <dt>Tagline</dt><dd>{{if .Tagline}}{{.Tagline}}{{else}}–{{end}}</dd>
-      <dt>Colour</dt><dd><span class="badge" style="background:{{.Color}};color:#fff">{{.Color}}</span>{{if .Logo}} · has a logo{{end}}</dd>
-      <dt>Reviews</dt><dd>{{.Total.Reviews}}{{if .Total.Reviews}}, average {{printf "%.1f" .Total.Rating}} ★{{end}}</dd>
-      <dt>Size</dt><dd>{{$b.Branches}} branches in use · {{.Total.Tables}} tables · {{.Total.Staff}} staff · {{.Total.Cats}} categories</dd>
+      <dt>{{t $L "s_owner"}}</dt><dd>{{$b.Owner}}</dd>
+      <dt>{{t $L "a_phone"}}</dt><dd>{{if $b.Phone}}<a href="tel:{{$b.Phone}}">{{$b.Phone}}</a>{{else}}–{{end}}</dd>
+      <dt>{{t $L "s_email"}}</dt><dd>{{if $b.Email}}<a href="mailto:{{$b.Email}}" class="ltr">{{$b.Email}}</a> ({{if $b.Verified}}{{t $L "a_confirmed"}}{{else}}{{t $L "a_not_confirmed"}}{{end}}){{else}}–{{end}}</dd>
+      <dt>{{t $L "a_login"}}</dt><dd>{{if $b.GoogleOnly}}{{t $L "a_google_only_login"}}{{else}}{{t $L "a_phone_pw"}}{{end}}</dd>
+      <dt>{{t $L "a_signed_up"}}</dt><dd>{{date $b.Created}}</dd>
+      <dt>{{t $L "a_last_active"}}</dt><dd>{{date $b.LastActive}}</dd>
+      <dt>{{t $L "a_last_order"}}</dt><dd>{{date .Total.LastOrder}}</dd>
+      <dt>{{t $L "a_tagline"}}</dt><dd>{{if .Tagline}}{{.Tagline}}{{else}}–{{end}}</dd>
+      <dt>{{t $L "a_colour"}}</dt><dd><span class="badge ltr" style="background:{{.Color}};color:#fff">{{.Color}}</span>{{if .Logo}} · {{t $L "a_has_logo"}}{{end}}</dd>
+      <dt>{{t $L "a_reviews"}}</dt><dd>{{.Total.Reviews}}{{if .Total.Reviews}}, {{tf $L "a_avg" (printf "%.1f" .Total.Rating)}} ★{{end}}</dd>
+      <dt>{{t $L "a_size"}}</dt><dd>{{tf $L "a_size_val" $b.Branches .Total.Tables .Total.Staff .Total.Cats}}</dd>
     </dl>
   </section>
   <form method="post" action="/admin/businesses/{{$b.ID}}/plan" class="card form" id="plan">
-    <h2>Plan</h2>
-    <p class="muted">Now: <b>{{$b.Plan.Name}}</b>{{if .PlanEnd}}{{if $b.PlanEnded}}, ended on {{.PlanEnd}}: the Free limits apply until you renew it{{else}}, paid until {{.PlanEnd}}{{end}}{{else if ne $b.PlanKey "free"}}, no end date{{end}}.</p>
+    <h2>{{t $L "a_plan"}}</h2>
+    <p class="muted">{{t $L "a_now"}} <b>{{$b.Plan.Name}}</b>{{if .PlanEnd}}{{if $b.PlanEnded}}{{tf $L "a_plan_ended_on" .PlanEnd}}{{else}}{{tf $L "a_paid_until_on" .PlanEnd}}{{end}}{{else if ne $b.PlanKey "free"}}{{t $L "a_no_end"}}{{else}}.{{end}}</p>
     {{range .Plans}}<label class="choice"><input type="radio" name="plan" value="{{.Key}}"{{if eq .Key $b.PlanKey}} checked{{end}}>
-      <span><b>{{.Name}}</b>: {{if .Dishes}}up to {{.Dishes}} dishes{{else}}unlimited dishes{{end}}, {{if .Branches}}{{.Branches}} {{if eq .Branches 1}}branch{{else}}branches{{end}}{{else}}unlimited branches{{end}}</span></label>{{end}}
-    <label>Paid until (last day; empty = no end date; not used for Free) <input type="date" name="until" value="{{.UntilField}}" min="{{.MinDay}}"></label>
-    <label>Note for the admin log (optional) <input name="note" maxlength="200" placeholder="e.g. bKash 1,500 Tk, TrxID 9KX2..."></label>
-    <p class="muted small1">Changing the plan also sets the branch limit to the plan's; renewing the same plan keeps it. Lower limits never remove anything: they only stop new dishes and branches.</p>
-    <button class="btn">Save plan</button>
+      <span><b>{{.Name}}</b>: {{if .Dishes}}{{tf $L "a_upto_dishes" .Dishes}}{{else}}{{t $L "a_unl_dishes"}}{{end}}, {{if .Branches}}{{if eq .Branches 1}}{{tf $L "a_one_branch" .Branches}}{{else}}{{tf $L "a_n_branches" .Branches}}{{end}}{{else}}{{t $L "a_unl_branches"}}{{end}}</span></label>{{end}}
+    <label>{{t $L "a_until_label"}} <input type="date" name="until" value="{{.UntilField}}" min="{{.MinDay}}"></label>
+    <label>{{t $L "a_note_label"}} <input name="note" maxlength="200" placeholder="{{t $L "a_note_ph"}}"></label>
+    <p class="muted small1">{{t $L "a_plan_help"}}</p>
+    <button class="btn">{{t $L "a_save_plan"}}</button>
   </form>
 </div>
 
 <div class="two">
   <form method="post" action="/admin/businesses/{{$b.ID}}/branches" class="card form">
-    <h2>Branch limit</h2>
-    <p class="muted">{{$b.Branches}} branches in use. A lower limit never closes a branch; it only stops new ones.{{if $b.PlanEnded}} The paid time is over, so at most {{$.FreePlan.Branches}} can be in use until you renew.{{end}}</p>
-    <label>Branches allowed (empty = no limit) <input name="max_branches" type="number" min="1" max="100" value="{{if $b.Max}}{{$b.Max}}{{end}}" placeholder="No limit"></label>
-    <button class="btn">Save</button>
+    <h2>{{t $L "a_branch_limit"}}</h2>
+    <p class="muted">{{tf $L "a_bl_help" $b.Branches}}{{if $b.PlanEnded}} {{tf $L "a_bl_ended" $.FreePlan.Branches}}{{end}}</p>
+    <label>{{t $L "a_branches_allowed"}} <input name="max_branches" type="number" min="1" max="100" value="{{if $b.Max}}{{$b.Max}}{{end}}" placeholder="{{t $L "a_no_limit"}}"></label>
+    <button class="btn">{{t $L "save"}}</button>
   </form>
   <form method="post" action="/admin/businesses/{{$b.ID}}/verify" class="card form">
-    <h2>Email verification</h2>
-    <p class="muted">Must the owner confirm their email before guests can order? “Platform setting” follows EMAIL_VERIFY, which is now {{if .EmailVerify}}on{{else}}off: nobody waits, whatever is chosen here{{end}}.</p>
+    <h2>{{t $L "a_ev_title"}}</h2>
+    <p class="muted">{{if .EmailVerify}}{{t $L "a_ev_help_on"}}{{else}}{{t $L "a_ev_help_off"}}{{end}}</p>
     {{range $v := (words "global" "required" "off")}}<label class="choice"><input type="radio" name="verify" value="{{$v}}"{{if eq $v $b.Verify}} checked{{end}}>
-      {{if eq $v "global"}}Platform setting{{else if eq $v "required"}}Always required{{else}}Never required{{end}}</label>{{end}}
-    {{if eq $b.Verify "mixed"}}<p class="warn">Its branches have different settings. Saving sets all of them.</p>{{end}}
-    <button class="btn">Save</button>
+      {{if eq $v "global"}}{{t $L "a_ev_global"}}{{else if eq $v "required"}}{{t $L "a_ev_required"}}{{else}}{{t $L "a_ev_off"}}{{end}}</label>{{end}}
+    {{if eq $b.Verify "mixed"}}<p class="warn">{{t $L "a_ev_mixed"}}</p>{{end}}
+    <button class="btn">{{t $L "save"}}</button>
   </form>
 </div>
 
 <section class="card">
-  <h2>Branches</h2>
+  <h2>{{t $L "s_branches"}}</h2>
   <div class="tscroll"><table class="dtable">
-    <thead><tr><th>Branch</th><th>Status</th><th class="num">Dishes</th><th class="num">Tables</th><th class="num">Staff</th>
-      <th class="num">Orders today</th><th class="num">Orders 30 days</th><th class="num">Sales today</th><th class="num">Sales 30 days</th><th class="num">Sales all time</th><th>Last order</th><th>Rating</th><th></th></tr></thead>
+    <thead><tr><th>{{t $L "a_branch"}}</th><th>{{t $L "a_status"}}</th><th class="num">{{t $L "a_dishes"}}</th><th class="num">{{t $L "a_tables"}}</th><th class="num">{{t $L "s_staff"}}</th>
+      <th class="num">{{t $L "a_orders_today"}}</th><th class="num">{{t $L "a_orders_30"}}</th><th class="num">{{t $L "a_sales_today"}}</th><th class="num">{{t $L "a_sales_30"}}</th><th class="num">{{t $L "a_sales_all_th"}}</th><th>{{t $L "a_last_order"}}</th><th>{{t $L "a_rating"}}</th><th></th></tr></thead>
     <tbody>
     {{range .Branches}}<tr>
-      <td><b>{{.Label}}</b>{{if .Code}} <span class="badge">{{.Code}}</span>{{end}}{{if or .Address .Phone}}<br><span class="muted small1">{{.Address}}{{if and .Address .Phone}} · {{end}}{{.Phone}}</span>{{end}}<br><span class="muted small1">since {{date .Created}}</span></td>
-      <td>{{if eq .Status "closed"}}Closed for now{{else if eq .Status "archived"}}Archived{{else}}Open{{end}}</td>
-      <td class="num">{{.Dishes}}<br><span class="muted small1">{{.Cats}} categories</span></td>
+      <td><b>{{.Label}}</b>{{if .Code}} <span class="badge ltr">{{.Code}}</span>{{end}}{{if or .Address .Phone}}<br><span class="muted small1">{{.Address}}{{if and .Address .Phone}} · {{end}}<span class="ltr">{{.Phone}}</span></span>{{end}}<br><span class="muted small1">{{tf $L "a_since" (date .Created)}}</span></td>
+      <td>{{if eq .Status "closed"}}{{t $L "a_br_closed"}}{{else if eq .Status "archived"}}{{t $L "a_br_archived"}}{{else}}{{t $L "a_br_open"}}{{end}}</td>
+      <td class="num">{{.Dishes}}<br><span class="muted small1">{{tf $L "a_n_cats" .Cats}}</span></td>
       <td class="num">{{.Tables}}</td><td class="num">{{.Staff}}</td>
       <td class="num">{{.OrdersToday}}</td><td class="num">{{.Orders30}}</td>
       <td class="num">{{money .SalesToday}}</td><td class="num">{{money .Sales30}}</td><td class="num">{{money .Sales}}</td>
       <td>{{date .LastOrder}}</td>
       <td>{{if .Reviews}}{{printf "%.1f" .Rating}} ★ ({{.Reviews}}){{else}}–{{end}}</td>
-      <td><a href="/admin/businesses/{{$b.ID}}/menu/{{.ID}}">Menu</a></td>
+      <td><a href="/admin/businesses/{{$b.ID}}/menu/{{.ID}}">{{t $L "menu"}}</a></td>
     </tr>{{end}}
     </tbody>
   </table></div>
 </section>
 
 <section class="card">
-  <h2>People ({{len .Staff}})</h2>
+  <h2>{{tf $L "a_people" (len .Staff)}}</h2>
   <div class="tscroll"><table class="dtable">
-    <thead><tr><th>Name</th><th>Role</th><th>Branch</th><th>Phone</th><th>Email</th></tr></thead>
+    <thead><tr><th>{{t $L "a_name"}}</th><th>{{t $L "a_role"}}</th><th>{{t $L "a_branch"}}</th><th>{{t $L "a_phone"}}</th><th>{{t $L "s_email"}}</th></tr></thead>
     <tbody>
-    {{range .Staff}}<tr><td>{{.Name}}</td><td>{{title .Role}}{{if and (eq .Role "owner") (not .PasswordSet)}} <span class="muted small1">(Google only)</span>{{end}}</td><td>{{.Branch}}</td>
-      <td>{{.Phone}}</td><td>{{if .Email}}{{.Email}}{{if .Verified}} ✓{{end}}{{else}}–{{end}}</td></tr>{{end}}
+    {{range .Staff}}<tr><td>{{.Name}}</td><td>{{if eq $L "en"}}{{title .Role}}{{else}}{{t $L (print "role_" .Role)}}{{end}}{{if and (eq .Role "owner") (not .PasswordSet)}} <span class="muted small1">({{t $L "a_google_only"}})</span>{{end}}</td><td>{{.Branch}}</td>
+      <td class="ltr">{{.Phone}}</td><td>{{if .Email}}<span class="ltr">{{.Email}}</span>{{if .Verified}} ✓{{end}}{{else}}–{{end}}</td></tr>{{end}}
     </tbody>
   </table></div>
 </section>
 
 <section class="card">
-  <h2>Owner and staff activity</h2>
-  <p class="muted small1">The newest 50 entries of the business's activity log: prices, removed items, discounts, payments, staff and branch changes.</p>
+  <h2>{{t $L "a_activity"}}</h2>
+  <p class="muted small1">{{t $L "a_activity_help"}}</p>
   {{range .Activity}}<div class="lrow wrap"><span class="muted small1">{{date .At}}</span><span class="muted">{{.Branch}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
-  {{else}}<p class="muted">Nothing logged yet.</p>{{end}}
+  {{else}}<p class="muted">{{t $L "a_nothing_logged"}}</p>{{end}}
 </section>
 
 <section class="card">
-  <h2>Admin changes</h2>
-  {{range .Log}}<div class="lrow wrap"><span class="muted small1">{{date .At}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted">{{.Who}}</span></div>
-  {{else}}<p class="muted">No changes by an admin yet.</p>{{end}}
+  <h2>{{t $L "a_admin_changes"}}</h2>
+  {{range .Log}}<div class="lrow wrap"><span class="muted small1">{{date .At}}</span><b>{{.Action}}</b><span class="grow">{{.Detail}}</span><span class="muted ltr">{{.Who}}</span></div>
+  {{else}}<p class="muted">{{t $L "a_no_admin_changes"}}</p>{{end}}
 </section>
 </main></body></html>{{end}}
 
-{{define "admin_menu"}}{{template "ahead" .}}
-<p><a href="/admin/businesses/{{.BizID}}">← {{.Business}}</a></p>
-<header class="pagehead"><h1>Menu: {{.Branch}}</h1><span class="muted">{{.Dishes}} dishes · {{len .Cats}} categories{{if ne .Status "active"}} · {{.Status}}{{end}} · read only</span></header>
+{{define "admin_menu"}}{{$L := or .Lang "en"}}{{template "ahead" .}}
+<p><a href="/admin/businesses/{{.BizID}}"><span class="flip" aria-hidden="true">←</span> {{.Business}}</a></p>
+<header class="pagehead"><h1>{{tf $L "a_menu_of" .Branch}}</h1><span class="muted">{{tf $L "a_n_dishes" .Dishes}} · {{tf $L "a_n_cats" (len .Cats)}}{{if ne .Status "active"}} · {{if eq .Status "closed"}}{{t $L "a_mst_closed"}}{{else if eq .Status "archived"}}{{t $L "a_mst_archived"}}{{else}}{{.Status}}{{end}}{{end}} · {{t $L "a_read_only"}}</span></header>
 {{range .Cats}}
 <section class="card">
-  <h2>{{pick "en" .NameBn .NameEn}} <span class="muted">{{.NameBn}} · {{len .Items}}</span></h2>
+  <h2>{{.Name $L}} <span class="muted"><bdi>{{.AltName $L}}</bdi> · {{len .Items}}</span></h2>
   {{range .Items}}<div class="lrow wrap">
-    <span class="grow"><b>{{pick "en" .NameBn .NameEn}}</b> <span class="muted">{{.NameBn}}</span>
-      {{if not .Available}} <span class="badge">Sold out</span>{{end}}{{if .Featured}} <span class="badge">★ Featured</span>{{end}}
-      {{if or .DescEn .DescBn}}<br><span class="muted small1">{{pick "en" .DescBn .DescEn}}</span>{{end}}</span>
-    <span class="muted small1">{{.Prep}} min{{if .Options}} · {{len .Options}} options{{end}}{{if .Photo}} · photo{{end}}</span>
+    <span class="grow"><b>{{.Name $L}}</b> <span class="muted"><bdi>{{.AltName $L}}</bdi></span>
+      {{if not .Available}} <span class="badge">{{t $L "sold_out"}}</span>{{end}}{{if .Featured}} <span class="badge">★ {{t $L "a_featured"}}</span>{{end}}
+      {{if .Desc $L}}<br><span class="muted small1">{{.Desc $L}}</span>{{end}}</span>
+    <span class="muted small1">{{.Prep}} {{t $L "min"}}{{if .Options}} · {{tf $L "a_n_options" (len .Options)}}{{end}}{{if .Photo}} · {{t $L "a_photo"}}{{end}}</span>
     <b>{{money .Price}}</b>
-  </div>{{else}}<p class="muted">No dishes.</p>{{end}}
+  </div>{{else}}<p class="muted">{{t $L "a_no_dishes"}}</p>{{end}}
 </section>
-{{else}}<p class="muted">This branch has no menu yet.</p>{{end}}
+{{else}}<p class="muted">{{t $L "a_no_menu"}}</p>{{end}}
 </main></body></html>{{end}}
 
 {{/* Outreach (internal/server/outreach.go): restaurants to contact on WhatsApp. The admin opens
-     each chat (message already typed), sends it by hand and marks it sent. */}}
+     each chat (message already typed), sends it by hand and marks it sent. The messages themselves
+     are content the admin writes, not page texts: they are not translated. */}}
 {{define "obk"}}<input type="hidden" name="tab" value="{{.Tab}}">{{if .Q}}<input type="hidden" name="q" value="{{.Q}}">{{end}}{{end}}
 
-{{define "admin_outreach"}}{{template "ahead" .}}
-<header class="pagehead"><h1>Outreach</h1>
-  <div class="acts"><a class="btn sm ghost" href="/admin/outreach/export">Download CSV</a></div></header>
+{{define "admin_outreach"}}{{$L := or .Lang "en"}}{{template "ahead" .}}
+<header class="pagehead"><h1>{{t $L "a_outreach"}}</h1>
+  <div class="acts"><a class="btn sm ghost" href="/admin/outreach/export">{{t $L "a_dl_csv"}}</a></div></header>
 {{if .Msg}}<p class="okmsg" role="status">{{.Msg}}</p>{{end}}
 {{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
 
 <div class="stats">
-  <div class="stat{{if ge .Today .Daily}} over{{end}}"><span>Sent today</span><b>{{.Today}} / {{.Daily}}</b></div>
-  <div class="stat"><span>To send</span><b>{{index .Counts "todo"}}</b></div>
-  <div class="stat"><span>Follow-up due</span><b>{{index .Counts "due"}}</b></div>
-  <div class="stat"><span>Replied or client</span><b>{{index .Counts "replied"}}</b></div>
+  <div class="stat{{if ge .Today .Daily}} over{{end}}"><span>{{t $L "a_sent_today"}}</span><b>{{.Today}} / {{.Daily}}</b></div>
+  <div class="stat"><span>{{t $L "a_tab_todo"}}</span><b>{{index .Counts "todo"}}</b></div>
+  <div class="stat"><span>{{t $L "a_tab_due"}}</span><b>{{index .Counts "due"}}</b></div>
+  <div class="stat"><span>{{t $L "a_replied_client"}}</span><b>{{index .Counts "replied"}}</b></div>
 </div>
-{{if ge .Today .Daily}}<p class="warn">{{.Today}} messages today. Stop here: many messages a day to new numbers can get your WhatsApp banned.</p>{{end}}
+{{if ge .Today .Daily}}<p class="warn">{{tf $L "a_stop" .Today}}</p>{{end}}
 
 <section class="card ow-send" data-outreach-pic="{{.Picture}}">
-  {{if .Picture}}<a href="{{.Picture}}" target="_blank" rel="noopener" class="ow-thumb"><img src="{{.Picture}}" alt="The picture sent with the first message" width="96" height="96"></a>{{end}}
+  {{if .Picture}}<a href="{{.Picture}}" target="_blank" rel="noopener" class="ow-thumb"><img src="{{.Picture}}" alt="{{t $L "a_pic_alt"}}" width="96" height="96"></a>{{end}}
   <div class="grow">
-    <h2>Picture for the first message</h2>
-    {{if .Picture}}<p class="muted small1">After the text, send this picture: <b>Copy picture</b> and paste it in the chat (Ctrl+V), or on a phone <b>Share picture</b> and pick the chat.</p>
-    <div class="ow-row"><button type="button" class="btn sm" data-copy-pic>Copy picture</button><button type="button" class="btn sm ghost" data-share-pic hidden>Share picture</button></div>
-    {{else}}<p class="muted small1">No picture yet. Upload the card you want to send with the first message.</p>{{end}}
+    <h2>{{t $L "a_pic_title"}}</h2>
+    {{if .Picture}}<p class="muted small1">{{t $L "a_pic_help1"}} <b>{{t $L "a_copy_pic"}}</b> {{t $L "a_pic_help2"}} <b>{{t $L "a_share_pic"}}</b> {{t $L "a_pic_help3"}}</p>
+    <div class="ow-row"><button type="button" class="btn sm" data-copy-pic>{{t $L "a_copy_pic"}}</button><button type="button" class="btn sm ghost" data-share-pic hidden>{{t $L "a_share_pic"}}</button></div>
+    {{else}}<p class="muted small1">{{t $L "a_no_pic"}}</p>{{end}}
     <form method="post" action="/admin/outreach/picture" enctype="multipart/form-data" class="ow-row ow-up">{{template "obk" .}}
-      <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required aria-label="Picture">
-      <button class="btn sm ghost">{{if .Picture}}Change picture{{else}}Upload picture{{end}}</button></form>
+      <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required aria-label="{{t $L "a_picture"}}">
+      <button class="btn sm ghost">{{if .Picture}}{{t $L "a_change_pic"}}{{else}}{{t $L "a_upload_pic"}}{{end}}</button></form>
   </div>
   <div class="ow-test">
-    <h2>Try it first</h2>
-    {{if .TestFirst}}<p class="muted small1">On your test number {{showPhone .Set.TestPhone}}, with "Demo Restaurant" as the name.</p>
-    <div class="ow-row"><a class="btn sm wa" href="{{.TestFirst}}" target="_blank" rel="noopener">Test message</a><a class="btn sm ghost" href="{{.TestFollow}}" target="_blank" rel="noopener">Test follow-up</a></div>
-    {{else}}<p class="muted small1">Add your own number under Messages to send yourself a test.</p>{{end}}
+    <h2>{{t $L "a_try_first"}}</h2>
+    {{if .TestFirst}}<p class="muted small1">{{tf $L "a_test_on" (showPhone .Set.TestPhone)}}</p>
+    <div class="ow-row"><a class="btn sm wa" href="{{.TestFirst}}" target="_blank" rel="noopener">{{t $L "a_test_msg"}}</a><a class="btn sm ghost" href="{{.TestFollow}}" target="_blank" rel="noopener">{{t $L "a_test_follow"}}</a></div>
+    {{else}}<p class="muted small1">{{t $L "a_no_test"}}</p>{{end}}
   </div>
 </section>
 
-<nav class="filters" aria-label="Show">
-  {{range .Tabs}}<a class="btn sm ghost{{if eq .Key $.Tab}} on{{end}}" href="/admin/outreach?tab={{.Key}}{{if $.Q}}&amp;q={{$.Q}}{{end}}">{{.Name}} <span class="cnt">{{index $.Counts .Key}}</span></a>{{end}}
+<nav class="filters" aria-label="{{t $L "a_show"}}">
+  {{range .Tabs}}<a class="btn sm ghost{{if eq .Key $.Tab}} on{{end}}" href="/admin/outreach?tab={{.Key}}{{if $.Q}}&amp;q={{$.Q}}{{end}}">{{t $L (print "a_tab_" .Key)}} <span class="cnt">{{index $.Counts .Key}}</span></a>{{end}}
 </nav>
 <form method="get" class="rowform"><input type="hidden" name="tab" value="{{.Tab}}">
-  <label>Search <input type="search" name="q" value="{{.Q}}" placeholder="Restaurant, area, number, email or note"></label><button class="btn">Search</button></form>
+  <label>{{t $L "a_search"}} <input type="search" name="q" value="{{.Q}}" placeholder="{{t $L "a_lead_search_ph"}}"></label><button class="btn">{{t $L "a_search"}}</button></form>
 
 <div class="list ow-list">
 {{range .Leads}}<div class="lrow wrap ow-lead st-{{.State}}" id="lead-{{.ID}}">
-  <span class="grow"><b>{{.Restaurant}}</b> <span class="badge ow-st">{{.StatusName}}</span><br>
-    <span class="muted small1">{{if .Phone}}<a href="tel:+{{.Phone}}">{{.ShowPhone}}</a>{{else}}no WhatsApp number{{end}}{{if .Area}} · {{.Area}}{{end}}{{if .Email}} · {{.Email}}{{end}}
-    {{if .SentAt}} · sent {{date .SentAt}}{{end}}{{if .FollowedAt}} · followed up {{date .FollowedAt}}{{end}}</span>
+  <span class="grow"><b>{{.Restaurant}}</b> <span class="badge ow-st">{{t $L (print "a_st_" .State)}}</span><br>
+    <span class="muted small1">{{if .Phone}}<a href="tel:+{{.Phone}}">{{.ShowPhone}}</a>{{else}}{{t $L "a_no_wa"}}{{end}}{{if .Area}} · {{.Area}}{{end}}{{if .Email}} · <span class="ltr">{{.Email}}</span>{{end}}
+    {{if .SentAt}} · {{tf $L "a_sent_on" (date .SentAt)}}{{end}}{{if .FollowedAt}} · {{tf $L "a_followed_on" (date .FollowedAt)}}{{end}}</span>
     {{if .Note}}<br><span class="small1">{{.Note}}</span>{{end}}</span>
   <span class="ow-acts">
-    {{if .Chat}}{{if or (eq .Status "new") .FollowUp}}<a class="btn sm wa" href="{{.Chat}}" target="_blank" rel="noopener">{{if .FollowUp}}Open follow-up{{else}}Open chat{{end}}</a>{{else}}<a class="btn sm ghost" href="{{.Chat}}" target="_blank" rel="noopener">Open chat</a>{{end}}{{end}}
-    {{if and (eq .Status "new") $.Picture .Phone}}<button type="button" class="btn sm ghost" data-copy-pic>Copy picture</button>{{end}}
-    {{if and (eq .Status "new") .Phone}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="sent"><button class="btn sm">Mark sent</button></form>{{end}}
-    {{if .FollowUp}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="follow"><button class="btn sm">Mark followed up</button></form>{{end}}
+    {{if .Chat}}{{if or (eq .Status "new") .FollowUp}}<a class="btn sm wa" href="{{.Chat}}" target="_blank" rel="noopener">{{if .FollowUp}}{{t $L "a_open_followup"}}{{else}}{{t $L "a_open_chat"}}{{end}}</a>{{else}}<a class="btn sm ghost" href="{{.Chat}}" target="_blank" rel="noopener">{{t $L "a_open_chat"}}</a>{{end}}{{end}}
+    {{if and (eq .Status "new") $.Picture .Phone}}<button type="button" class="btn sm ghost" data-copy-pic>{{t $L "a_copy_pic"}}</button>{{end}}
+    {{if and (eq .Status "new") .Phone}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="sent"><button class="btn sm">{{t $L "a_mark_sent"}}</button></form>{{end}}
+    {{if .FollowUp}}<form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline">{{template "obk" $}}<input type="hidden" name="do" value="follow"><button class="btn sm">{{t $L "a_mark_followed"}}</button></form>{{end}}
   </span>
-  <details class="ow-more"><summary>More</summary>
+  <details class="ow-more"><summary>{{t $L "a_more"}}</summary>
     <form method="post" action="/admin/outreach/leads/{{.ID}}" class="ow-row">{{template "obk" $}}<input type="hidden" name="do" value="status">
-      <label>Status <select name="status">{{$st := .Status}}{{range $.Statuses}}<option value="{{.Key}}"{{if eq .Key $st}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-      <button class="btn sm ghost">Set</button></form>
+      <label>{{t $L "a_status"}} <select name="status">{{$st := .Status}}{{range $.Statuses}}<option value="{{.Key}}"{{if eq .Key $st}} selected{{end}}>{{t $L (print "a_st_" .Key)}}</option>{{end}}</select></label>
+      <button class="btn sm ghost">{{t $L "a_set"}}</button></form>
     <form method="post" action="/admin/outreach/leads/{{.ID}}" class="fgrid ow-edit">{{template "obk" $}}<input type="hidden" name="do" value="edit">
-      <label>Restaurant <input name="restaurant" value="{{.Restaurant}}" maxlength="120" required></label>
-      <label>WhatsApp number <input name="phone" value="{{if .Phone}}{{.ShowPhone}}{{end}}" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-      <label>Area <input name="area" value="{{.Area}}" maxlength="60"></label>
-      <label>Email <input name="email" type="email" value="{{.Email}}" maxlength="120"></label>
-      <label class="wide">Note <input name="note" value="{{.Note}}" maxlength="300" placeholder="Owner's name, best time to call..."></label>
-      <div class="ow-row wide"><button class="btn sm">Save</button></div></form>
-    <form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline" data-confirm="Delete {{.Restaurant}} from the list?">{{template "obk" $}}<input type="hidden" name="do" value="delete"><button class="btn sm ghost danger">Delete</button></form>
+      <label>{{t $L "a_restaurant"}} <input name="restaurant" value="{{.Restaurant}}" maxlength="120" required></label>
+      <label>{{t $L "a_wa_number"}} <input name="phone" value="{{if .Phone}}{{.ShowPhone}}{{end}}" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label>{{t $L "a_area"}} <input name="area" value="{{.Area}}" maxlength="60"></label>
+      <label>{{t $L "s_email"}} <input name="email" type="email" value="{{.Email}}" maxlength="120"></label>
+      <label class="wide">{{t $L "a_note"}} <input name="note" value="{{.Note}}" maxlength="300" placeholder="{{t $L "a_note_ph2"}}"></label>
+      <div class="ow-row wide"><button class="btn sm">{{t $L "save"}}</button></div></form>
+    <form method="post" action="/admin/outreach/leads/{{.ID}}" class="inline" data-confirm="{{tf $L "a_del_confirm" .Restaurant}}">{{template "obk" $}}<input type="hidden" name="do" value="delete"><button class="btn sm ghost danger">{{t $L "a_delete"}}</button></form>
   </details>
 </div>
-{{else}}<div class="lrow"><span class="muted">{{if .Q}}No restaurants match.{{else if eq .Tab "todo"}}Nobody left to message. Add restaurants below.{{else}}Nothing here.{{end}}</span></div>{{end}}
+{{else}}<div class="lrow"><span class="muted">{{if .Q}}{{t $L "a_no_rest_match"}}{{else if eq .Tab "todo"}}{{t $L "a_nobody_left"}}{{else}}{{t $L "a_nothing_here"}}{{end}}</span></div>{{end}}
 </div>
 
 <div class="two">
   <form method="post" action="/admin/outreach/leads" class="card form" id="add">
-    <h2>Add a restaurant</h2>
-    <label>Restaurant <input name="restaurant" required maxlength="120"></label>
-    <label>WhatsApp number <input name="phone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-    <label>Area (optional) <input name="area" maxlength="60" placeholder="Mirpur"></label>
-    <label>Email (optional) <input name="email" type="email" maxlength="120"></label>
-    <label>Note (optional) <input name="note" maxlength="300" placeholder="Owner's name, where you found them..."></label>
-    <button class="btn">Add</button>
+    <h2>{{t $L "a_add_rest"}}</h2>
+    <label>{{t $L "a_restaurant"}} <input name="restaurant" required maxlength="120"></label>
+    <label>{{t $L "a_wa_number"}} <input name="phone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+    <label>{{t $L "a_area_opt"}} <input name="area" maxlength="60" placeholder="Mirpur"></label>
+    <label>{{t $L "a_email_opt"}} <input name="email" type="email" maxlength="120"></label>
+    <label>{{t $L "a_note_opt"}} <input name="note" maxlength="300" placeholder="{{t $L "a_note_ph3"}}"></label>
+    <button class="btn">{{t $L "add"}}</button>
   </form>
   <form method="post" action="/admin/outreach/import" enctype="multipart/form-data" class="card form">
-    <h2>Import a list</h2>
-    <p class="muted small1">A CSV file with a header row: <b>restaurant</b> (or name), <b>phone</b>, and if you have them <b>area</b>, <b>email</b>, <b>note</b>. A number or email already in the list only fills in its empty fields. <b>Download CSV</b> gives the same columns back, and the email sender reads its email and restaurant columns.</p>
-    <label>CSV file <input type="file" name="csv" accept=".csv,text/csv" required></label>
-    <button class="btn">Import</button>
+    <h2>{{t $L "a_import_title"}}</h2>
+    <p class="muted small1">{{t $L "a_imp1"}} <b>restaurant</b> ({{t $L "a_imp_or"}} name), <b>phone</b>, {{t $L "a_imp2"}} <b>area</b>, <b>email</b>, <b>note</b>. {{t $L "a_imp3"}} <b>{{t $L "a_dl_csv"}}</b> {{t $L "a_imp4"}}</p>
+    <label>{{t $L "a_csv_file"}} <input type="file" name="csv" accept=".csv,text/csv" required></label>
+    <button class="btn">{{t $L "a_import"}}</button>
   </form>
 </div>
 
 <form method="post" action="/admin/outreach/messages" class="card form" id="messages">{{template "obk" .}}
-  <h2>Messages</h2>
-  <p class="muted small1">Write <b>{restaurant}</b> where the restaurant's name should go. An empty box goes back to the built-in message.</p>
-  <label>First message <textarea name="first" rows="9" maxlength="2000">{{.Set.First}}</textarea></label>
-  <label>Follow-up (2 days later, if they don't answer) <textarea name="follow" rows="3" maxlength="2000">{{.Set.Follow}}</textarea></label>
-  <label>Your test number (optional) <input name="test_phone" inputmode="tel" value="{{if .Set.TestPhone}}{{showPhone .Set.TestPhone}}{{end}}" placeholder="01XXXXXXXXX"></label>
-  <button class="btn">Save messages</button>
+  <h2>{{t $L "a_messages"}}</h2>
+  <p class="muted small1">{{t $L "a_msg_help1"}} <b>{restaurant}</b> {{t $L "a_msg_help2"}}</p>
+  <label>{{t $L "a_first_msg"}} <textarea name="first" rows="9" maxlength="2000">{{.Set.First}}</textarea></label>
+  <label>{{t $L "a_follow_label"}} <textarea name="follow" rows="3" maxlength="2000">{{.Set.Follow}}</textarea></label>
+  <label>{{t $L "a_test_number"}} <input name="test_phone" inputmode="tel" value="{{if .Set.TestPhone}}{{showPhone .Set.TestPhone}}{{end}}" placeholder="01XXXXXXXXX"></label>
+  <button class="btn">{{t $L "a_save_msgs"}}</button>
 </form>
 </main></body></html>{{end}}

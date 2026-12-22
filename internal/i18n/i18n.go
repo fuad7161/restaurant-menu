@@ -33,8 +33,28 @@ var languages = []Language{
 	{Code: "ar", Name: "العربية", Dir: "rtl", Digits: "latn", Font: "fonts-ar.css", Locale: "ar_AR"},
 }
 
-// texts are every language's texts, by language code.
+// texts are every language's texts, by language code. The guest and staff service texts are in
+// en.go, bn.go, hi.go and ar.go; the other areas (owner pages, admin, login and sign-up, emails)
+// each keep theirs in one file of their own and add them with addArea.
 var texts = map[string]map[string]string{"en": enTexts, "bn": bnTexts, "hi": hiTexts, "ar": arTexts}
+
+// addArea adds one area's texts, given by language code then key, to texts. It is called from the
+// area files' init functions. A key that is already taken is a mistake in the code: it panics, so
+// the tests catch it.
+func addArea(area map[string]map[string]string) {
+	for lang, m := range area {
+		dst, ok := texts[lang]
+		if !ok {
+			panic("i18n: texts for unknown language " + lang)
+		}
+		for k, v := range m {
+			if _, dup := dst[k]; dup {
+				panic("i18n: text key used twice: " + k)
+			}
+			dst[k] = v
+		}
+	}
+}
 
 // Default is the language of a visitor who has not picked one.
 const Default = "en"

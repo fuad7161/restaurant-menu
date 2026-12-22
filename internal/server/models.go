@@ -132,8 +132,8 @@ type OptGroup struct {
 
 type Item struct {
 	ID, CatID      int64
-	NameBn, NameEn string
-	DescBn, DescEn string
+	NameEn, DescEn string // English, which every language falls back to
+	Names, Descs   Names  // the other languages (see names.go)
 	Price          int64
 	Photo          string
 	Prep           int
@@ -146,17 +146,19 @@ type Item struct {
 }
 
 type Cat struct {
-	ID             int64
-	NameBn, NameEn string
-	Items          []Item
+	ID     int64
+	NameEn string
+	Names  Names
+	Items  []Item
 }
 
 type OItem struct {
-	ID, MenuItemID                              int64
-	NameBn, NameEn, Options, Note, Status, Last string
-	Qty, ReqQty                                 int
-	Unit, Line                                  int64
-	CanChange, Direct                           bool
+	ID, MenuItemID                      int64
+	NameEn, Options, Note, Status, Last string
+	Names                               Names // as they were when ordered
+	Qty, ReqQty                         int
+	Unit, Line                          int64
+	CanChange, Direct                   bool
 }
 
 type OView struct {
@@ -171,10 +173,11 @@ type OView struct {
 }
 
 type BillLine struct {
-	MenuItemID     int64
-	NameBn, NameEn string
-	Qty            int
-	Amount         int64
+	MenuItemID int64
+	NameEn     string
+	Names      Names
+	Qty        int
+	Amount     int64
 }
 
 type Bill struct {

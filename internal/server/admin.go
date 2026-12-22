@@ -17,6 +17,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 	bmail "bosho/internal/mail"
 )
 
@@ -117,10 +118,11 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 	ip, _ := a.clientIP(r)
 	emailKey, ipKey := "adminlogin:"+strings.ToLower(email), "adminloginip:"+ip.String()
 	m := M{"Email": email}
+	lang := a.pageLang(r)
 	if a.limits.count(emailKey, loginLock) >= loginTries || a.limits.count(ipKey, loginLock) >= loginTries*2 {
 		slog.Warn("admin login locked", "email", email, "ip", ip.String())
 		w.WriteHeader(http.StatusTooManyRequests)
-		m["Err"] = "Too many wrong tries. Wait 15 minutes and try again."
+		m["Err"] = i18n.T(lang, "a_err_locked")
 		a.render(w, r, "admin_login", m)
 		return
 	}
@@ -131,7 +133,7 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 		a.limits.hit(emailKey, loginTries, loginLock)
 		a.limits.hit(ipKey, loginTries*2, loginLock)
 		slog.Warn("admin login failed", "email", email, "ip", ip.String())
-		m["Err"] = "Wrong email or password."
+		m["Err"] = i18n.T(lang, "a_err_wrong")
 		a.render(w, r, "admin_login", m)
 		return
 	}
@@ -153,7 +155,7 @@ func (a *App) adminLogin(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	if err := a.mail.Send(ctx, adminCodeEmail(to, code)); err != nil {
 		slog.Error("admin code not sent", "admin", id, "err", err)
-		m["Err"] = "The code could not be emailed. Try again in a minute."
+		m["Err"] = i18n.T(lang, "a_err_mail")
 		a.render(w, r, "admin_login", m)
 		return
 	}
@@ -173,13 +175,13 @@ func (a *App) adminCode(w http.ResponseWriter, r *http.Request) {
 	var tries int
 	err = a.db.QueryRow(`SELECT admin_id,code_hash,tries FROM admin_codes WHERE pending=? AND expires_at>?`, tokenHash(c.Value), now()).Scan(&id, &codeHash, &tries)
 	if err != nil || tries >= adminCodeTries {
-		a.render(w, r, "admin_login", M{"Err": "The code has expired. Log in again for a new one."})
+		a.render(w, r, "admin_login", M{"Err": i18n.T(a.pageLang(r), "a_err_expired")})
 		return
 	}
 	code := strings.TrimSpace(r.FormValue("code"))
 	if subtle.ConstantTimeCompare([]byte(tokenHash(code)), []byte(codeHash)) != 1 {
 		a.db.Exec(`UPDATE admin_codes SET tries=tries+1 WHERE pending=?`, tokenHash(c.Value))
-		a.render(w, r, "admin_code", M{"Err": "That code is not right. Check the newest email from Bosho."})
+		a.render(w, r, "admin_code", M{"Err": i18n.T(a.pageLang(r), "a_err_code")})
 		return
 	}
 	tok := randToken(24)
@@ -328,7 +330,7 @@ func (a *App) adminSetBranches(w http.ResponseWriter, r *http.Request, ad *Admin
 	var n int
 	if v := strings.TrimSpace(r.FormValue("max_branches")); v != "" {
 		if _, err := fmt.Sscan(v, &n); err != nil || n < 1 || n > maxBranchLimit {
-			http.Redirect(w, r, page+"?err="+urlQuery(fmt.Sprintf("The limit must be a number from 1 to %d, or empty for no limit.", maxBranchLimit)), http.StatusSeeOther)
+			http.Redirect(w, r, page+"?err="+urlQuery(fmt.Sprintf(i18n.T(a.pageLang(r), "a_err_limit"), maxBranchLimit)), http.StatusSeeOther)
 			return
 		}
 	}

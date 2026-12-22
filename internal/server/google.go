@@ -12,6 +12,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"bosho/internal/i18n"
 )
 
 // Sign in and sign up with Google, for owners. It is the OAuth authorization code flow of Google's
@@ -74,19 +76,20 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	setCookie(w, r, &http.Cookie{Name: "bosho_gstate", MaxAge: -1, HttpOnly: true})
+	// fail shows the page the button was on with the problem, msg being its text key.
 	fail := func(msg string) {
 		if from == "" {
 			from = "login"
 		}
-		a.render(w, r, from, M{"Err": msg, "Google": true, "Next": next})
+		a.render(w, r, from, M{"Err": i18n.T(a.pageLang(r), msg), "Google": true, "Next": next})
 	}
 	q := r.URL.Query()
 	if q.Get("error") != "" {
-		fail("Google sign-in was cancelled. Try again, or use the form below.")
+		fail("u_err_google_stop")
 		return
 	}
 	if state == "" || q.Get("state") != state || q.Get("code") == "" {
-		fail("Google sign-in took too long. Try again.")
+		fail("u_err_google_slow")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
@@ -94,7 +97,7 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 	g, err := a.googleUser(ctx, q.Get("code"), requestBase(r)+googleCallback)
 	if err != nil {
 		slog.Warn("google login", "err", err)
-		fail("Google sign-in didn't work. Try again, or use the form below.")
+		fail("u_err_google_fail")
 		return
 	}
 	var id int64
@@ -108,7 +111,7 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if status == "archived" && role != "owner" {
-		fail("This branch is no longer in use. Ask the owner.")
+		fail("u_err_archived")
 		return
 	}
 	clearGoogleSignup(w, r)

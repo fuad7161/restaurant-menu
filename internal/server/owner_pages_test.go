@@ -21,11 +21,11 @@ func TestOwnerPagesRender(t *testing.T) {
 	owner := &Staff{ID: 1, Name: "Rahim", Phone: "01910000000", Role: "owner", R: r, Lang: "en",
 		Branches: []Branch{{ID: 1, Label: "Gulshan"}, {ID: 2, Label: "Dhanmondi"}}}
 	cats := []Cat{
-		{ID: 1, NameBn: "বিরিয়ানি", NameEn: "Biryani", Items: []Item{
-			{ID: 7, CatID: 1, NameBn: "কাচ্চি", NameEn: "Kacchi", Price: 32000, Prep: 15, Available: true, Featured: true, Options: []Opt{{ID: 1, Name: "Large", Extra: 5000}}},
-			{ID: 8, CatID: 1, NameBn: "তেহারি", NameEn: "Tehari", Price: 18000, Prep: 10},
+		{ID: 1, Names: Names{"bn": "বিরিয়ানি"}, NameEn: "Biryani", Items: []Item{
+			{ID: 7, CatID: 1, Names: Names{"bn": "কাচ্চি"}, NameEn: "Kacchi", Price: 32000, Prep: 15, Available: true, Featured: true, Options: []Opt{{ID: 1, Name: "Large", Extra: 5000}}},
+			{ID: 8, CatID: 1, Names: Names{"bn": "তেহারি"}, NameEn: "Tehari", Price: 18000, Prep: 10},
 		}},
-		{ID: 2, NameBn: "পানীয়", NameEn: "Drinks"},
+		{ID: 2, Names: Names{"bn": "পানীয়"}, NameEn: "Drinks"},
 	}
 	plan := BizPlan{Plan: freePlan, Chosen: freePlan, Used: 2, MaxBranches: 3}
 	people := []staffRow{{ID: 1, Name: "Rahim", Phone: "01910000000", Role: "owner"}}

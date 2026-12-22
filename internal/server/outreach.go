@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 )
 
 // Outreach, in the platform admin panel: the restaurants to contact on WhatsApp, where each one
@@ -264,35 +265,36 @@ func (a *App) outreachPage(w http.ResponseWriter, r *http.Request, ad *Admin) {
 // leadAdd adds one restaurant by hand. A WhatsApp number or an email is needed, and a number
 // already in the list is refused.
 func (a *App) leadAdd(w http.ResponseWriter, r *http.Request, ad *Admin) {
+	lang := a.pageLang(r)
 	back := "/admin/outreach?tab=todo"
 	name := clean(r.FormValue("restaurant"), 120)
 	raw := strings.TrimSpace(r.FormValue("phone"))
 	phone := bdPhone(raw)
 	email := clean(r.FormValue("email"), 120)
 	if email != "" && validEmail(email) == "" {
-		http.Redirect(w, r, outreachMsg(back, "err", "That email address does not look right."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_email")), http.StatusSeeOther)
 		return
 	}
 	switch {
 	case name == "":
-		http.Redirect(w, r, outreachMsg(back, "err", "Write the restaurant's name."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_name")), http.StatusSeeOther)
 		return
 	case raw != "" && phone == "":
-		http.Redirect(w, r, outreachMsg(back, "err", "That is not a Bangladesh mobile number (01XXXXXXXXX)."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_bdphone")), http.StatusSeeOther)
 		return
 	case phone == "" && email == "":
-		http.Redirect(w, r, outreachMsg(back, "err", "Add a WhatsApp number or an email."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_need_contact")), http.StatusSeeOther)
 		return
 	}
 	if phone != "" {
 		var other string
 		if a.db.QueryRow(`SELECT restaurant FROM leads WHERE phone=?`, phone).Scan(&other) == nil {
-			http.Redirect(w, r, outreachMsg(back, "err", showPhone(phone)+" is already in the list, as "+other+"."), http.StatusSeeOther)
+			http.Redirect(w, r, outreachMsg(back, "err", fmt.Sprintf(i18n.T(lang, "a_err_dup_as"), showPhone(phone), other)), http.StatusSeeOther)
 			return
 		}
 	}
 	if !a.leadEmailFree(email, 0) {
-		http.Redirect(w, r, outreachMsg(back, "err", email+" is already in the list."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", fmt.Sprintf(i18n.T(lang, "a_err_dup"), email)), http.StatusSeeOther)
 		return
 	}
 	err := exec(a.db, `INSERT INTO leads(restaurant,phone,area,email,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?)`,
@@ -304,7 +306,7 @@ func (a *App) leadAdd(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	if phone == "" {
 		back = "/admin/outreach?tab=nophone"
 	}
-	http.Redirect(w, r, outreachMsg(back, "msg", "Added "+name+"."), http.StatusSeeOther)
+	http.Redirect(w, r, outreachMsg(back, "msg", fmt.Sprintf(i18n.T(lang, "a_added"), name)), http.StatusSeeOther)
 }
 
 func (a *App) leadEmailFree(email string, except int64) bool {
@@ -319,6 +321,7 @@ func (a *App) leadEmailFree(email string, except int64) bool {
 // leadUpdate changes one restaurant: do=sent, follow, status (with status=...), edit (number,
 // area, email and note) or delete.
 func (a *App) leadUpdate(w http.ResponseWriter, r *http.Request, ad *Admin) {
+	lang := a.pageLang(r)
 	id := pathID(r, "id")
 	back := outreachBack(r)
 	var l Lead
@@ -331,10 +334,10 @@ func (a *App) leadUpdate(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	switch r.FormValue("do") {
 	case "sent":
 		err = exec(a.db, `UPDATE leads SET status='sent',sent_at=?,updated_at=? WHERE id=?`, now(), now(), id)
-		msg = l.Restaurant + ": marked sent. A follow-up is due in 2 days if they don't answer."
+		msg = fmt.Sprintf(i18n.T(lang, "a_msg_sent"), l.Restaurant)
 	case "follow":
 		err = exec(a.db, `UPDATE leads SET status='follow',followed_at=?,updated_at=? WHERE id=?`, now(), now(), id)
-		msg = l.Restaurant + ": follow-up marked sent."
+		msg = fmt.Sprintf(i18n.T(lang, "a_msg_followed"), l.Restaurant)
 	case "status":
 		s := r.FormValue("status")
 		if leadStatusName(s) == "" {
@@ -349,27 +352,27 @@ func (a *App) leadUpdate(w http.ResponseWriter, r *http.Request, ad *Admin) {
 			sent = 0
 		}
 		err = exec(a.db, `UPDATE leads SET status=?,sent_at=?,updated_at=? WHERE id=?`, s, sent, now(), id)
-		msg = l.Restaurant + ": " + leadStatusName(s) + "."
+		msg = fmt.Sprintf(i18n.T(lang, "a_msg_status"), l.Restaurant, i18n.T(lang, "a_st_"+s))
 	case "edit":
 		raw := strings.TrimSpace(r.FormValue("phone"))
 		phone := bdPhone(raw)
 		email := clean(r.FormValue("email"), 120)
 		switch {
 		case raw != "" && phone == "":
-			http.Redirect(w, r, outreachMsg(back, "err", "That is not a Bangladesh mobile number (01XXXXXXXXX)."), http.StatusSeeOther)
+			http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_bdphone")), http.StatusSeeOther)
 			return
 		case email != "" && validEmail(email) == "":
-			http.Redirect(w, r, outreachMsg(back, "err", "That email address does not look right."), http.StatusSeeOther)
+			http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_email")), http.StatusSeeOther)
 			return
 		case !a.leadEmailFree(email, id):
-			http.Redirect(w, r, outreachMsg(back, "err", email+" is already in the list."), http.StatusSeeOther)
+			http.Redirect(w, r, outreachMsg(back, "err", fmt.Sprintf(i18n.T(lang, "a_err_dup"), email)), http.StatusSeeOther)
 			return
 		}
 		if phone != "" {
 			var n int
 			a.db.QueryRow(`SELECT COUNT(*) FROM leads WHERE phone=? AND id<>?`, phone, id).Scan(&n)
 			if n > 0 {
-				http.Redirect(w, r, outreachMsg(back, "err", showPhone(phone)+" is already in the list."), http.StatusSeeOther)
+				http.Redirect(w, r, outreachMsg(back, "err", fmt.Sprintf(i18n.T(lang, "a_err_dup"), showPhone(phone))), http.StatusSeeOther)
 				return
 			}
 		}
@@ -379,10 +382,10 @@ func (a *App) leadUpdate(w http.ResponseWriter, r *http.Request, ad *Admin) {
 		}
 		err = exec(a.db, `UPDATE leads SET restaurant=?,phone=?,area=?,email=?,note=?,updated_at=? WHERE id=?`,
 			name, phone, clean(r.FormValue("area"), 60), email, clean(r.FormValue("note"), 300), now(), id)
-		msg = name + ": saved."
+		msg = fmt.Sprintf(i18n.T(lang, "a_msg_saved"), name)
 	case "delete":
 		err = exec(a.db, `DELETE FROM leads WHERE id=?`, id)
-		msg = l.Restaurant + ": deleted."
+		msg = fmt.Sprintf(i18n.T(lang, "a_msg_deleted"), l.Restaurant)
 	default:
 		http.Error(w, "unknown action", http.StatusBadRequest)
 		return
@@ -398,11 +401,12 @@ func (a *App) leadUpdate(w http.ResponseWriter, r *http.Request, ad *Admin) {
 // email, note and status, in any order; other columns are ignored. A row whose number or email
 // is already in the list fills in that row's empty fields; other rows are added.
 func (a *App) leadImport(w http.ResponseWriter, r *http.Request, ad *Admin) {
+	lang := a.pageLang(r)
 	back := "/admin/outreach?tab=all"
 	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 	f, _, err := r.FormFile("csv")
 	if err != nil {
-		http.Redirect(w, r, outreachMsg(back, "err", "Choose a CSV file (at most 2 MB)."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_csv")), http.StatusSeeOther)
 		return
 	}
 	defer f.Close()
@@ -411,7 +415,7 @@ func (a *App) leadImport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	cr.LazyQuotes = true
 	head, err := cr.Read()
 	if err != nil {
-		http.Redirect(w, r, outreachMsg(back, "err", "The file is empty or not a CSV."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_csv_empty")), http.StatusSeeOther)
 		return
 	}
 	col := map[string]int{}
@@ -428,7 +432,7 @@ func (a *App) leadImport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 		}
 	}
 	if _, ok := col["restaurant"]; !ok {
-		http.Redirect(w, r, outreachMsg(back, "err", "The first row needs a restaurant (or name) column."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_csv_head")), http.StatusSeeOther)
 		return
 	}
 	get := func(rec []string, k string) string {
@@ -492,11 +496,11 @@ func (a *App) leadImport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 			skipped++
 		}
 	}
-	msg := fmt.Sprintf("Imported: %d added, %d already in the list (empty fields filled in)", added, updated)
+	msg := fmt.Sprintf(i18n.T(lang, "a_imported"), added, updated)
 	if skipped > 0 {
-		msg += fmt.Sprintf(", %d rows skipped (no name, or no number and no email)", skipped)
+		msg = fmt.Sprintf(i18n.T(lang, "a_imported_skipped"), added, updated, skipped)
 	}
-	http.Redirect(w, r, outreachMsg(back, "msg", msg+"."), http.StatusSeeOther)
+	http.Redirect(w, r, outreachMsg(back, "msg", msg), http.StatusSeeOther)
 }
 
 // leadExport downloads the whole list as CSV. The email and restaurant columns are what the
@@ -530,6 +534,7 @@ func testChat(phone, tmpl string) string {
 // outreachMessages saves the first message, the follow-up and the admin's test number. Line
 // breaks are kept; an empty box goes back to the built-in text.
 func (a *App) outreachMessages(w http.ResponseWriter, r *http.Request, ad *Admin) {
+	lang := a.pageLang(r)
 	keep := func(s string) string {
 		s = strings.TrimSpace(strings.ReplaceAll(s, "\r\n", "\n"))
 		if r := []rune(s); len(r) > 2000 {
@@ -540,7 +545,7 @@ func (a *App) outreachMessages(w http.ResponseWriter, r *http.Request, ad *Admin
 	raw := strings.TrimSpace(r.FormValue("test_phone"))
 	test := bdPhone(raw)
 	if raw != "" && test == "" {
-		http.Redirect(w, r, outreachMsg(outreachBack(r), "err", "The test number is not a Bangladesh mobile number (01XXXXXXXXX)."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(outreachBack(r), "err", i18n.T(lang, "a_err_testphone")), http.StatusSeeOther)
 		return
 	}
 	err := exec(a.db, `INSERT INTO outreach_settings(id,first_msg,follow_msg,test_phone) VALUES(1,?,?,?)
@@ -550,33 +555,34 @@ func (a *App) outreachMessages(w http.ResponseWriter, r *http.Request, ad *Admin
 		serverError(w, err)
 		return
 	}
-	http.Redirect(w, r, outreachMsg(outreachBack(r), "msg", "Messages saved."), http.StatusSeeOther)
+	http.Redirect(w, r, outreachMsg(outreachBack(r), "msg", i18n.T(lang, "a_msgs_saved")), http.StatusSeeOther)
 }
 
 // outreachPicture saves the picture sent with the first message (kept as uploaded, like a logo).
 func (a *App) outreachPicture(w http.ResponseWriter, r *http.Request, ad *Admin) {
+	lang := a.pageLang(r)
 	back := outreachBack(r)
 	if a.photos == nil {
-		http.Redirect(w, r, outreachMsg(back, "err", "Photo storage is not set up on this server."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_nostore")), http.StatusSeeOther)
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 	r.ParseMultipartForm(6 << 20)
 	f, _, err := r.FormFile("picture")
 	if err != nil {
-		http.Redirect(w, r, outreachMsg(back, "err", "Choose a JPEG, PNG or WebP picture (at most 6 MB)."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_pic")), http.StatusSeeOther)
 		return
 	}
 	defer f.Close()
 	name, err := a.photos.Save(r.Context(), f)
 	if err != nil {
 		slog.Error("outreach picture", "err", err)
-		http.Redirect(w, r, outreachMsg(back, "err", "That picture could not be saved. Use a JPEG, PNG or WebP."), http.StatusSeeOther)
+		http.Redirect(w, r, outreachMsg(back, "err", i18n.T(lang, "a_err_pic_save")), http.StatusSeeOther)
 		return
 	}
 	if err := exec(a.db, `INSERT INTO outreach_settings(id,picture) VALUES(1,?) ON CONFLICT (id) DO UPDATE SET picture=EXCLUDED.picture`, name); err != nil {
 		serverError(w, err)
 		return
 	}
-	http.Redirect(w, r, outreachMsg(back, "msg", "Picture saved."), http.StatusSeeOther)
+	http.Redirect(w, r, outreachMsg(back, "msg", i18n.T(lang, "a_pic_saved")), http.StatusSeeOther)
 }

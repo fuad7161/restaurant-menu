@@ -1199,6 +1199,10 @@ a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .qty
 .langlist a:hover { background: var(--subtle); color: var(--ink); }
 .langlist a[aria-current] { background: var(--subtle); font-weight: 700; }
 
+/* the small language menu of the login, sign-up and admin pages (template "langpick") */
+.langpick { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.langpick select { min-height: 36px; width: auto; padding: 4px 28px 4px 10px; font-size: .875rem; }
+
 /* ---------- right to left (Arabic) ----------
    Arabic pages carry dir="rtl". The layout uses logical properties (margin-inline-start,
    inset-inline-end, text-align: start), so it mirrors by itself; these rules cover only what

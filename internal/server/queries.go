@@ -7,15 +7,17 @@ import (
 	"bosho/internal/money"
 )
 
-const itemCols = `id,category_id,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes,is_available,featured,tags`
+// itemCols are a dish's columns, read by scanItem, from menu_items without an alias. Names and
+// descriptions in the other languages come along as JSON (names.go).
+var itemCols = `id,category_id,name_en,` + namesJSON("menu_items") + `,desc_en,` + descsJSON("menu_items") + `,price,photo,prep_minutes,is_available,featured,tags`
 
 func scanItem(r interface{ Scan(...any) error }, i *Item) error {
-	return r.Scan(&i.ID, &i.CatID, &i.NameBn, &i.NameEn, &i.DescBn, &i.DescEn, &i.Price, &i.Photo, &i.Prep, &i.Available, &i.Featured, &i.Tags)
+	return r.Scan(&i.ID, &i.CatID, &i.NameEn, &i.Names, &i.DescEn, &i.Descs, &i.Price, &i.Photo, &i.Prep, &i.Available, &i.Featured, &i.Tags)
 }
 
 func (a *App) menu(rid int64) []Cat {
-	cats := database.List(a.db, `SELECT id,name_bn,name_en FROM menu_categories WHERE restaurant_id=? ORDER BY sort_order,id`,
-		func(r *sql.Rows, c *Cat) error { return r.Scan(&c.ID, &c.NameBn, &c.NameEn) }, rid)
+	cats := database.List(a.db, `SELECT id,name_en,`+catNamesJSON("menu_categories")+` FROM menu_categories WHERE restaurant_id=? ORDER BY sort_order,id`,
+		func(r *sql.Rows, c *Cat) error { return r.Scan(&c.ID, &c.NameEn, &c.Names) }, rid)
 	// Featured dishes come first in their category.
 	items := database.List(a.db, `SELECT `+itemCols+` FROM menu_items WHERE restaurant_id=? AND NOT deleted ORDER BY featured DESC, id`,
 		func(r *sql.Rows, i *Item) error { return scanItem(r, i) }, rid)
@@ -132,10 +134,10 @@ func (a *App) loadOrders(where string, args ...any) []OView {
 		Order int64
 		OItem
 	}
-	lines := database.List(a.db, `SELECT order_id,id,menu_item_id,name_bn,name_en,options_text,note,status,last_change,quantity,req_qty,unit_price
+	lines := database.List(a.db, `SELECT order_id,id,menu_item_id,names,name_en,options_text,note,status,last_change,quantity,req_qty,unit_price
 		FROM order_items WHERE order_id = ANY(?) ORDER BY id`,
 		func(r *sql.Rows, l *line) error {
-			return r.Scan(&l.Order, &l.ID, &l.MenuItemID, &l.NameBn, &l.NameEn, &l.Options, &l.Note, &l.Status, &l.Last, &l.Qty, &l.ReqQty, &l.Unit)
+			return r.Scan(&l.Order, &l.ID, &l.MenuItemID, &l.Names, &l.NameEn, &l.Options, &l.Note, &l.Status, &l.Last, &l.Qty, &l.ReqQty, &l.Unit)
 		}, ids)
 	for _, l := range lines {
 		l.Line = int64(l.Qty) * l.Unit
@@ -168,12 +170,12 @@ func (a *App) estimateAll(rid int64, orderIDs []int64) map[int64]int {
 
 func (a *App) bill(sid int64, r Restaurant) Bill {
 	var b Bill
-	b.Lines = database.List(a.db, `SELECT i.menu_item_id,i.name_bn,i.name_en,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
+	b.Lines = database.List(a.db, `SELECT i.menu_item_id,i.names,i.name_en,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
 		FROM order_items i JOIN orders o ON o.id=i.order_id
 		WHERE o.session_id=? AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
-		GROUP BY i.menu_item_id,i.name_bn,i.name_en,i.unit_price ORDER BY MIN(i.id)`,
+		GROUP BY i.menu_item_id,i.names,i.name_en,i.unit_price ORDER BY MIN(i.id)`,
 		func(rw *sql.Rows, l *BillLine) error {
-			return rw.Scan(&l.MenuItemID, &l.NameBn, &l.NameEn, &l.Qty, &l.Amount)
+			return rw.Scan(&l.MenuItemID, &l.Names, &l.NameEn, &l.Qty, &l.Amount)
 		}, sid)
 	for _, l := range b.Lines {
 		b.Subtotal += l.Amount

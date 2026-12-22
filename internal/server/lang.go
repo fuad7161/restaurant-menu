@@ -46,21 +46,36 @@ func (a *App) pageLang(r *http.Request) string {
 	return i18n.FromRequest(r, isStaffPath(r.URL.Path), a.visitorLangs(r))
 }
 
-// withLang fills in "Lang" when the handler left it out: the staff member's language on staff
-// pages, the visitor's otherwise.
+// withLang fills in what every page needs for its language, when the handler left it out:
+//   - Lang: the staff member's language on staff pages, the visitor's otherwise;
+//   - Langs: the languages its language menu offers (the restaurant's country's on staff pages,
+//     the visitor's country's otherwise; one language means no menu);
+//   - Path: the page's own address, where the language menu comes back to.
 func (a *App) withLang(r *http.Request, m M) {
-	if l, _ := m["Lang"].(string); l != "" {
-		return
+	s, _ := m["Staff"].(*Staff)
+	if l, _ := m["Lang"].(string); l == "" {
+		switch {
+		case s != nil && s.Lang != "":
+			m["Lang"] = s.Lang
+		case r != nil:
+			m["Lang"] = a.pageLang(r)
+		default:
+			m["Lang"] = i18n.Default
+		}
 	}
-	if s, ok := m["Staff"].(*Staff); ok && s != nil && s.Lang != "" {
-		m["Lang"] = s.Lang
-		return
+	if _, ok := m["Langs"]; !ok {
+		switch {
+		case s != nil:
+			m["Langs"] = s.R.Langs()
+		case r != nil:
+			m["Langs"] = a.visitorLangs(r)
+		default:
+			m["Langs"] = []string{i18n.Default}
+		}
 	}
-	if r != nil {
-		m["Lang"] = a.pageLang(r)
-		return
+	if _, ok := m["Path"]; !ok && r != nil {
+		m["Path"] = r.URL.RequestURI()
 	}
-	m["Lang"] = i18n.Default
 }
 
 // setLang keeps the visitor's language in the one language cookie, for every page.

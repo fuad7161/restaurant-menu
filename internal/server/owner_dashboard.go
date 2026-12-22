@@ -88,9 +88,9 @@ func (a *App) dashboard(w http.ResponseWriter, r *http.Request, s *Staff) {
 	a.db.QueryRow(`SELECT COUNT(*) FROM tables WHERE restaurant_id=?`, rid).Scan(&tables)
 	a.db.QueryRow(`SELECT COUNT(*) FROM menu_items WHERE restaurant_id=? AND NOT deleted`, rid).Scan(&items)
 	a.db.QueryRow(`SELECT AVG(rating)::FLOAT8 FROM reviews WHERE restaurant_id=? AND menu_item_id IS NULL`, rid).Scan(&avg)
-	top := database.List(a.db, `SELECT CASE WHEN i.name_en!='' THEN i.name_en ELSE i.name_bn END,SUM(i.quantity) FROM order_items i JOIN orders o ON o.id=i.order_id
+	top := database.List(a.db, `SELECT `+orderNameSQL+`,SUM(i.quantity) FROM order_items i JOIN orders o ON o.id=i.order_id
 		WHERE o.restaurant_id=? AND o.placed_at>=? AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
-		GROUP BY i.menu_item_id,i.name_en,i.name_bn ORDER BY 2 DESC LIMIT 5`,
+		GROUP BY i.menu_item_id,i.name_en,i.names ORDER BY 2 DESC LIMIT 5`,
 		func(r *sql.Rows, t *topRow) error { return r.Scan(&t.Name, &t.Qty) }, rid, now()-30*86400)
 	reviews := database.List(a.db, `SELECT v.rating,v.comment,t.label,v.created_at FROM reviews v JOIN table_sessions s ON s.id=v.session_id JOIN tables t ON t.id=s.table_id
 		WHERE v.restaurant_id=? AND v.menu_item_id IS NULL ORDER BY v.id DESC LIMIT 10`,

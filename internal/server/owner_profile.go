@@ -55,7 +55,7 @@ func (a *App) renderProfile(w http.ResponseWriter, r *http.Request, s *Staff, f 
 }
 
 func (a *App) profileSave(w http.ResponseWriter, r *http.Request, s *Staff) {
-	if !a.parseProfile(w, r, "/owner/profile") {
+	if !a.parseProfile(w, r, s.Lang, "/owner/profile") {
 		return
 	}
 	errMsg := ""
@@ -63,7 +63,7 @@ func (a *App) profileSave(w http.ResponseWriter, r *http.Request, s *Staff) {
 	review := strings.TrimSpace(r.FormValue("review_url"))
 	if u, err := url.Parse(review); err != nil || u.Scheme != "https" || u.Host == "" || len(review) > 300 {
 		if review != "" {
-			errMsg = "The review link must start with https://"
+			errMsg = i18n.T(s.Lang, "o_err_review_https")
 		}
 		review = ""
 	}
@@ -76,14 +76,14 @@ func (a *App) profileSave(w http.ResponseWriter, r *http.Request, s *Staff) {
 	case !s.Can(PermBusiness): // a manager: details only
 	case !s.MultiBranch():
 		// One branch: the branding is the business's, and the branch keeps none of its own.
-		if e := a.saveBrand(r, "businesses", s.R.BusinessID, s.R.Color); e != "" {
+		if e := a.saveBrand(r, s.Lang, "businesses", s.R.BusinessID, s.R.Color); e != "" {
 			errMsg = e
 		}
 		a.db.Exec(`UPDATE restaurants SET logo='',brand_color='',tagline='' WHERE business_id=?`, s.R.BusinessID)
 	case r.FormValue("use_business") != "":
 		a.db.Exec(`UPDATE restaurants SET logo='',brand_color='',tagline='' WHERE id=?`, s.R.ID)
 	default:
-		if e := a.saveBrand(r, "restaurants", s.R.ID, s.R.Color); e != "" {
+		if e := a.saveBrand(r, s.Lang, "restaurants", s.R.ID, s.R.Color); e != "" {
 			errMsg = e
 		}
 	}
@@ -91,19 +91,19 @@ func (a *App) profileSave(w http.ResponseWriter, r *http.Request, s *Staff) {
 }
 
 func (a *App) businessSave(w http.ResponseWriter, r *http.Request, s *Staff) {
-	if !a.parseProfile(w, r, "/owner/business") {
+	if !a.parseProfile(w, r, s.Lang, "/owner/business") {
 		return
 	}
 	var cur string
 	a.db.QueryRow(`SELECT brand_color FROM businesses WHERE id=?`, s.R.BusinessID).Scan(&cur)
-	a.profileDone(w, r, "/owner/business", a.saveBrand(r, "businesses", s.R.BusinessID, cur))
+	a.profileDone(w, r, "/owner/business", a.saveBrand(r, s.Lang, "businesses", s.R.BusinessID, cur))
 }
 
-func (a *App) parseProfile(w http.ResponseWriter, r *http.Request, page string) bool {
+func (a *App) parseProfile(w http.ResponseWriter, r *http.Request, lang, page string) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 	// A form without a file to upload may come as a plain form.
 	if err := r.ParseMultipartForm(6 << 20); err != nil && !errors.Is(err, http.ErrNotMultipart) {
-		back(w, r, page+"?err="+urlQuery("The logo is too big. Use a file under 5 MB."))
+		back(w, r, page+"?err="+urlQuery(i18n.T(lang, "o_err_logo_big")))
 		return false
 	}
 	return true
@@ -119,8 +119,9 @@ func (a *App) profileDone(w http.ResponseWriter, r *http.Request, page, errMsg s
 
 // saveBrand saves the name (when the form has one), colour, tagline and an uploaded logo into the
 // businesses or restaurants row id. A business's name is also kept on its branches' rows, which
-// lists use for a branch without a name of its own. It returns a message for the owner, or "".
-func (a *App) saveBrand(r *http.Request, table string, id int64, curColor string) string {
+// lists use for a branch without a name of its own. It returns a message for the owner, in their
+// language lang, or "".
+func (a *App) saveBrand(r *http.Request, lang, table string, id int64, curColor string) string {
 	if table != "businesses" && table != "restaurants" {
 		panic("saveBrand: " + table)
 	}
@@ -130,7 +131,7 @@ func (a *App) saveBrand(r *http.Request, table string, id int64, curColor string
 		color = strings.ToLower(strings.TrimSpace(r.FormValue("custom_color")))
 	}
 	if !usableColor(color) {
-		errMsg = "That colour is too light: text on it would be hard to read. Pick a darker one."
+		errMsg = i18n.T(lang, "o_err_too_light")
 		color = curColor
 	}
 	a.db.Exec(`UPDATE `+table+` SET brand_color=?,tagline=? WHERE id=?`, color, clean(r.FormValue("tagline"), 80), id)
@@ -146,7 +147,7 @@ func (a *App) saveBrand(r *http.Request, table string, id int64, curColor string
 		if logo := a.savePhoto(r, "logo"); logo != "" {
 			a.db.Exec(`UPDATE `+table+` SET logo=? WHERE id=?`, logo, id)
 		} else {
-			errMsg = "The logo could not be saved. Use a JPEG, PNG or WebP image."
+			errMsg = i18n.T(lang, "o_err_logo_save")
 		}
 	}
 	return errMsg

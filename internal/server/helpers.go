@@ -181,16 +181,6 @@ var templateFuncs = template.FuncMap{
 	"langonly": func(l any) M { return M{"Lang": l} },
 	// langfont is the extra font stylesheet a language needs ("fonts-hi.css"), or "".
 	"langfont": func(l string) string { return i18n.Get(l).Font },
-	// svcpage reports whether a staff page is a service screen, shown in the staff member's
-	// language (and right to left in Arabic). Owner pages are English only and stay left to
-	// right; only their sidebar follows the staff member's language.
-	"svcpage": func(page any) bool {
-		switch page, _ := page.(string); page {
-		case "kitchen", "counter", "tables", "stock", "account", "bill":
-			return true
-		}
-		return false
-	},
 	"dict": func(v ...any) M {
 		m := M{}
 		for i := 0; i+1 < len(v); i += 2 {
@@ -199,6 +189,8 @@ var templateFuncs = template.FuncMap{
 		return m
 	},
 	"dishart":    dishArt,
+	"namehint":   nameHint,
+	"otherlangs": otherLangs,
 	"theme":      themeCSS,
 	"themecolor": themeColor,
 	// initial is the first letter of a name, for the round logo mark.

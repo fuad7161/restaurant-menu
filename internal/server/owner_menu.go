@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 	"bosho/internal/money"
 )
 
@@ -20,10 +21,20 @@ func (a *App) ownerMenu(w http.ResponseWriter, r *http.Request, s *Staff) {
 }
 
 func (a *App) catCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
-	bn, en := clean(r.FormValue("name_bn"), 60), clean(r.FormValue("name_en"), 60)
-	if bn != "" || en != "" {
-		a.db.Exec(`INSERT INTO menu_categories(restaurant_id,name_bn,name_en,sort_order) VALUES(?,?,?,(SELECT COALESCE(MAX(sort_order),0)+1 FROM menu_categories WHERE restaurant_id=?))`,
-			s.R.ID, bn, en, s.R.ID)
+	en, names := clean(r.FormValue("name_en"), 60), formNames(r, "name_", 60, s.R.Langs())
+	if en != "" || len(names) > 0 {
+		err := a.inTx(func(q database.Querier) error {
+			id, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_en,sort_order) VALUES(?,?,(SELECT COALESCE(MAX(sort_order),0)+1 FROM menu_categories WHERE restaurant_id=?))`,
+				s.R.ID, en, s.R.ID)
+			if err != nil {
+				return err
+			}
+			return saveCatTexts(q, id, names, s.R.Langs())
+		})
+		if err != nil {
+			serverError(w, err)
+			return
+		}
 	}
 	back(w, r, "/owner/menu")
 }
@@ -57,17 +68,32 @@ func (a *App) savePhoto(r *http.Request, field string) string {
 }
 
 type dishForm struct {
-	cat                    int64
-	bn, en, descBn, descEn string
-	price                  int64
-	prep                   int
+	cat          int64
+	en, descEn   string
+	names, descs Names // in the restaurant's other languages
+	price        int64
+	prep         int
 }
 
-func itemForm(r *http.Request) dishForm {
+// named is whether the dish has a name in some language.
+func (d dishForm) named() bool { return d.en != "" || len(d.names) > 0 }
+
+// formNames reads the fields prefix+lang ("name_bn", "desc_ar") of the languages other than English.
+func formNames(r *http.Request, prefix string, max int, langs []string) Names {
+	n := Names{}
+	for _, l := range langs {
+		if v := clean(r.FormValue(prefix+l), max); v != "" && l != i18n.Default {
+			n[l] = v
+		}
+	}
+	return n
+}
+
+func itemForm(r *http.Request, langs []string) dishForm {
 	var d dishForm
 	d.cat, _ = strconv.ParseInt(r.FormValue("category_id"), 10, 64)
-	d.bn, d.en = clean(r.FormValue("name_bn"), 80), clean(r.FormValue("name_en"), 80)
-	d.descBn, d.descEn = clean(r.FormValue("desc_bn"), 300), clean(r.FormValue("desc_en"), 300)
+	d.en, d.descEn = clean(r.FormValue("name_en"), 80), clean(r.FormValue("desc_en"), 300)
+	d.names, d.descs = formNames(r, "name_", 80, langs), formNames(r, "desc_", 300, langs)
 	d.price = money.Parse(r.FormValue("price"))
 	d.prep, _ = strconv.Atoi(r.FormValue("prep_minutes"))
 	if d.prep < 1 || d.prep > 240 {
@@ -101,15 +127,15 @@ func (a *App) ownsCategory(rid, cat int64) bool {
 func (a *App) itemCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 	r.ParseMultipartForm(6 << 20)
-	d := itemForm(r)
-	if (d.bn == "" && d.en == "") || !a.ownsCategory(s.R.ID, d.cat) {
+	d := itemForm(r, s.R.Langs())
+	if !d.named() || !a.ownsCategory(s.R.ID, d.cat) {
 		back(w, r, "/owner/menu")
 		return
 	}
 	// The plan's dish limit: checked first so a full menu doesn't upload a photo for nothing, then
 	// again with the business locked, so two dishes added at once can't both take the last place.
 	if p := a.plan(s.R.BusinessID); p.Full() {
-		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(p, 1)))
+		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(s.Lang, p, 1)))
 		return
 	}
 	photo := a.savePhoto(r, "photo")
@@ -123,15 +149,19 @@ func (a *App) itemCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 			full = p
 			return nil
 		}
-		return exec(q, `INSERT INTO menu_items(restaurant_id,category_id,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes) VALUES(?,?,?,?,?,?,?,?,?)`,
-			s.R.ID, d.cat, d.bn, d.en, d.descBn, d.descEn, d.price, photo, d.prep)
+		id, err := database.InsertID(q, `INSERT INTO menu_items(restaurant_id,category_id,name_en,desc_en,price,photo,prep_minutes) VALUES(?,?,?,?,?,?,?)`,
+			s.R.ID, d.cat, d.en, d.descEn, d.price, photo, d.prep)
+		if err != nil {
+			return err
+		}
+		return saveItemTexts(q, id, d.names, d.descs, s.R.Langs())
 	})
 	if err != nil {
 		serverError(w, err)
 		return
 	}
 	if full.Full() {
-		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(full, 1)))
+		back(w, r, "/owner/menu?err="+urlQuery(dishLimitMsg(s.Lang, full, 1)))
 		return
 	}
 	back(w, r, "/owner/menu")
@@ -151,14 +181,23 @@ func (a *App) itemUpdate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	r.Body = http.MaxBytesReader(w, r.Body, 6<<20)
 	r.ParseMultipartForm(6 << 20)
 	id := pathID(r, "id")
-	d := itemForm(r)
+	d := itemForm(r, s.R.Langs())
 	old, found := a.item(s.R.ID, id)
-	if found && (d.bn != "" || d.en != "") && a.ownsCategory(s.R.ID, d.cat) {
+	if found && d.named() && a.ownsCategory(s.R.ID, d.cat) {
 		if old.Price != d.price {
-			a.audit(s.R.ID, s.Name, "price changed", fmt.Sprintf("%s: %s → %s", pick(old.NameEn, old.NameBn), money.Format(old.Price), money.Format(d.price)))
+			a.audit(s.R.ID, s.Name, "price changed", fmt.Sprintf("%s: %s → %s", old.Name(i18n.Default), money.Format(old.Price), money.Format(d.price)))
 		}
-		a.db.Exec(`UPDATE menu_items SET category_id=?,name_bn=?,name_en=?,desc_bn=?,desc_en=?,price=?,prep_minutes=?,tags=?,featured=? WHERE id=? AND restaurant_id=?`,
-			d.cat, d.bn, d.en, d.descBn, d.descEn, d.price, d.prep, tagsForm(r), r.FormValue("featured") == "1", id, s.R.ID)
+		err := a.inTx(func(q database.Querier) error {
+			if err := exec(q, `UPDATE menu_items SET category_id=?,name_en=?,desc_en=?,price=?,prep_minutes=?,tags=?,featured=? WHERE id=? AND restaurant_id=?`,
+				d.cat, d.en, d.descEn, d.price, d.prep, tagsForm(r), r.FormValue("featured") == "1", id, s.R.ID); err != nil {
+				return err
+			}
+			return saveItemTexts(q, id, d.names, d.descs, s.R.Langs())
+		})
+		if err != nil {
+			serverError(w, err)
+			return
+		}
 		if photo := a.savePhoto(r, "photo"); photo != "" {
 			a.db.Exec(`UPDATE menu_items SET photo=? WHERE id=? AND restaurant_id=?`, photo, id, s.R.ID)
 		}
@@ -169,7 +208,7 @@ func (a *App) itemUpdate(w http.ResponseWriter, r *http.Request, s *Staff) {
 func (a *App) itemDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 	id := pathID(r, "id")
 	if it, ok := a.item(s.R.ID, id); ok {
-		a.audit(s.R.ID, s.Name, "dish deleted", fmt.Sprintf("%s (%s)", pick(it.NameEn, it.NameBn), money.Format(it.Price)))
+		a.audit(s.R.ID, s.Name, "dish deleted", fmt.Sprintf("%s (%s)", it.Name(i18n.Default), money.Format(it.Price)))
 	}
 	a.db.Exec(`UPDATE menu_items SET deleted=TRUE, is_available=FALSE WHERE id=? AND restaurant_id=?`, id, s.R.ID)
 	a.db.Exec(`DELETE FROM cart_items WHERE menu_item_id=? AND EXISTS (SELECT 1 FROM menu_items WHERE id=? AND restaurant_id=?)`, id, id, s.R.ID)

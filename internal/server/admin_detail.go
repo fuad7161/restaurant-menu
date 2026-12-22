@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 )
 
 // The platform admin's view of one business: its plan (set here by hand until there is online
@@ -126,10 +127,13 @@ func (a *App) adminBusiness(w http.ResponseWriter, r *http.Request, ad *Admin) {
 func (a *App) adminSetPlan(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	id := pathID(r, "id")
 	page := fmt.Sprintf("/admin/businesses/%d", id)
-	fail := func(msg string) { http.Redirect(w, r, page+"?err="+urlQuery(msg)+"#plan", http.StatusSeeOther) }
+	lang := a.pageLang(r)
+	fail := func(key string) {
+		http.Redirect(w, r, page+"?err="+urlQuery(i18n.T(lang, key))+"#plan", http.StatusSeeOther)
+	}
 	p, ok := planByKey(r.FormValue("plan"))
 	if !ok {
-		fail("Choose a plan.")
+		fail("a_err_plan")
 		return
 	}
 	var until int64
@@ -137,13 +141,13 @@ func (a *App) adminSetPlan(w http.ResponseWriter, r *http.Request, ad *Admin) {
 		u, err := a.parsePlanDay(d)
 		switch {
 		case err != nil:
-			fail("The paid-until day is not a date.")
+			fail("a_err_date")
 			return
 		case u <= now():
-			fail("That day has passed. Choose a later day, or leave it empty for no end date.")
+			fail("a_err_past")
 			return
 		case u > now()+5*366*86400:
-			fail("The paid-until day can be at most 5 years ahead.")
+			fail("a_err_5y")
 			return
 		}
 		until = u

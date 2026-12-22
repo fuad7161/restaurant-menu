@@ -19,8 +19,8 @@ type callRow struct {
 
 type changeRow struct {
 	ID                   int64
-	Table, Group, NameBn string
-	NameEn               string
+	Table, Group, NameEn string
+	Names                Names
 	Qty, ReqQty          int
 }
 
@@ -74,11 +74,11 @@ func (a *App) boardData(s *Staff) M {
 		JOIN table_sessions s ON s.id=c.session_id JOIN tables t ON t.id=s.table_id
 		WHERE c.restaurant_id=? AND c.status='pending' ORDER BY c.id`,
 		func(r *sql.Rows, c *callRow) error { return r.Scan(&c.ID, &c.Table, &c.Group, &c.Reason, &c.At) }, s.R.ID)
-	changes := database.List(a.db, `SELECT i.id,t.label,s.group_label,i.name_bn,i.name_en,i.quantity,i.req_qty
+	changes := database.List(a.db, `SELECT i.id,t.label,s.group_label,i.names,i.name_en,i.quantity,i.req_qty
 		FROM order_items i JOIN orders o ON o.id=i.order_id JOIN table_sessions s ON s.id=o.session_id JOIN tables t ON t.id=s.table_id
 		WHERE o.restaurant_id=? AND i.status='cancel_requested' ORDER BY i.id`,
 		func(r *sql.Rows, c *changeRow) error {
-			return r.Scan(&c.ID, &c.Table, &c.Group, &c.NameBn, &c.NameEn, &c.Qty, &c.ReqQty)
+			return r.Scan(&c.ID, &c.Table, &c.Group, &c.Names, &c.NameEn, &c.Qty, &c.ReqQty)
 		}, s.R.ID)
 	return M{"Staff": s, "New": fresh, "Cooking": cooking, "Ready": ready, "Calls": calls, "Changes": changes,
 		"Alert": len(fresh) + len(calls) + len(changes), "Page": "kitchen"}
@@ -233,7 +233,7 @@ func (a *App) itemAct(w http.ResponseWriter, r *http.Request, s *Staff) {
 	var status, name string
 	var req, qty int
 	var unit int64
-	err := a.db.QueryRow(`SELECT o.id,i.status,i.req_qty,i.quantity,i.unit_price,CASE WHEN i.name_en!='' THEN i.name_en ELSE i.name_bn END
+	err := a.db.QueryRow(`SELECT o.id,i.status,i.req_qty,i.quantity,i.unit_price,`+orderNameSQL+`
 		FROM order_items i JOIN orders o ON o.id=i.order_id WHERE i.id=? AND o.restaurant_id=?`, id, s.R.ID).
 		Scan(&oid, &status, &req, &qty, &unit, &name)
 	if err != nil {

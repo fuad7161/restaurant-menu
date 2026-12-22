@@ -212,7 +212,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	if a.limits.count(phoneKey, loginLock) >= loginTries || a.limits.count(ipKey, loginLock) >= loginTriesNet {
 		slog.Warn("login locked", "phone", phone, "ip", ip.String())
 		w.WriteHeader(http.StatusTooManyRequests)
-		m["Err"] = "Too many wrong passwords. Wait 15 minutes and try again."
+		m["Err"] = i18n.T(a.pageLang(r), "u_err_locked")
 		a.render(w, r, "login", m)
 		return
 	}
@@ -222,13 +222,13 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	if err != nil || bcrypt.CompareHashAndPassword([]byte(hash), []byte(r.FormValue("password"))) != nil {
 		a.limits.hit(phoneKey, loginTries, loginLock)
 		a.limits.hit(ipKey, loginTriesNet, loginLock)
-		m["Err"] = "Wrong phone number or password."
+		m["Err"] = i18n.T(a.pageLang(r), "u_err_wrong")
 		a.render(w, r, "login", m)
 		return
 	}
 	a.limits.reset(phoneKey)
 	if status == "archived" && role != "owner" {
-		m["Err"] = "This branch is no longer in use. Ask the owner."
+		m["Err"] = i18n.T(a.pageLang(r), "u_err_archived")
 		a.render(w, r, "login", m)
 		return
 	}
@@ -259,6 +259,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	rest, name, phone, pass := clean(r.FormValue("restaurant"), 60), clean(r.FormValue("name"), 40), clean(r.FormValue("phone"), 20), r.FormValue("password")
 	email := validEmail(r.FormValue("email"))
 	m := M{"Restaurant": rest, "Name": name, "Phone": phone, "Email": r.FormValue("email"), "Google": a.googleOn()}
+	lang := a.pageLang(r)
 	// Signing up with Google: the email is the one Google confirmed, and no password is asked for
 	// (Google is their way in; My account lets them set one later).
 	g, viaGoogle := a.googleSignupOf(r)
@@ -268,22 +269,22 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		m["GoogleEmail"] = g.Email
 	}
 	if rest == "" || name == "" || len(phone) < 6 || (!viaGoogle && len(pass) < 8) {
-		m["Err"] = "Fill in every field. The password needs at least 8 characters."
+		m["Err"] = i18n.T(lang, "u_err_fill")
 		if viaGoogle {
-			m["Err"] = "Fill in the restaurant name, your name and phone number."
+			m["Err"] = i18n.T(lang, "u_err_fill_google")
 		}
 		a.render(w, r, "signup", m)
 		return
 	}
 	if email == "" {
-		m["Err"] = "Enter a working email address. Bosho sends a link there if you forget your password."
+		m["Err"] = i18n.T(lang, "u_err_email")
 		a.render(w, r, "signup", m)
 		return
 	}
 	var taken bool
 	a.db.QueryRow(`SELECT EXISTS(SELECT 1 FROM staff_users WHERE lower(email)=lower(?))`, email).Scan(&taken)
 	if taken {
-		m["Err"] = "That email already has an account. Log in, or use \"Forgot password?\"."
+		m["Err"] = i18n.T(lang, "u_err_email_taken")
 		a.render(w, r, "signup", m)
 		return
 	}
@@ -317,7 +318,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	sid, err := database.InsertID(tx, `INSERT INTO staff_users(restaurant_id,name,phone,email,password_hash,password_set,email_verified_at,role) VALUES(?,?,?,?,?,?,?,'owner')`,
 		rid, name, phone, email, string(hash), passwordSet, verifiedAt)
 	if err != nil {
-		m["Err"] = "That phone number already has an account."
+		m["Err"] = i18n.T(lang, "u_err_phone_taken")
 		a.render(w, r, "signup", m)
 		return
 	}
@@ -329,7 +330,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	if a.cfg.EmailVerify && !viaGoogle {
 		a.limits.hit(fmt.Sprintf("verifymail:%d", sid), 1, time.Minute)
 		a.limits.hit(fmt.Sprintf("verifymailday:%d", sid), 5, 24*time.Hour)
-		a.sendLink(r, sid, name, email, "verify")
+		a.sendLink(r, lang, sid, name, email, "verify")
 	}
 	a.startStaffSession(w, r, sid)
 	http.Redirect(w, r, "/owner", http.StatusSeeOther)

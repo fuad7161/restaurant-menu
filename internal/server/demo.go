@@ -176,14 +176,20 @@ func (a *App) seedShop(s demoShop) {
 			}
 		}
 		for i, c := range s.cats {
-			cid, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_bn,name_en,sort_order) VALUES(?,?,?,?)`, rid, c.bn, c.en, i)
+			cid, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_en,sort_order) VALUES(?,?,?)`, rid, c.en, i)
 			if err != nil {
 				return err
 			}
+			if err := saveCatTexts(q, cid, Names{"bn": c.bn}, []string{"bn"}); err != nil {
+				return err
+			}
 			for _, m := range c.items {
-				mid, err := database.InsertID(q, `INSERT INTO menu_items(restaurant_id,category_id,name_bn,name_en,desc_bn,desc_en,price,prep_minutes,tags,featured)
-					VALUES(?,?,?,?,?,?,?,?,?,?)`, rid, cid, m.bn, m.en, m.descBn, m.descEn, m.price, m.prep, m.tags, m.featured)
+				mid, err := database.InsertID(q, `INSERT INTO menu_items(restaurant_id,category_id,name_en,desc_en,price,prep_minutes,tags,featured)
+					VALUES(?,?,?,?,?,?,?,?)`, rid, cid, m.en, m.descEn, m.price, m.prep, m.tags, m.featured)
 				if err != nil {
+					return err
+				}
+				if err := saveItemTexts(q, mid, Names{"bn": m.bn}, Names{"bn": m.descBn}, []string{"bn"}); err != nil {
 					return err
 				}
 				for _, o := range m.opts {

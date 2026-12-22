@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 )
 
 // Branches (docs/plans/multi-branch.md): a business has one or more branches, each a row in
@@ -152,8 +153,8 @@ type errLimit struct{ msg string }
 
 func (e errLimit) Error() string { return e.msg }
 
-func branchLimitMsg(p BizPlan) string {
-	return fmt.Sprintf("Your %s plan allows %d branches in use. Archive a branch you no longer use, or ask Bosho for a bigger plan.", p.Name, p.MaxBranches)
+func branchLimitMsg(lang string, p BizPlan) string {
+	return fmt.Sprintf(i18n.T(lang, "o_err_branch_limit"), p.Name, p.MaxBranches)
 }
 
 // liveDishes counts a branch's dishes that are not deleted.
@@ -171,18 +172,18 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	code, ok := branchCode(r.FormValue("code"))
 	switch {
 	case name == "":
-		branchErr(w, r, "Give the branch a name, for example the area it is in.")
+		branchErr(w, r, i18n.T(s.Lang, "o_err_branch_name"))
 		return
 	case !ok:
-		branchErr(w, r, "The code can have up to 6 letters and digits, for example GUL.")
+		branchErr(w, r, i18n.T(s.Lang, "o_err_code"))
 		return
 	case a.codeTaken(s.R.BusinessID, 0, code):
-		branchErr(w, r, "Another branch already uses the code "+code+".")
+		branchErr(w, r, fmt.Sprintf(i18n.T(s.Lang, "o_err_code_taken"), code))
 		return
 	}
 	if p := a.plan(s.R.BusinessID); p.MaxBranches > 0 {
 		if full, _ := atBranchLimit(a.db, s.R.BusinessID, p); full {
-			branchErr(w, r, branchLimitMsg(p))
+			branchErr(w, r, branchLimitMsg(s.Lang, p))
 			return
 		}
 	}
@@ -211,7 +212,7 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 		if full, err := atBranchLimit(q, s.R.BusinessID, p); err != nil {
 			return err
 		} else if full {
-			return errLimit{branchLimitMsg(p)}
+			return errLimit{branchLimitMsg(s.Lang, p)}
 		}
 		if copyMenu {
 			n, err := liveDishes(q, from)
@@ -219,7 +220,7 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 				return err
 			}
 			if !p.Fits(n) {
-				return errLimit{dishLimitMsg(p, n) + " Or untick “Menu” under Copy."}
+				return errLimit{dishLimitMsg(s.Lang, p, n) + i18n.T(s.Lang, "o_err_untick_menu")}
 			}
 		}
 		// The email verification setting is the platform admin's, per business: the new branch
@@ -278,9 +279,12 @@ func copyMenuTo(q database.Querier, from, to int64) error {
 	}
 	rows.Close()
 	for _, c := range catRows {
-		id, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_bn,name_en,sort_order)
-			SELECT ?,name_bn,name_en,sort_order FROM menu_categories WHERE id=?`, to, c.old)
+		id, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_en,sort_order)
+			SELECT ?,name_en,sort_order FROM menu_categories WHERE id=?`, to, c.old)
 		if err != nil {
+			return err
+		}
+		if err := exec(q, `INSERT INTO menu_category_texts(category_id,lang,name) SELECT ?,lang,name FROM menu_category_texts WHERE category_id=?`, id, c.old); err != nil {
 			return err
 		}
 		cats[c.old] = id
@@ -305,9 +309,12 @@ func copyMenuTo(q database.Querier, from, to int64) error {
 		if !ok {
 			return errors.New("dish in a category of another branch")
 		}
-		id, err := database.InsertID(q, `INSERT INTO menu_items(restaurant_id,category_id,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes,is_available,tags,featured)
-			SELECT ?,?,name_bn,name_en,desc_bn,desc_en,price,photo,prep_minutes,is_available,tags,featured FROM menu_items WHERE id=?`, to, cat, it.old)
+		id, err := database.InsertID(q, `INSERT INTO menu_items(restaurant_id,category_id,name_en,desc_en,price,photo,prep_minutes,is_available,tags,featured)
+			SELECT ?,?,name_en,desc_en,price,photo,prep_minutes,is_available,tags,featured FROM menu_items WHERE id=?`, to, cat, it.old)
 		if err != nil {
+			return err
+		}
+		if err := exec(q, `INSERT INTO menu_item_texts(item_id,lang,name,description) SELECT ?,lang,name,description FROM menu_item_texts WHERE item_id=?`, id, it.old); err != nil {
 			return err
 		}
 		items[i].new = id
@@ -367,11 +374,11 @@ func (a *App) branchUpdate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	name := clean(r.FormValue("branch_name"), 40)
 	code, ok := branchCode(r.FormValue("code"))
 	if !ok {
-		branchErr(w, r, "The code can have up to 6 letters and digits, for example GUL.")
+		branchErr(w, r, i18n.T(s.Lang, "o_err_code"))
 		return
 	}
 	if a.codeTaken(s.R.BusinessID, id, code) {
-		branchErr(w, r, "Another branch already uses the code "+code+".")
+		branchErr(w, r, fmt.Sprintf(i18n.T(s.Lang, "o_err_code_taken"), code))
 		return
 	}
 	res, err := a.db.Exec(`UPDATE restaurants SET branch_name=?,branch_code=?,address=?,phone=? WHERE id=? AND business_id=?`,
@@ -406,11 +413,11 @@ func (a *App) branchStatus(w http.ResponseWriter, r *http.Request, s *Staff) {
 		var open bool
 		a.db.QueryRow(`SELECT EXISTS(SELECT 1 FROM table_sessions WHERE restaurant_id=? AND status IN ('open','bill_requested'))`, id).Scan(&open)
 		if open {
-			branchErr(w, r, name+" still has open bills. Close them before archiving the branch.")
+			branchErr(w, r, fmt.Sprintf(i18n.T(s.Lang, "o_err_open_bills"), name))
 			return
 		}
 		if len(s.Branches) <= 1 {
-			branchErr(w, r, "This is your only branch in use, so it can't be archived.")
+			branchErr(w, r, i18n.T(s.Lang, "o_err_only_branch"))
 			return
 		}
 	}
@@ -423,15 +430,14 @@ func (a *App) branchStatus(w http.ResponseWriter, r *http.Request, s *Staff) {
 			if full, err := atBranchLimit(q, s.R.BusinessID, p); err != nil {
 				return err
 			} else if full {
-				return errLimit{branchLimitMsg(p)}
+				return errLimit{branchLimitMsg(s.Lang, p)}
 			}
 			n, err := liveDishes(q, id)
 			if err != nil {
 				return err
 			}
 			if !p.Fits(n) {
-				return errLimit{fmt.Sprintf("%s has %d dishes, and bringing it back would pass your %s plan's %d (you have %d in use). Ask Bosho to move you to Pro for unlimited dishes.",
-					name, n, p.Name, p.Dishes, p.Used)}
+				return errLimit{fmt.Sprintf(i18n.T(s.Lang, "o_err_bring_back"), name, n, p.Name, p.Dishes, p.Used)}
 			}
 		}
 		if err := exec(q, `UPDATE restaurants SET status=? WHERE id=?`, status, id); err != nil {

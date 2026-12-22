@@ -15,6 +15,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 	bmail "bosho/internal/mail"
 )
 
@@ -55,8 +56,9 @@ func validEmail(in string) string {
 	return in
 }
 
-// sendLink stores a new single-use token and emails its link. purpose is "verify" or "reset_password".
-func (a *App) sendLink(r *http.Request, staffID int64, name, email, purpose string) error {
+// sendLink stores a new single-use token and emails its link, in lang. purpose is "verify" or
+// "reset_password".
+func (a *App) sendLink(r *http.Request, lang string, staffID int64, name, email, purpose string) error {
 	tok := randToken(24)
 	ttl, path := verifyTTL, "/verify-email"
 	if purpose == "reset_password" {
@@ -73,7 +75,7 @@ func (a *App) sendLink(r *http.Request, staffID int64, name, email, purpose stri
 		return err
 	}
 	link := a.base(r) + path + "?token=" + tok
-	m := linkEmail(purpose, name, email, link)
+	m := linkEmail(lang, purpose, name, email, link)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := a.mail.Send(ctx, m); err != nil {
@@ -83,25 +85,24 @@ func (a *App) sendLink(r *http.Request, staffID int64, name, email, purpose stri
 	return nil
 }
 
-// linkEmail writes the verify or reset message, in HTML and plain text.
-func linkEmail(purpose, name, to, link string) bmail.Message {
-	subject, intro, button, after := "Confirm your email for Bosho",
-		"Please confirm this is your email address. Bosho uses it to send you a link if you ever forget your password.",
-		"Confirm email", "This link works once and expires in 24 hours. If you didn't sign up for Bosho, ignore this email."
+// linkEmail writes the verify or reset message in lang, in HTML and plain text. An Arabic message
+// reads right to left; the link itself always reads left to right.
+func linkEmail(lang, purpose, name, to, link string) bmail.Message {
+	k := "u_mail_verify_"
 	if purpose == "reset_password" {
-		subject, intro, button, after = "Set a new Bosho password",
-			"Someone asked to set a new password for your Bosho account. If it was you, use the button below.",
-			"Set a new password", "This link works once and expires in 1 hour. Using it logs you out on every device. If you didn't ask for this, ignore this email: your password stays the same."
+		k = "u_mail_reset_"
 	}
+	subject, intro, button, after := i18n.T(lang, k+"subj"), i18n.T(lang, k+"body"), i18n.T(lang, k+"btn"), i18n.T(lang, k+"end")
+	hello := fmt.Sprintf(i18n.T(lang, "u_mail_hello"), name)
 	h := html.EscapeString
-	body := fmt.Sprintf(`<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1d1d1f">
+	body := fmt.Sprintf(`<div dir="%s" lang="%s" style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1d1d1f">
 <p style="font-size:20px;font-weight:700;margin:0 0 16px">Bosho</p>
-<p>Hello %s,</p><p>%s</p>
+<p>%s</p><p>%s</p>
 <p style="margin:24px 0"><a href="%s" style="background:#1f6f4a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">%s</a></p>
 <p style="color:#666;font-size:14px">%s</p>
-<p style="color:#666;font-size:13px">If the button doesn't work, open this link:<br><a href="%s">%s</a></p></div>`,
-		h(name), h(intro), h(link), h(button), h(after), h(link), h(link))
-	text := fmt.Sprintf("Hello %s,\n\n%s\n\n%s: %s\n\n%s\n", name, intro, button, link, after)
+<p style="color:#666;font-size:13px">%s<br><a href="%s" dir="ltr">%s</a></p></div>`,
+		i18n.Dir(lang), h(i18n.Get(lang).Code), h(hello), h(intro), h(link), h(button), h(after), h(i18n.T(lang, "u_mail_fallback")), h(link), h(link))
+	text := fmt.Sprintf("%s\n\n%s\n\n%s: %s\n\n%s\n", hello, intro, button, link, after)
 	return bmail.Message{To: to, Subject: subject, HTML: body, Text: text}
 }
 
@@ -112,7 +113,7 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 	ip, _ := a.clientIP(r)
 	done := M{"Sent": true}
 	if who == "" {
-		a.render(w, r, "forgot", M{"Err": "Enter your phone number or email.", "Google": a.googleOn()})
+		a.render(w, r, "forgot", M{"Err": i18n.T(a.pageLang(r), "u_err_who"), "Google": a.googleOn()})
 		return
 	}
 	if !a.limits.hit("forgot:"+strings.ToLower(who), 3, time.Hour) || !a.limits.hit("forgotip:"+ip.String(), 20, time.Hour) {
@@ -131,7 +132,7 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 		// Staff passwords are set by the owner; an owner without an email asks the platform admin.
 		slog.Info("forgot password: no email link possible", "staff", id, "role", role)
 	default:
-		a.sendLink(r, id, name, email, "reset_password")
+		a.sendLink(r, a.pageLang(r), id, name, email, "reset_password")
 	}
 	a.render(w, r, "forgot", done)
 }
@@ -152,7 +153,7 @@ func (a *App) resetForm(w http.ResponseWriter, r *http.Request) {
 func (a *App) resetSave(w http.ResponseWriter, r *http.Request) {
 	tok, pass := r.FormValue("token"), r.FormValue("password")
 	if len(pass) < 8 {
-		a.render(w, r, "reset", M{"Token": tok, "Err": "The password needs at least 8 characters."})
+		a.render(w, r, "reset", M{"Token": tok, "Err": i18n.T(a.pageLang(r), "u_err_short")})
 		return
 	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
@@ -244,7 +245,7 @@ func (a *App) accountEmail(w http.ResponseWriter, r *http.Request, s *Staff) {
 	}
 	a.limits.hit("verifymail:"+fmt.Sprint(s.ID), 1, time.Minute)
 	a.limits.hit("verifymailday:"+fmt.Sprint(s.ID), 5, 24*time.Hour)
-	if a.sendLink(r, s.ID, s.Name, email, "verify") != nil {
+	if a.sendLink(r, s.Lang, s.ID, s.Name, email, "verify") != nil {
 		back(w, r, "/staff/account?err=send")
 		return
 	}
@@ -264,7 +265,7 @@ func (a *App) resendVerify(w http.ResponseWriter, r *http.Request, s *Staff) {
 	}
 	a.limits.hit("verifymail:"+id, 1, time.Minute)
 	a.limits.hit("verifymailday:"+id, 5, 24*time.Hour)
-	if a.sendLink(r, s.ID, s.Name, s.Email, "verify") != nil {
+	if a.sendLink(r, s.Lang, s.ID, s.Name, s.Email, "verify") != nil {
 		back(w, r, "/staff/account?err=send")
 		return
 	}

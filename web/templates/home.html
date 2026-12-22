@@ -63,7 +63,7 @@
 <header class="hdr" data-hdr>
   <div class="wrap hdr-in">
     <a class="brand" href="{{homepath $L}}"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
-    <nav class="hdr-nav" aria-label="Main">
+    <nav class="hdr-nav" aria-label="{{$h.ui_nav_main}}">
       <a href="{{$p}}#how">{{$h.nav_how}}</a>
       <a href="{{$p}}#features">{{$h.nav_features}}</a>
       <a href="{{$p}}#plans">{{$h.nav_plans}}</a>
@@ -80,7 +80,7 @@
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
-  <nav class="mnav-links" aria-label="Menu">
+  <nav class="mnav-links" aria-label="{{$h.ui_nav_menu}}">
     <a href="{{$p}}#how">{{$h.nav_how}}</a>
     <a href="{{$p}}#features">{{$h.nav_features}}</a>
     <a href="{{$p}}#plans">{{$h.nav_plans}}</a>
@@ -523,7 +523,7 @@
           <a href="mailto:{{$c.Email}}" aria-label="{{$h.c_mail}}" title="{{$c.Email}}">{{template "ci_mail"}}</a>
         </span>
       </div>
-      <nav class="ft-cols" aria-label="Footer">
+      <nav class="ft-cols" aria-label="{{$h.ui_nav_footer}}">
         <div><h3>{{$h.foot_product}}</h3><a href="{{$p}}#how">{{$h.nav_how}}</a><a href="{{$p}}#features">{{$h.nav_features}}</a><a href="{{$p}}#plans">{{$h.nav_plans}}</a><a href="{{$p}}#faq">{{$h.nav_faq}}</a></div>
         <div><h3>{{$h.foot_company}}</h3><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a><a href="{{$p}}#refer">{{$h.nav_refer}}</a><a href="{{$p}}#contact">{{$h.nav_contact}}</a><a href="{{$c.Facebook}}" rel="noopener" target="_blank">Facebook</a></div>
         <div><h3>{{$h.foot_account}}</h3><a href="/login">{{$h.nav_login}}</a><a href="/signup">{{$h.foot_signup}}</a>{{range .LangLinks}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}">{{.Name}}</a>{{end}}</div>

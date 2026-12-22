@@ -10,6 +10,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 )
 
 // staffRow is one person on the Staff page. Password is the staff password the owner set, so the
@@ -39,16 +40,16 @@ func (a *App) ownerStaff(w http.ResponseWriter, r *http.Request, s *Staff) {
 func (a *App) staffCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 	name, phone, pass, role := clean(r.FormValue("name"), 40), clean(r.FormValue("phone"), 20), r.FormValue("password"), r.FormValue("role")
 	if !s.CanManage(role) {
-		back(w, r, "/owner/staff?err=Choose+one+of+the+roles+in+the+list.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_role")))
 		return
 	}
 	if name == "" || len(phone) < 6 || len(pass) < 8 {
-		back(w, r, "/owner/staff?err=Fill+in+every+field.+Password+needs+8+characters.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_fill")))
 		return
 	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
 	if _, err := a.db.Exec(`INSERT INTO staff_users(restaurant_id,name,phone,password_hash,password_enc,role) VALUES(?,?,?,?,?,?)`, s.R.ID, name, phone, string(hash), a.sealPassword(pass), role); err != nil {
-		back(w, r, "/owner/staff?err=That+phone+number+already+has+an+account.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_phone_taken")))
 		return
 	}
 	a.audit(s.R.ID, s.Name, "staff added", fmt.Sprintf("%s (%s, %s)", name, phone, role))
@@ -78,7 +79,7 @@ func (a *App) staffDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 	id, pass := pathID(r, "id"), r.FormValue("password")
 	if len(pass) < 8 {
-		back(w, r, "/owner/staff?err=The+new+password+needs+8+characters.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_pw8")))
 		return
 	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
@@ -91,7 +92,7 @@ func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 	// The owner sets their own password here too; nobody sets another owner's, and a manager
 	// sets only kitchen, waiter and cashier passwords.
 	if !s.CanManage(role) && !(id == s.ID && role == "owner") {
-		back(w, r, "/owner/staff?err=The+password+could+not+be+changed.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_pw_change")))
 		return
 	}
 	err := a.inTx(func(q database.Querier) error {
@@ -108,7 +109,7 @@ func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return exec(q, `DELETE FROM staff_sessions WHERE staff_id=?`, id)
 	})
 	if err != nil {
-		back(w, r, "/owner/staff?err=The+password+could+not+be+changed.")
+		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_pw_change")))
 		return
 	}
 	a.audit(s.R.ID, s.Name, "password reset", name)

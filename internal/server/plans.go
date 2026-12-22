@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"bosho/internal/database"
+	"bosho/internal/i18n"
 )
 
 // Plans. A business has one of three plans, set by the platform admin at /admin (there is no
@@ -131,13 +132,12 @@ func (a *App) plan(bid int64) BizPlan {
 }
 
 // dishLimitMsg is what an owner sees when a change would go past the dish limit.
-func dishLimitMsg(p BizPlan, adding int) string {
+// It is in the owner's language lang.
+func dishLimitMsg(lang string, p BizPlan, adding int) string {
 	if adding <= 1 {
-		return fmt.Sprintf("Your %s plan allows %d dishes and you have %d. Delete dishes you no longer sell, or ask Bosho to move you to Pro for unlimited dishes.",
-			p.Name, p.Dishes, p.Used)
+		return fmt.Sprintf(i18n.T(lang, "o_err_dishes_one"), p.Name, p.Dishes, p.Used)
 	}
-	return fmt.Sprintf("That adds %d dishes, but your %s plan allows %d and you have %d. Ask Bosho to move you to Pro for unlimited dishes.",
-		adding, p.Name, p.Dishes, p.Used)
+	return fmt.Sprintf(i18n.T(lang, "o_err_dishes_many"), adding, p.Name, p.Dishes, p.Used)
 }
 
 // planDay formats the last paid day of a plan (until is the start of the day after it).

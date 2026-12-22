@@ -3,6 +3,7 @@ package server
 import (
 	"bosho/internal/i18n"
 	"encoding/json"
+	"html/template"
 	"io"
 	"net/http"
 	"regexp"
@@ -132,5 +133,42 @@ func TestFacebookAppIDTag(t *testing.T) {
 	a.cfg.FacebookAppID = "123456789012345"
 	if !strings.Contains(newTClient(t, srv).get("/"), `<meta property="fb:app_id" content="123456789012345">`) {
 		t.Error("fb:app_id missing with FACEBOOK_APP_ID set")
+	}
+}
+
+// The Hindi and Arabic home pages are in their own language: their own h1, title and questions,
+// right to left for Arabic, and none of the English sentences left over.
+func TestHomeInHindiAndArabic(t *testing.T) {
+	_, srv := testApp(t)
+	c := newTClient(t, srv)
+	for _, lang := range []string{"hi", "ar"} {
+		h := homeT(lang)
+		if len([]rune(string(h["title"]))) > 65 || len([]rune(string(h["description"]))) > 165 {
+			t.Errorf("%s: title or description too long for search results", lang)
+		}
+		body := c.get(homePath(lang))
+		for _, want := range []string{`<html lang="` + lang + `" dir="` + i18n.Dir(lang) + `">`, string(h["h1"]),
+			"<title>" + string(h["title"]), template.HTMLEscapeString(homeFAQIn(lang)[0].Q)} {
+			if !strings.Contains(body, want) {
+				t.Errorf("/%s lacks %q", lang, want)
+			}
+		}
+		for k, en := range homeText["en"] {
+			s := string(en)
+			if strings.HasPrefix(k, "d_") || !strings.Contains(s, " ") || len(s) < 12 || s == string(h[k]) {
+				continue // dish names (English under the local name), single words, brand names
+			}
+			if strings.Contains(body, s) {
+				t.Errorf("/%s still shows the English %s: %q", lang, k, s)
+			}
+		}
+		for _, f := range homeFAQ["en"] {
+			if strings.Contains(body, template.HTMLEscapeString(f.Q)) {
+				t.Errorf("/%s still shows the English question %q", lang, f.Q)
+			}
+		}
+	}
+	if body := c.get("/ar"); !strings.Contains(body, "الضيوف يطلبون من الطاولة") {
+		t.Error("/ar lacks the Arabic h1")
 	}
 }
