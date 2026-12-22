@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `15519fb` (2026-12-22).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `4b3d5c6` (2026-12-22).
 
 ---
 
@@ -100,7 +100,8 @@ Each role sees only the screens it may use, and the server checks the role on ev
 
 - **Counter**: every open bill as a card. Bills where guests asked to pay come first, with a sound alert.
 - **Bill detail**: every order and item, subtotal, discount, service charge, VAT and total.
-- **Take payment**: mark paid by cash, bKash, Nagad or card. The method is recorded; no money moves through Bosho. Tapping twice records only one payment.
+- **Take payment**: mark paid by cash, bKash, Nagad or card. The method is recorded; no money moves through Bosho. Tapping twice records only one payment. The amount recorded is the total shown on the button: if the bill changed since the page was opened (a new order, a removed item, a discount), nothing is recorded and the page shows the new total to check first.
+- **A paid bill is final**: once a bill is paid or closed, the kitchen can't reject its orders, and nobody can remove its items or approve a guest's change.
 - **Print bill**: for a receipt printer or A4. Before payment it prints the table's bill; after payment, the receipt with the BIN and invoice number.
 - Each paid bill gets the branch's next invoice number (1, 2, 3 …), printed with the branch's code when it has one ("GUL-0042").
 - Discounts are given by the owner or a manager, not the cashier.
@@ -200,8 +201,8 @@ Each branch has its own settings.
 - **The look of the account pages**: login, sign-up, forgot password and new password share one design. On a computer a red Bosho panel with a drawing (a QR stand on a table and a phone with an order sent), "Guests order from the table. Your staff focus on the food." and three short points sits beside the form; on a phone only the form shows, under the logo. Password boxes have a **Show** button.
 - **Language**: login, sign-up, the password pages and the platform admin panel are in English, with a small language menu when the visitor's country has its own language (Bangla, Hindi or Arabic). The confirmation and password emails go out in the language the page was in.
 - Staff log in with phone number and password. Five wrong passwords lock that number for 15 minutes.
-- **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email, they are logged in. Otherwise they land on "Finish setting up" with their name and email filled in from Google, and add only the restaurant name and phone; no password is asked for. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
-- **My account**: log out on all devices. The owner also sets their own name (shown to staff and in the activity log) and changes their own password and email there.
+- **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email and that email is confirmed, they are logged in; if it isn't confirmed yet, they are asked to log in with their phone and confirm it on My account first. Otherwise they land on "Finish setting up" with their name and email filled in from Google, and add only the restaurant name and phone; no password is asked for. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
+- **My account**: log out on all devices. The owner also sets their own name (shown to staff and in the activity log) and changes their own password (the current one is asked) and email there. The owner's own password is changed only here, not on the Staff page.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.

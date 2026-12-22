@@ -24,6 +24,30 @@ var ErrNotImage = errors.New("file is not a JPEG, PNG or WebP image")
 
 var extensions = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
+// MaxPixels is the largest picture (width × height) Bosho decodes, and MaxSide its longest side.
+// A small file can claim a huge picture (a "decompression bomb"): decoding 16000×16000 needs about
+// 1 GB of memory. The header is read first (image.DecodeConfig, a few bytes) and such files are
+// refused before anything is decoded. 40 megapixels covers any phone camera.
+const (
+	MaxPixels = 40_000_000
+	MaxSide   = 12_000
+)
+
+// ErrTooLarge is returned for a picture over MaxPixels or MaxSide.
+var ErrTooLarge = errors.New("picture is too large")
+
+// CheckPixels reads only the image header and refuses pictures too large to decode safely.
+func CheckPixels(data []byte) error {
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return ErrNotImage
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > MaxSide || cfg.Height > MaxSide || cfg.Width*cfg.Height > MaxPixels {
+		return ErrTooLarge
+	}
+	return nil
+}
+
 type Photos struct {
 	client *minio.Client
 	bucket string
@@ -82,6 +106,10 @@ func (p *Photos) Save(ctx context.Context, r io.Reader) (string, error) {
 	if !ok {
 		return "", ErrNotImage
 	}
+	// Stored as uploaded, but read again later (logos become QR badges and tab icons).
+	if err := CheckPixels(data); err != nil {
+		return "", err
+	}
 	random := make([]byte, 12)
 	if _, err := rand.Read(random); err != nil {
 		return "", err
@@ -103,6 +131,9 @@ func (p *Photos) SaveDish(ctx context.Context, r io.Reader) (string, error) {
 	}
 	if _, ok := extensions[http.DetectContentType(data)]; !ok {
 		return "", ErrNotImage
+	}
+	if err := CheckPixels(data); err != nil {
+		return "", err
 	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {

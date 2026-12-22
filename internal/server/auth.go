@@ -189,8 +189,16 @@ func pageOf(full string) string {
 // safeNext accepts only a path on this site, so ?next= cannot send someone to another website
 // after logging in ("//evil.com" and "/\\evil.com" are other sites to a browser).
 func safeNext(next string) string {
-	if !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.HasPrefix(next, "/\\") ||
-		strings.ContainsAny(next, "\r\n") || next == "/" || strings.HasPrefix(next, "/login") ||
+	// Browsers drop tabs and newlines in a Location and read "\" as "/", so "/\t/evil.com" or
+	// "/\\evil.com" would leave the site: any control character or backslash is refused, and the
+	// rest must parse as a path on this site (no scheme, no host).
+	if strings.ContainsFunc(next, func(c rune) bool { return c < 0x20 || c == 0x7f || c == '\\' }) {
+		return ""
+	}
+	if u, err := url.Parse(next); err != nil || u.Scheme != "" || u.Host != "" || u.User != nil {
+		return ""
+	}
+	if !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || next == "/" || strings.HasPrefix(next, "/login") ||
 		strings.HasPrefix(next, "/signup") || strings.HasPrefix(next, "/logout") {
 		return ""
 	}

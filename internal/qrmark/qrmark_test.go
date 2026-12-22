@@ -65,3 +65,17 @@ func TestRoundIcon(t *testing.T) {
 		t.Error("middle is not the logo")
 	}
 }
+
+// A logo whose header claims a huge picture is refused before it is decoded.
+func TestDecodeLogoRefusesHugePictures(t *testing.T) {
+	var b bytes.Buffer
+	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 13000, 1)))
+	if _, err := DecodeLogo(b.Bytes()); err == nil {
+		t.Fatal("a 13000 px wide logo was decoded")
+	}
+	b.Reset()
+	png.Encode(&b, solid(color.RGBA{200, 30, 30, 255}, 64, 64))
+	if _, err := DecodeLogo(b.Bytes()); err != nil {
+		t.Fatalf("a 64×64 logo refused: %v", err)
+	}
+}

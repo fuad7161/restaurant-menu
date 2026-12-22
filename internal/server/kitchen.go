@@ -97,6 +97,14 @@ const undoWindow = 60
 
 // staffReason is the text typed into a reason dialog: the form field "reason", or the HX-Prompt
 // header that htmx's own prompt sends.
+// voidReason is the reason staff typed for removing an item from a bill.
+func voidReason(r *http.Request) string {
+	if v := staffReason(r); v != "" {
+		return v
+	}
+	return "no reason given"
+}
+
 func staffReason(r *http.Request) string {
 	if v := clean(r.FormValue("reason"), 120); v != "" {
 		return v
@@ -143,9 +151,21 @@ func (a *App) orderAct(w http.ResponseWriter, r *http.Request, s *Staff) {
 		if reason == "" {
 			reason = "The kitchen could not take this order."
 		}
-		var res sql.Result
-		res, err = a.db.Exec(`UPDATE orders SET status='rejected', reject_reason=? WHERE id=? AND restaurant_id=? AND status IN ('placed','cooking')`, reason, id, rid)
-		if rows(res, err) == 1 {
+		var n int64
+		billDone := false
+		err = a.inTx(func(q database.Querier) error {
+			if !lockOpenBill(q, id) {
+				billDone = true // paid or closed: the money is settled, the order stays on it
+				return nil
+			}
+			res, err := q.Exec(`UPDATE orders SET status='rejected', reject_reason=? WHERE id=? AND restaurant_id=? AND status IN ('placed','cooking')`, reason, id, rid)
+			n = rows(res, err)
+			return err
+		})
+		if billDone {
+			toast = i18n.T(s.Lang, "s_bill_done")
+		}
+		if n == 1 {
 			a.audit(rid, s.Name, "order rejected", fmt.Sprintf("table %s, order #%d: %s", a.orderTable(id), id, reason))
 		}
 	case "ready":
@@ -241,43 +261,76 @@ func (a *App) itemAct(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return
 	}
 	act := r.PathValue("act")
-	switch {
-	case act == "approve" && status == "cancel_requested" && req > 0:
-		err = exec(a.db, `UPDATE order_items SET quantity=?, status='active', last_change='approved' WHERE id=? AND status='cancel_requested'`, req, id)
-	case act == "approve" && status == "cancel_requested":
-		err = a.inTx(func(q database.Querier) error {
-			if err := exec(q, `UPDATE order_items SET status='cancelled', last_change='approved', cancelled_by=?, cancel_reason='guest request' WHERE id=? AND status='cancel_requested'`, s.Name, id); err != nil {
-				return err
+	// Approving a change or removing an item changes the bill: once it is paid or closed, that is
+	// refused. The group's row lock (also taken by sessionPaid) keeps the two from crossing.
+	if act != "decline" {
+		reason := voidReason(r)
+		var open bool
+		e := a.inTx(func(q database.Querier) error {
+			open = lockOpenBill(q, oid)
+			if !open {
+				return nil
 			}
-			return closeEmptyOrder(q, oid)
+			return a.itemChange(q, s, act, status, reason, id, oid, req)
 		})
-	case act == "decline" && status == "cancel_requested":
-		err = exec(a.db, `UPDATE order_items SET status='active', last_change='declined' WHERE id=? AND status='cancel_requested'`, id)
-	case act == "void" && status != "cancelled":
-		reason := staffReason(r)
-		if reason == "" {
-			reason = "no reason given"
+		if e != nil {
+			serverError(w, e)
+			return
 		}
-		// Every removal from a bill records who did it and why.
-		err = a.inTx(func(q database.Querier) error {
-			if err := exec(q, `UPDATE order_items SET status='cancelled', cancelled_by=?, cancel_reason=? WHERE id=? AND status!='cancelled'`, s.Name, reason, id); err != nil {
-				return err
-			}
-			return closeEmptyOrder(q, oid)
-		})
-		if err != nil {
+		if !open && act == "void" { // from the bill page: reload it, and it shows the bill is paid
+			w.Header().Set("HX-Refresh", "true")
+			return
+		}
+		if !open {
+			a.render(w, r, "k_board", a.boardData(s))
+			a.renderToast(w, s.Lang, i18n.T(s.Lang, "s_bill_done"), "", "#board")
+			return
+		}
+		if act == "void" && status != "cancelled" {
+			a.audit(s.R.ID, s.Name, "item removed from bill", fmt.Sprintf("table %s: %d × %s (%s): %s", a.orderTable(oid), qty, name, money.Format(int64(qty)*unit), reason))
+			w.Header().Set("HX-Refresh", "true")
+			return
+		}
+		a.render(w, r, "k_board", a.boardData(s))
+		return
+	}
+	if status == "cancel_requested" {
+		if err := exec(a.db, `UPDATE order_items SET status='active', last_change='declined' WHERE id=? AND status='cancel_requested'`, id); err != nil {
 			serverError(w, err)
 			return
 		}
-		a.audit(s.R.ID, s.Name, "item removed from bill", fmt.Sprintf("table %s: %d × %s (%s): %s", a.orderTable(oid), qty, name, money.Format(int64(qty)*unit), reason))
-		w.Header().Set("HX-Refresh", "true")
-		return
-	}
-	if err != nil {
-		serverError(w, err)
-		return
 	}
 	a.render(w, r, "k_board", a.boardData(s))
+}
+
+// itemChange approves a guest's change request or voids a line, inside the transaction that holds
+// the group's row lock (see itemAct).
+func (a *App) itemChange(q database.Querier, s *Staff, act, status, reason string, id, oid int64, req int) error {
+	switch {
+	case act == "approve" && status == "cancel_requested" && req > 0:
+		return exec(q, `UPDATE order_items SET quantity=?, status='active', last_change='approved' WHERE id=? AND status='cancel_requested'`, req, id)
+	case act == "approve" && status == "cancel_requested":
+		if err := exec(q, `UPDATE order_items SET status='cancelled', last_change='approved', cancelled_by=?, cancel_reason='guest request' WHERE id=? AND status='cancel_requested'`, s.Name, id); err != nil {
+			return err
+		}
+		return closeEmptyOrder(q, oid)
+	case act == "void" && status != "cancelled":
+		// Every removal from a bill records who did it and why.
+		if err := exec(q, `UPDATE order_items SET status='cancelled', cancelled_by=?, cancel_reason=? WHERE id=? AND status!='cancelled'`, s.Name, reason, id); err != nil {
+			return err
+		}
+		return closeEmptyOrder(q, oid)
+	}
+	return nil
+}
+
+// lockOpenBill locks the group (table_sessions row) an order belongs to, and says whether its bill
+// is still open. Everything that changes what a bill adds up to takes this lock first, as paying
+// does, so an order can't be rejected or an item voided between adding up a bill and charging it.
+func lockOpenBill(q database.Querier, orderID int64) bool {
+	var sid int64
+	return q.QueryRow(`SELECT ts.id FROM table_sessions ts JOIN orders o ON o.session_id=ts.id
+		WHERE o.id=? AND ts.status IN ('open','bill_requested') FOR UPDATE OF ts`, orderID).Scan(&sid) == nil
 }
 
 func (a *App) callDone(w http.ResponseWriter, r *http.Request, s *Staff) {

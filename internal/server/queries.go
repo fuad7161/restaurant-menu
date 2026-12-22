@@ -168,9 +168,13 @@ func (a *App) estimateAll(rid int64, orderIDs []int64) map[int64]int {
 	return out
 }
 
-func (a *App) bill(sid int64, r Restaurant) Bill {
+func (a *App) bill(sid int64, r Restaurant) Bill { return billIn(a.db, sid, r) }
+
+// billIn is bill read through q: inside a transaction that holds the group's row lock it is the
+// exact amount being charged (see sessionPaid).
+func billIn(q database.Querier, sid int64, r Restaurant) Bill {
 	var b Bill
-	b.Lines = database.List(a.db, `SELECT i.menu_item_id,i.names,i.name_en,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
+	b.Lines = database.List(q, `SELECT i.menu_item_id,i.names,i.name_en,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
 		FROM order_items i JOIN orders o ON o.id=i.order_id
 		WHERE o.session_id=? AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
 		GROUP BY i.menu_item_id,i.names,i.name_en,i.unit_price ORDER BY MIN(i.id)`,
@@ -181,7 +185,7 @@ func (a *App) bill(sid int64, r Restaurant) Bill {
 		b.Subtotal += l.Amount
 	}
 	var amount int64
-	a.db.QueryRow(`SELECT discount_percent,discount_amount,discount_reason,discount_by,invoice_no FROM table_sessions WHERE id=?`, sid).
+	q.QueryRow(`SELECT discount_percent,discount_amount,discount_reason,discount_by,invoice_no FROM table_sessions WHERE id=?`, sid).
 		Scan(&b.DiscountPercent, &amount, &b.DiscountReason, &b.DiscountBy, &b.InvoiceNo)
 	b.Discount, b.Service, b.VAT, b.Total = billTotals(b.Subtotal, b.DiscountPercent, amount, r)
 	return b

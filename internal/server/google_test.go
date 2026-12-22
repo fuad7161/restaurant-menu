@@ -105,15 +105,20 @@ func TestGoogleLogin(t *testing.T) {
 	if b := owner.get(googleCallback + "?code=good-code&state=wrong"); !strings.Contains(b, "took too long") {
 		t.Fatal("wrong state accepted")
 	}
+	// An account email nobody confirmed does not let Google in: someone else may have typed it.
+	a.db.Exec(`UPDATE staff_users SET email_verified_at=0 WHERE phone='01700000000'`)
 	state := start(owner, "login", "/owner/tables")
+	if b := owner.get(googleCallback + "?code=good-code&state=" + state); !strings.Contains(b, "isn&#39;t confirmed yet") {
+		t.Fatal("no message for an unconfirmed email:\n" + b)
+	}
+	if a.currentStaffByJar(owner) != "" {
+		t.Fatal("Google logged into an account whose email nobody confirmed")
+	}
+	a.db.Exec(`UPDATE staff_users SET email_verified_at=? WHERE phone='01700000000'`, now())
+	state = start(owner, "login", "/owner/tables")
 	owner.get(googleCallback + "?code=good-code&state=" + state)
 	if a.currentStaffByJar(owner) != "01700000000" {
 		t.Fatal("owner not logged in after Google")
-	}
-	var verified int64
-	a.db.QueryRow(`SELECT email_verified_at FROM staff_users WHERE phone='01700000000'`).Scan(&verified)
-	if verified == 0 {
-		t.Error("email not marked confirmed")
 	}
 
 	// A cancelled sign-in shows its message on the page it started from.

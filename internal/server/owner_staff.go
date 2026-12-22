@@ -75,23 +75,25 @@ func (a *App) staffDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 // staffPassword lets the owner set a new password for a staff member who forgot theirs. It also
 // logs that person out everywhere, so an old password left on a shared phone stops working.
 // Another owner's password can't be set here (that would let one owner take over the other's
-// account); the owner's own password can.
+// account), and neither can the owner's own: that is changed on My account, which asks for the
+// current password, so someone left alone with a logged-in phone can't lock the owner out.
 func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 	id, pass := pathID(r, "id"), r.FormValue("password")
+	if id == s.ID {
+		back(w, r, "/staff/account")
+		return
+	}
 	if len(pass) < 8 {
 		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_pw8")))
 		return
 	}
 	hash, _ := bcrypt.GenerateFromPassword([]byte(pass), bcrypt.DefaultCost)
 	sealed := a.sealPassword(pass)
-	if id == s.ID {
-		sealed = "" // the owner's own password is never kept in a readable form
-	}
 	var name, role string
 	a.db.QueryRow(`SELECT name,role FROM staff_users WHERE id=? AND restaurant_id=?`, id, s.R.ID).Scan(&name, &role)
 	// The owner sets their own password here too; nobody sets another owner's, and a manager
 	// sets only kitchen, waiter and cashier passwords.
-	if !s.CanManage(role) && !(id == s.ID && role == "owner") {
+	if !s.CanManage(role) {
 		back(w, r, "/owner/staff?err="+urlQuery(i18n.T(s.Lang, "o_err_pw_change")))
 		return
 	}
@@ -102,9 +104,6 @@ func (a *App) staffPassword(w http.ResponseWriter, r *http.Request, s *Staff) {
 				err = fmt.Errorf("staff %d not found", id)
 			}
 			return err
-		}
-		if id == s.ID { // the owner's own password: keep this browser logged in
-			return nil
 		}
 		return exec(q, `DELETE FROM staff_sessions WHERE staff_id=?`, id)
 	})

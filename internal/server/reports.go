@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"bosho/internal/database"
@@ -285,12 +286,23 @@ func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
 			case nil:
 				rec[i] = ""
 			default:
-				rec[i] = fmt.Sprint(x)
+				rec[i] = csvText(fmt.Sprint(x))
 			}
 		}
 		cw.Write(rec)
 	}
 	cw.Flush()
+}
+
+// csvText makes text typed by guests or staff (names, notes, reviews) safe to open in Excel or
+// Google Sheets: a cell starting with = + - @, a tab or a carriage return would run as a formula
+// there (=HYPERLINK(...) can send the sheet's data away), so it gets a leading apostrophe, which
+// spreadsheets show as plain text.
+func csvText(v string) string {
+	if v != "" && strings.ContainsRune("=+-@\t\r", rune(v[0])) {
+		return "'" + v
+	}
+	return v
 }
 
 // invoiceSQL prints the invoice number of bill s (table_sessions) of branch rb (restaurants) the

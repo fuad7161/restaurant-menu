@@ -89,13 +89,31 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 		method = "cash"
 	}
 	if b.Status == "open" || b.Status == "bill_requested" {
-		bl := a.bill(b.ID, s.R)
-		total := bl.Total
-		paid := false
+		// The total the cashier saw on the button. If the bill changed since (a new order, a void, a
+		// discount), nothing is charged and the page shows the new total.
+		shown, hasShown := int64(0), r.FormValue("total") != ""
+		if hasShown {
+			shown, _ = strconv.ParseInt(r.FormValue("total"), 10, 64)
+		}
+		var bl Bill
+		var total int64
+		paid, changed := false, false
 		var invoice int64
 		// One transaction: the group is paid and the payment recorded together, or neither.
-		// The status check in the UPDATE makes a second tap (or a second cashier) do nothing.
+		// The group's row is locked first, so no order, void or discount can land between adding
+		// up the bill and recording the payment (placing an order takes the same lock). The status
+		// check makes a second tap (or a second cashier) do nothing.
 		err := a.inTx(func(q database.Querier) error {
+			var locked int64
+			if q.QueryRow(`SELECT id FROM table_sessions WHERE id=? AND status IN ('open','bill_requested') FOR UPDATE`, b.ID).Scan(&locked) != nil {
+				return nil // paid or closed meanwhile
+			}
+			bl = billIn(q, b.ID, s.R)
+			total = bl.Total
+			if hasShown && shown != total {
+				changed = true
+				return nil
+			}
 			res, err := q.Exec(`UPDATE table_sessions SET status='paid', closed_at=? WHERE id=? AND status IN ('open','bill_requested')`, now(), b.ID)
 			if rows(res, err) != 1 {
 				return err
@@ -120,6 +138,10 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 		})
 		if err != nil {
 			serverError(w, err)
+			return
+		}
+		if changed {
+			http.Redirect(w, r, fmt.Sprintf("/staff/sessions/%d?err=changed", b.ID), http.StatusSeeOther)
 			return
 		}
 		if paid {

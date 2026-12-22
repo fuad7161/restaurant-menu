@@ -8,6 +8,7 @@ package qrmark
 import (
 	"bytes"
 	_ "embed"
+	"errors"
 	"image"
 	"image/color"
 	"image/draw"
@@ -34,8 +35,23 @@ var markFont, _ = opentype.Parse(tiroBangla)
 // badgeShare is the badge diameter as a share of the symbol width (quiet zone excluded).
 const badgeShare = 0.28
 
-// DecodeLogo reads an uploaded JPEG, PNG or WebP logo.
+// maxLogoPixels bounds the logos DecodeLogo will decode (the same 40 megapixels and 12000 px
+// side as uploads, see storage.CheckPixels): logos stored before that check could be anything.
+const (
+	maxLogoPixels = 40_000_000
+	maxLogoSide   = 12_000
+)
+
+// DecodeLogo reads an uploaded JPEG, PNG or WebP logo. Its header is read first, and a picture
+// too large to decode safely is refused before any memory is spent on it.
 func DecodeLogo(data []byte) (image.Image, error) {
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxLogoSide || cfg.Height > maxLogoSide || cfg.Width*cfg.Height > maxLogoPixels {
+		return nil, errors.New("logo is too large")
+	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 	return img, err
 }

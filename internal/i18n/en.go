@@ -231,6 +231,8 @@ var enTexts = map[string]string{
 	"s_remove":             "Remove",
 	"s_remove_ask":         "Why is this item removed from the bill?",
 	"s_take_payment":       "Take payment",
+	"s_bill_changed":       "The bill changed since you opened this page (a new order, a removed item or a discount). Check the new total below, then take the payment again.",
+	"s_bill_done":          "This bill is already paid or closed, so it can no longer change.",
 	"s_mark_paid":          "Mark %s as paid",
 	"s_close_unpaid":       "Close without payment",
 	"s_close_ask":          "Close this group without payment? Unserved orders are cancelled.",

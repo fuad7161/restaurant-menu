@@ -518,7 +518,7 @@ func (a *App) leadExport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	cw := csv.NewWriter(w)
 	cw.Write([]string{"email", "restaurant", "phone", "area", "status", "sent_on", "followed_on", "note"})
 	for _, l := range leads {
-		cw.Write([]string{l.Email, l.Restaurant, showPhone(l.Phone), l.Area, l.Status, day(l.SentAt), day(l.FollowedAt), l.Note})
+		cw.Write([]string{l.Email, csvText(l.Restaurant), showPhone(l.Phone), csvText(l.Area), l.Status, day(l.SentAt), day(l.FollowedAt), csvText(l.Note)})
 	}
 	cw.Flush()
 }

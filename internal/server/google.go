@@ -100,10 +100,10 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 		fail("u_err_google_fail")
 		return
 	}
-	var id int64
+	var id, verified int64
 	var role, status string
-	err = a.db.QueryRow(`SELECT u.id,u.role,r.status FROM staff_users u JOIN restaurants r ON r.id=u.restaurant_id
-		WHERE lower(u.email)=lower(?) ORDER BY u.id LIMIT 1`, g.Email).Scan(&id, &role, &status)
+	err = a.db.QueryRow(`SELECT u.id,u.role,r.status,u.email_verified_at FROM staff_users u JOIN restaurants r ON r.id=u.restaurant_id
+		WHERE lower(u.email)=lower(?) ORDER BY u.id LIMIT 1`, g.Email).Scan(&id, &role, &status, &verified)
 	if err != nil {
 		// No account yet: finish signing up, with what Google told us filled in.
 		a.setGoogleSignup(w, r, googleSignup{Email: g.Email, Name: g.Name, Exp: time.Now().Add(30 * time.Minute).Unix()})
@@ -114,9 +114,15 @@ func (a *App) googleCallback(w http.ResponseWriter, r *http.Request) {
 		fail("u_err_archived")
 		return
 	}
+	// An account whose email nobody has confirmed is not opened by Google: anyone can type any
+	// email at sign-up, so whoever did so first would share the account with the real owner of the
+	// address (and still know its password). The owner logs in with their phone and confirms the
+	// email on My account; from then on Google works.
+	if verified == 0 {
+		fail("u_err_google_unconfirmed")
+		return
+	}
 	clearGoogleSignup(w, r)
-	// Google has confirmed this email belongs to them.
-	a.db.Exec(`UPDATE staff_users SET email_verified_at=? WHERE id=? AND email_verified_at=0`, now(), id)
 	a.startStaffSession(w, r, id)
 	if next == "" {
 		next = staffHome(role)

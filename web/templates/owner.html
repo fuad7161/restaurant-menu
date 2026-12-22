@@ -351,11 +351,11 @@
     <div class="who"><b>{{.Name}}{{if eq .ID $.Staff.ID}} <span class="badge">{{t $L "o_you"}}</span>{{end}}</b><span class="ltr">{{.Phone}}</span></div>
     <span class="rolebadge role-{{.Role}}">{{t $L (print "role_" .Role)}}</span>
     <div class="pacts">{{if and (ne .ID $.Staff.ID) .CanManage}}<form method="post" action="/owner/staff/{{.ID}}/delete" data-confirm="{{tf $L "o_remove_staff_confirm" .Name}}"><button class="btn sm ghost">{{t $L "o_remove"}}</button></form>{{end}}</div>
-    <div class="pmore">{{if .Password}}<details class="pwshow"><summary>{{t $L "o_show_password"}}</summary><code>{{.Password}}</code></details>{{else if .CanManage}}<span class="muted small1">{{t $L "o_pw_not_saved"}}</span>{{end}}{{if or (and (eq .ID $.Staff.ID) (eq .Role "owner")) .CanManage}}<details><summary>{{t $L "o_reset_password"}}</summary>
+    <div class="pmore">{{if .Password}}<details class="pwshow"><summary>{{t $L "o_show_password"}}</summary><code>{{.Password}}</code></details>{{else if .CanManage}}<span class="muted small1">{{t $L "o_pw_not_saved"}}</span>{{end}}{{if eq .ID $.Staff.ID}}<a class="small1" href="/staff/account">{{t $L "o_own_pw_account"}}</a>{{else if .CanManage}}<details><summary>{{t $L "o_reset_password"}}</summary>
         <form method="post" action="/owner/staff/{{.ID}}/password" class="inline">
           <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-label="{{tf $L "o_new_pw_for" .Name}}" placeholder="{{t $L "o_new_pw_ph"}}">
           <button class="btn sm">{{t $L "o_set"}}</button></form>
-        <span class="hint">{{if eq .ID $.Staff.ID}}{{t $L "o_your_devices_stay"}}{{else}}{{tf $L "o_logged_out_everywhere" .Name}}{{end}}</span></details>{{end}}{{if and $.Staff.MultiBranch (ne .Role "owner")}}<details><summary>{{t $L "o_move_branch"}}</summary>
+        <span class="hint">{{tf $L "o_logged_out_everywhere" .Name}}</span></details>{{end}}{{if and $.Staff.MultiBranch (ne .Role "owner")}}<details><summary>{{t $L "o_move_branch"}}</summary>
         <form method="post" action="/owner/staff/{{.ID}}/move" class="inline" data-confirm="{{tf $L "o_move_confirm" .Name}}">
           <select name="branch" aria-label="{{tf $L "o_branch_for" .Name}}">{{range $.Staff.Branches}}{{if ne .ID $.Staff.R.ID}}<option value="{{.ID}}">{{.Label}}</option>{{end}}{{end}}</select>
           <button class="btn sm">{{t $L "o_move"}}</button></form></details>{{end}}</div>

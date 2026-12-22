@@ -473,12 +473,14 @@
 </form>{{end}}
 {{if .Staff.Can "bill.mark_paid"}}<form method="post" action="/staff/sessions/{{.B.ID}}/paid" class="card form">
   <h2>{{t $L "s_take_payment"}}</h2>
+  {{if eq .Err "changed"}}<p class="warn" role="alert">{{t $L "s_bill_changed"}}</p>{{end}}
   <div class="methods">
     <label><input type="radio" name="method" value="cash" checked> {{t $L "m_cash"}}</label>
     <label><input type="radio" name="method" value="bkash"> {{t $L "m_bkash"}}</label>
     <label><input type="radio" name="method" value="nagad"> {{t $L "m_nagad"}}</label>
     <label><input type="radio" name="method" value="card"> {{t $L "m_card"}}</label>
   </div>
+  <input type="hidden" name="total" value="{{.Bill.Total}}">
   <button class="btn big">{{tf $L "s_mark_paid" (money .Bill.Total)}}</button>
 </form>{{end}}
 {{if .Staff.Can "bill.close_unpaid"}}<form method="post" action="/staff/sessions/{{.B.ID}}/close" data-confirm="{{t $L "s_close_ask"}}">
