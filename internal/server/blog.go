@@ -15,17 +15,18 @@ import (
 	"bosho/web"
 )
 
-// The blog: short articles for restaurant owners, in Bangla and English, at /blog and /bn/blog.
-// Each article is one more page search engines can list (see docs/seo-plan.md). The text lives in
-// web/blog/<lang>/<slug>.html; this list says what exists. An article usually has the same slug in
-// both languages, so each one links to its translation; one language alone is fine too.
+// The blog: short articles for restaurant owners at /blog (English), /bn/blog, /hi/blog and
+// /ar/blog. Each article is one more page search engines can list (see docs/seo-plan.md). The text
+// lives in web/blog/<lang>/<slug>.html; this list says what exists. An article usually has the same
+// slug in every language, so each one links to its translations; one language alone is fine too.
 //
 // Each article has a 1200×630 banner, web/static/img/blog/<slug>-<lang>.jpg, shown at the top, on
 // its card and in link previews. The banners are made by business/tools/blog-images (on the
 // laptop, not in git).
 //
-// To add an article: write web/blog/bn/<slug>.html (and en), make its banners, add a blogPost at
-// the top of blogPosts, and run the tests (blog_test.go checks the files and fields).
+// To add an article: write web/blog/<lang>/<slug>.html in each language, make its banners, add a
+// blogPost per language at the top of blogPosts, and run the tests (blog_test.go checks the files
+// and fields).
 
 type blogPost struct {
 	Slug, Lang         string
@@ -37,6 +38,22 @@ type blogPost struct {
 
 // blogPosts, newest first.
 var blogPosts = []blogPost{
+	{Slug: "qr-menu-for-restaurant", Lang: "hi", Published: "2026-12-22", ReadMin: 5,
+		Title:       "QR मेन्यू कैसे बनाएँ: रेस्टोरेंट के लिए स्टेप बाय स्टेप",
+		ImageAlt:    "बिरयानी की फ़ोटो के ऊपर टेबल 4 का QR कार्ड और एक फ़ोन, जिस पर डिशों की फ़ोटो के साथ रेस्टोरेंट का मेन्यू दिख रहा है।",
+		Description: "QR मेन्यू क्या है, PDF मेन्यू और ऑर्डर लेने वाले QR मेन्यू में फ़र्क, और लगभग 10 मिनट में अपने रेस्टोरेंट का डिजिटल मेन्यू बनाने के आसान कदम।"},
+	{Slug: "qr-menu-for-restaurant", Lang: "ar", Published: "2026-12-22", ReadMin: 4,
+		Title:       "منيو QR للمطاعم: كيف تنشئ قائمة طعام رقمية خطوة بخطوة",
+		ImageAlt:    "بطاقة QR للطاولة 4 وهاتف يعرض قائمة طعام مطعم مع صور الأطباق، فوق صورة طبق برياني.",
+		Description: "دليل عملي لإنشاء منيو QR لمطعمك: الفرق بين منيو PDF ومنيو يستقبل الطلبات، وما تحتاجه القائمة الجيدة، وخطوات التجهيز في نحو عشر دقائق."},
+	{Slug: "reduce-wrong-orders", Lang: "hi", Published: "2026-12-22", ReadMin: 4,
+		Title:       "रेस्टोरेंट में गलत ऑर्डर कम करने के 5 तरीके",
+		ImageAlt:    "कबाब की फ़ोटो के ऊपर काटी गई हाथ से लिखी ऑर्डर पर्ची, और उसके पास किचन स्क्रीन पर साफ़ दिखता ऑर्डर टिकट।",
+		Description: "व्यस्त शाम में रेस्टोरेंट में गलत ऑर्डर क्यों होते हैं और उन्हें कैसे कम करें: लिखित ऑर्डर, डिश के साथ नोट, किचन डिस्प्ले, ख़त्म हुई डिशें और टेबल से ऑर्डर।"},
+	{Slug: "reduce-wrong-orders", Lang: "ar", Published: "2026-12-22", ReadMin: 3,
+		Title:       "5 طرق لتقليل الطلبات الخاطئة في مطعمك",
+		ImageAlt:    "ورقة طلب مكتوبة بخط اليد عليها علامة شطب، بجانب تذكرة واضحة على شاشة المطبخ، فوق صورة أسياخ كباب.",
+		Description: "لماذا تحدث الأطباق الخاطئة والطلبات الضائعة في الليالي المزدحمة وكيف تقللها: طلبات مكتوبة، ملاحظات بجانب الطبق، شاشة المطبخ، والطلب من الطاولة."},
 	{Slug: "reduce-wrong-orders", Lang: "bn", Published: "2026-12-19", ReadMin: 5,
 		Title:       "রেস্টুরেন্টে ভুল অর্ডার কমানোর ৫টি উপায়",
 		ImageAlt:    "শিক কাবাবের ছবির ওপর কাটা দেওয়া হাতে লেখা অর্ডার স্লিপ, আর তার পাশে কিচেন স্ক্রিনের পরিষ্কার অর্ডার: ২টি শিক কাবাব কম ঝাল, ১টি কাচ্চি পেঁয়াজ ছাড়া, ২টি বোরহানি।",
@@ -55,31 +72,37 @@ var blogPosts = []blogPost{
 		Description: "What a QR menu is, the difference between a PDF menu and a QR menu that takes orders, and the steps to set one up for your restaurant in about ten minutes: dishes, photos, prices, printed QR cards."},
 }
 
-// blogBase is where a language's blog lives: /blog or /bn/blog.
+// blogBase is where a language's blog lives: /blog for English, /bn/blog, /hi/blog, /ar/blog.
 func blogBase(lang string) string {
-	if lang == "bn" {
-		return "/bn/blog"
+	if lang == i18n.Default {
+		return "/blog"
 	}
-	return "/blog"
+	return "/" + lang + "/blog"
 }
 
 func (p blogPost) Path() string { return blogBase(p.Lang) + "/" + p.Slug }
 
-// Translation is the same article in the other language, if there is one.
-func (p blogPost) Translation() (blogPost, bool) {
-	other := "bn"
-	if p.Lang == "bn" {
-		other = "en"
+// Translations are the same article in the other languages, in registry order.
+func (p blogPost) Translations() []blogPost {
+	var out []blogPost
+	for _, l := range i18n.Langs {
+		if l == p.Lang {
+			continue
+		}
+		if t, ok := findPost(l, p.Slug); ok {
+			out = append(out, t)
+		}
 	}
-	return findPost(other, p.Slug)
+	return out
 }
 
-// Other is Translation for templates: nil when there is none.
-func (p blogPost) Other() *blogPost {
-	if t, ok := p.Translation(); ok {
-		return &t
+// alts is the article in every language it exists in, by language (paths), for hreflang.
+func (p blogPost) alts() map[string]string {
+	m := map[string]string{p.Lang: p.Path()}
+	for _, t := range p.Translations() {
+		m[t.Lang] = t.Path()
 	}
-	return nil
+	return m
 }
 
 func (p blogPost) LastMod() string {
@@ -89,17 +112,25 @@ func (p blogPost) LastMod() string {
 	return p.Published
 }
 
-// DateText is the publishing day as readers see it: "19 Dec 2026" or "১৯ ডিসেম্বর ২০২৬".
+// monthNames are the months as each language writes them in a date; English uses Go's own.
+var monthNames = map[string][]string{
+	"bn": {"জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"},
+	"hi": {"जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"},
+	"ar": {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"},
+}
+
+// DateText is the publishing day as readers see it: "19 Dec 2026", "১৯ ডিসেম্বর ২০২৬",
+// "19 दिसंबर 2026" or "19 ديسمبر 2026".
 func (p blogPost) DateText() string {
 	d, err := time.Parse("2006-01-02", p.Published)
 	if err != nil {
 		return p.Published
 	}
-	if p.Lang != "bn" {
+	months, ok := monthNames[p.Lang]
+	if !ok {
 		return d.Format("2 Jan 2006")
 	}
-	months := []string{"জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"}
-	return num("bn", d.Day()) + " " + months[d.Month()-1] + " " + num("bn", d.Year())
+	return num(p.Lang, d.Day()) + " " + months[d.Month()-1] + " " + num(p.Lang, d.Year())
 }
 
 // ReadText is "5 min read" or "৫ মিনিটে পড়া".
@@ -139,7 +170,7 @@ func postsIn(lang string) []blogPost {
 }
 
 func (a *App) blogRoutes(mux *http.ServeMux) {
-	for _, lang := range []string{"en", "bn"} {
+	for _, lang := range blogLangs {
 		mux.HandleFunc("GET "+blogBase(lang), func(w http.ResponseWriter, r *http.Request) {
 			a.render(w, r, "blog_index", a.blogIndexData(r, lang))
 		})
@@ -154,9 +185,16 @@ func (a *App) blogRoutes(mux *http.ServeMux) {
 	}
 }
 
-// blogLangs are the languages the blog has articles in. Hindi and Arabic readers get the home
-// page in their language instead (no articles are written in them).
-var blogLangs = []string{"en", "bn"}
+// blogLangs are the languages the blog has articles in, in registry order (every language today).
+var blogLangs = func() []string {
+	var out []string
+	for _, l := range i18n.Langs {
+		if len(postsIn(l)) > 0 {
+			out = append(out, l)
+		}
+	}
+	return out
+}()
 
 // blogPage is what the header, footer and <head> need on every blog page. alts are the page in
 // its other languages (paths), for hreflang; empty for an article in one language only.
@@ -199,7 +237,11 @@ func (a *App) blogIndexData(r *http.Request, lang string) M {
 			"publisher": map[string]string{"@id": b + "/#org"}, "blogPost": postRefs(b, posts)},
 		breadcrumbs(b, lang, string(t["blog_h1"]), page, "", ""),
 	})
-	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, map[string]string{"en": "/blog", "bn": "/bn/blog"}, "website", "", "", ld)
+	blogs := map[string]string{}
+	for _, l := range blogLangs {
+		blogs[l] = blogBase(l)
+	}
+	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, blogs, "website", "", "", ld)
 	d["Posts"] = posts
 	return d
 }
@@ -207,10 +249,7 @@ func (a *App) blogIndexData(r *http.Request, lang string) M {
 func (a *App) blogPostData(r *http.Request, p blogPost) M {
 	t := homeT(p.Lang)
 	b := a.base(r)
-	alts := map[string]string{p.Lang: p.Path()}
-	if tr, ok := p.Translation(); ok {
-		alts[tr.Lang] = tr.Path()
-	}
+	alts := p.alts()
 	article := map[string]any{"@type": "BlogPosting", "@id": b + p.Path() + "#article", "headline": p.Title,
 		"description": p.Description, "inLanguage": p.Lang, "url": b + p.Path(), "mainEntityOfPage": b + p.Path(),
 		"datePublished": p.Published, "dateModified": p.LastMod(),
@@ -308,11 +347,7 @@ func (a *App) sitemap(r *http.Request) string {
 		url(blogBase(l), blogs, latest)
 	}
 	for _, p := range blogPosts {
-		alts := map[string]string{p.Lang: p.Path()}
-		if tr, ok := p.Translation(); ok {
-			alts[tr.Lang] = tr.Path()
-		}
-		url(p.Path(), alts, p.LastMod())
+		url(p.Path(), p.alts(), p.LastMod())
 	}
 	s.WriteString("</urlset>\n")
 	return s.String()

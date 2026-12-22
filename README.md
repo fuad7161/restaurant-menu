@@ -106,7 +106,7 @@ internal/
     demo.go             sample data (demophotos/: the sample dishes' photos)
 web/
   templates/          HTML pages and htmx fragments
-  blog/               blog articles, one HTML file per article and language (en/, bn/)
+  blog/               blog articles, one HTML file per article and language (en/, bn/, hi/, ar/)
   static/             CSS, htmx, app.js (live updates, polling fallback, alerts, dialogs, dish sheet), fonts, icons, staff app manifest;
                       home.css and home.js for the home page, with GSAP and Lenis in vendor/ (loaded only there)
 Dockerfile, docker-compose.yml, Makefile, .env.example
@@ -137,7 +137,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 | Who | Where | What |
 | --- | --- | --- |
 | Anyone | `/`, `/bn`, `/hi`, `/ar` | Home page in English, Bangla, Hindi and Arabic, linked to each other: how it works, features, plans, questions owners ask, refer & earn, contact. With `robots.txt`, `sitemap.xml`, `llms.txt`, link previews and structured data for search (`internal/server/seo.go`); every other page is sent with `X-Robots-Tag: noindex` |
-| Anyone | `/blog`, `/bn/blog`, `/blog/<slug>` | Blog for restaurant owners in English and Bangla: article list and articles, each linked to its other-language version, all in the sitemap and `llms.txt`. Articles are files in `web/blog/<lang>/<slug>.html`, listed in `internal/server/blog.go` |
+| Anyone | `/blog`, `/bn/blog`, `/hi/blog`, `/ar/blog`, `/blog/<slug>` | Blog for restaurant owners in English, Bangla, Hindi and Arabic: article list and articles, each linked to its versions in the other languages, all in the sitemap and `llms.txt`. Articles are files in `web/blog/<lang>/<slug>.html`, listed in `internal/server/blog.go` |
 | Guest | `/t/<token>` (from the QR) | Menu with search, tags and a recommended row; dish sheet with options, quantity and live total; shared cart with full total and suggestions; order status with progress and a ready alert; bill, call waiter, receipt, review. English (default), Bangla, Hindi and Arabic (right to left), from a language menu in the header. |
 | Kitchen / waiter | `/staff/kitchen` | New, Cooking, Ready columns with amber and red waiting times; kitchen accepts with a ready time, rejects and marks ready; waiter marks served and answers calls; each can undo their own tap; change requests, sound alert, keeps the screen on |
 | Waiter | `/staff/tables` | Order on behalf of guests who do not scan |
@@ -170,7 +170,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 
 ## Not built yet
 
-Online payment, blog articles in Hindi or Arabic, printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
+Online payment, printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
 
 ## Contact
 

@@ -37,7 +37,7 @@
     <nav class="bl-crumbs" aria-label="Breadcrumb"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a></nav>
     <header class="bl-head">
       <h1>{{$p.Title}}</h1>
-      <p class="bl-meta"><time datetime="{{$p.Published}}">{{$p.DateText}}</time><span aria-hidden="true">·</span>{{$p.ReadText}}{{with $p.Other}}<span aria-hidden="true">·</span><a href="{{.Path}}" hreflang="{{.Lang}}" lang="{{.Lang}}">{{$h.blog_other}}</a>{{end}}</p>
+      <p class="bl-meta"><time datetime="{{$p.Published}}">{{$p.DateText}}</time><span aria-hidden="true">·</span>{{$p.ReadText}}{{with $p.Translations}}<span aria-hidden="true">·</span><span class="bl-langs">{{$h.blog_other}} {{range $i, $t := .}}{{if $i}}, {{end}}<a href="{{$t.Path}}" hreflang="{{$t.Lang}}" lang="{{$t.Lang}}" dir="{{dir $t.Lang}}">{{langname $t.Lang}}</a>{{end}}</span>{{end}}</p>
     </header>
     <figure class="bl-banner"><img src="{{$p.Image}}" alt="{{$p.ImageAlt}}" width="1200" height="630" fetchpriority="high"></figure>
     <div class="bl-prose">

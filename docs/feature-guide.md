@@ -337,11 +337,11 @@ Each branch has its own settings.
 6. When they answer, set **Replied**, and **Client** once they sign up, or **Not interested**. **Download CSV** now and then keeps a copy.
 
 ### Q. Publishing a blog article (Bosho team)
-1. Write the article as an HTML file: `web/blog/bn/<slug>.html` in Bangla, and the same slug in `web/blog/en/` for the English version. Use headings, paragraphs and lists, with no title at the top: the page shows the title itself.
-2. Make the article's banner, 1200×630, in each language: `web/static/img/blog/<slug>-bn.jpg` and `-en.jpg`. The banner maker is in `business/tools/blog-images/` on the laptop (add the article to `banner.html` and `render.sh`, then run `render.sh`).
-3. Add the article at the top of the list in `internal/server/blog.go`, with its title, a short description for search results, a description of the banner (for screen readers), the date and the reading time.
+1. Write the article as an HTML file per language, with the same slug: `web/blog/en/<slug>.html`, and the same in `web/blog/bn/`, `web/blog/hi/` and `web/blog/ar/`. Use headings, paragraphs and lists, with no title at the top: the page shows the title itself.
+2. Make the article's banner, 1200×630, in each language: `web/static/img/blog/<slug>-<lang>.jpg`. The English and Bangla banners come from the banner maker in `business/tools/blog-images/` on the laptop (add the article to `banner.html` and `render.sh`, then run `render.sh`); the Hindi and Arabic ones are the English banner with its text replaced, from `business/tools/blog-banner-translate/` (see its README).
+3. Add the article, once per language, at the top of the list in `internal/server/blog.go`, with its title, a short description for search results, a description of the banner (for screen readers), the date and the reading time.
 4. Run the tests: they check that every listed article has its text, its banners and its details.
-5. Deploy. The article appears on the blog (`/blog` or `/bn/blog`), in the sitemap and in `/llms.txt`, linked to its other-language version. In Search Console, request indexing for the new address.
+5. Deploy. The article appears on the blog of each language, in the sitemap and in `/llms.txt`, linked to its other versions. In Search Console, request indexing for the new address.
 
 ---
 
@@ -356,7 +356,7 @@ Each branch has its own settings.
 - **Security**: guest phones are limited to 60 taps a minute, logins lock after 5 wrong passwords, posts from other websites are refused, and strict security headers are set.
 - **Plan limits hold under pressure**: the dish and branch limits are checked again with the business locked, so two dishes added at the same moment can't both take the last place.
 - **Found in search**: the home pages tell Google, Bing and AI search tools what Bosho is (title, description, structured data with the questions and answers, a sitemap and a plain summary at `/llms.txt`), and a shared link shows a picture with a short summary. Guest table links, staff, owner and admin pages, login and signup are kept out of search.
-- **Blog for restaurant owners**: practical articles in Bangla and English at `/bn/blog` and `/blog`, linked from the home page's menu and footer, each linked to its other-language version, with a banner picture at the top (also shown when the link is shared) and a "Try Bosho" box at the end. Every article is in the sitemap and `/llms.txt` so search engines and AI tools find it. Articles are added in the code; there is no editor in the admin panel.
+- **Blog for restaurant owners**: practical articles in English, Bangla, Hindi and Arabic at `/blog`, `/bn/blog`, `/hi/blog` and `/ar/blog`, linked from the home page's menu and footer, each linked to its versions in the other languages, with a banner picture at the top (also shown when the link is shared) and a "Try Bosho" box at the end. Every article is in the sitemap and `/llms.txt` so search engines and AI tools find it. Articles are added in the code; there is no editor in the admin panel.
 - **Many restaurants on one installation**: each business and each of its branches is kept apart; an owner can't open another business's branch, and staff can't open another branch's bills.
 - **Keeps working when parts fail**: the app runs on if photo storage or Redis is down.
 - **Operations**: request logs, a time limit on every request, a database backup command with a restore check, a busy-evening load test, and automatic tests on every push.
@@ -365,4 +365,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), blog articles in Hindi or Arabic, printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Online payment (bKash, Nagad or card through a payment gateway), printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).

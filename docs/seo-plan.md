@@ -1,12 +1,12 @@
 # Bosho SEO and growth plan
 
-As of 2026-12-12.
+As of 2026-12-22.
 
 The goal is for restaurant owners in Bangladesh to find Bosho when they search Google, Bing or AI tools (ChatGPT, Perplexity, Gemini) for a QR menu or table ordering system, in Bangla and in English. The website side is done and live on bosho.food. What remains is mostly outside the code: listings, links, content and prices.
 
 ## Already live on bosho.food
 
-- Home page in English (`/`) and Bangla (`/bn`), with a বাংলা / English switch at the top.
+- Home page in English (`/`), Bangla (`/bn`), Hindi (`/hi`) and Arabic (`/ar`), linked to each other with hreflang (x-default is English). The switch at the top offers the languages of the visitor's country; nothing is redirected or hidden from crawlers.
 - Search title and description aimed at "QR menu", "table ordering" and "Bangladesh".
 - Plans section (Free, Pro, Business) and a "Questions restaurant owners ask" section with 9 answers.
 - Structured data for Google and AI tools: organisation, app with its Free plan, and the questions and answers.
@@ -15,7 +15,7 @@ The goal is for restaurant owners in Bangladesh to find Bosho when they search G
 - Private pages (guest table links, staff, owner, admin, login, signup) are hidden from search.
 - Google Search Console verified (TXT record at Dynadot) and the sitemap submitted.
 
-The code is in `internal/server/seo.go` (page text in both languages, robots, sitemap, llms.txt, structured data).
+The code is in `internal/server/seo.go` (English and Bangla page text, robots, sitemap, llms.txt, structured data), `home_hi.go` and `home_ar.go` (Hindi and Arabic page text) and `blog.go` (the blog).
 
 ## This week
 
@@ -66,9 +66,26 @@ Each useful article is one more page that can rank, and Bangla searches have far
 - [ ] Next articles from the table above, one every week or two: restaurant VAT on bills (check the current rates first), kitchen screen, several branches.
 - [ ] **Larger idea, needs a product decision:** a public menu page for each restaurant (`bosho.food/r/restaurant-name`) that Google can list. Searches like "[restaurant name] menu" are common, and every page would carry a "Powered by Bosho" link.
 
+## Hindi and Arabic (added 2026-12-22)
+
+Who they are for: restaurant owners anywhere who search in Hindi (India) or Arabic (the Arab countries). The pages say honestly that Bosho is made in Bangladesh and that prices and bills are in Bangladeshi taka for now; they do not name Bangladesh in the search title, so they can show for general searches.
+
+| Page | Search it aims at |
+| --- | --- |
+| `/hi` | QR मेन्यू, QR कोड मेन्यू, टेबल ऑर्डर सिस्टम, रेस्टोरेंट के लिए डिजिटल मेन्यू |
+| `/ar` | منيو QR، قائمة طعام QR، منيو إلكتروني، نظام الطلب من الطاولة |
+| `/hi/blog/qr-menu-for-restaurant`, `/ar/blog/qr-menu-for-restaurant` | how to make a QR menu (QR मेन्यू कैसे बनाएँ / كيف تنشئ منيو QR) |
+| `/hi/blog/reduce-wrong-orders`, `/ar/blog/reduce-wrong-orders` | wrong orders in a restaurant (गलत ऑर्डर कम करें / تقليل الطلبات الخاطئة) |
+
+- [x] Hindi and Arabic home pages, and both articles in Hindi and Arabic with banners; blog at `/hi/blog` and `/ar/blog`; all in the sitemap with hreflang, and in `llms.txt` (2026-12-22).
+- [ ] After deploying, in Search Console: request indexing for `/hi`, `/ar`, `/hi/blog`, `/ar/blog` and the four new articles. A week later, check **Indexing → Pages** and that no hreflang errors are reported.
+- [ ] Have a native Hindi and a native Arabic speaker read the home pages and the articles once. Awkward wording costs more than it gains.
+- [ ] Before promoting Bosho to restaurants in India or Arab countries (directories, groups, ads), decide on other currencies: an owner who signs up and sees taka on every bill will leave. Until then the Hindi and Arabic pages mainly win searches and links, not customers.
+- [ ] Links matter more than the page itself here too: a mention on a Hindi or Arabic restaurant or tech site is worth more than any wording change.
+
 ## How to measure
 
-A search for "Bosho" or "bosho.food" should find the site within days to a couple of weeks. Broad searches such as "QR menu Bangladesh" usually take 3 to 6 months of links and content. Nobody can guarantee a first place.
+A search for "Bosho" or "bosho.food" should find the site within days to a couple of weeks. Broad searches such as "QR menu Bangladesh" usually take 3 to 6 months of links and content; broad Hindi and Arabic searches ("QR मेन्यू", "منيو QR") have strong competition and take longer. Nobody can guarantee a first place: Google ranks by how useful and how linked-to a page is, and the page text only gets it considered.
 
 | When | Where | What good looks like |
 | --- | --- | --- |

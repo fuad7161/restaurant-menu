@@ -19,10 +19,19 @@ import (
 // (blog.go) is public.
 func indexable(path string) bool {
 	switch path {
-	case "/", "/bn", "/hi", "/ar", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/blog", "/bn/blog":
+	case "/", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico":
 		return true
 	}
-	return strings.HasPrefix(path, "/static/") || strings.HasPrefix(path, "/blog/") || strings.HasPrefix(path, "/bn/blog/")
+	if strings.HasPrefix(path, "/static/") {
+		return true
+	}
+	for _, l := range i18n.Langs {
+		home, blog := homePath(l), blogBase(l)
+		if path == home || path == blog || strings.HasPrefix(path, blog+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *App) seoRoutes(mux *http.ServeMux) {
@@ -219,14 +228,14 @@ Every plan has every feature. Contact Bosho for Pro and Business prices.
 - Home (Bangla): %s/bn
 - Home (Hindi): %s/hi
 - Home (Arabic): %s/ar
-- Blog: %s/blog and %s/bn/blog
+- Blog: %s/blog, %s/bn/blog, %s/hi/blog and %s/ar/blog
 - Sign up: %s/signup
 - Facebook: %s
 
 ## Contact
 - Phone and WhatsApp: %s
 - Email: %s
-`, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
+`, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
 }
 
 // homeText is the home page's text by language: English and Bangla here, Hindi in home_hi.go,
@@ -310,7 +319,7 @@ var homeText = map[string]map[string]template.HTML{
 		"blog_description": "Practical guides for restaurant owners in Bangladesh: QR menus, table ordering, fewer wrong orders, kitchen screens, bills and running several branches.",
 		"blog_kicker":      "Bosho blog", "blog_h1": "Guides for restaurant owners",
 		"blog_lead": "Short, practical articles on running a busier, calmer restaurant: menus, orders, the kitchen and the bill.",
-		"blog_read": "%s min read", "blog_all": "All articles", "blog_more": "More articles", "blog_other": "বাংলায় পড়ুন",
+		"blog_read": "%s min read", "blog_all": "All articles", "blog_more": "More articles", "blog_other": "Also in:",
 		"blog_cta_h": "Try Bosho in your restaurant", "blog_cta_p": "QR menu and table ordering, free up to 100 dishes. Most restaurants are ready in about ten minutes.",
 	},
 	"bn": {
@@ -390,7 +399,7 @@ var homeText = map[string]map[string]template.HTML{
 		"blog_description": "বাংলাদেশের রেস্টুরেন্ট মালিকদের জন্য কাজের গাইড: QR মেনু, টেবিলে অর্ডার, ভুল অর্ডার কমানো, কিচেন স্ক্রিন, বিল আর একাধিক শাখা চালানো।",
 		"blog_kicker":      "বসো ব্লগ", "blog_h1": "রেস্টুরেন্ট মালিকদের জন্য গাইড",
 		"blog_lead": "রেস্টুরেন্ট আরও সহজে চালানোর ছোট, কাজের লেখা: মেনু, অর্ডার, কিচেন আর বিল।",
-		"blog_read": "%s মিনিটে পড়া", "blog_all": "সব লেখা", "blog_more": "আরও লেখা", "blog_other": "Read in English",
+		"blog_read": "%s মিনিটে পড়া", "blog_all": "সব লেখা", "blog_more": "আরও লেখা", "blog_other": "অন্য ভাষায়:",
 		"blog_cta_h": "আপনার রেস্টুরেন্টে বসো চালিয়ে দেখুন", "blog_cta_p": "QR মেনু আর টেবিলে অর্ডার, ১০০টি খাবার পর্যন্ত ফ্রি। বেশিরভাগ রেস্টুরেন্ট ১০ মিনিটের মধ্যে চালু হয়ে যায়।",
 	},
 	"hi": homeTextHi,

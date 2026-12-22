@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"bosho/internal/config"
+	"bosho/internal/i18n"
 	"bosho/web"
 )
 
@@ -47,7 +48,7 @@ func TestBlogPostsAreComplete(t *testing.T) {
 			t.Errorf("%s listed twice", key)
 		}
 		seen[key] = true
-		if p.Lang != "en" && p.Lang != "bn" {
+		if !i18n.Supported(p.Lang) {
 			t.Errorf("%s: language %q", key, p.Lang)
 		}
 		if !slug.MatchString(p.Slug) {
@@ -90,14 +91,15 @@ func TestBlogPostsAreComplete(t *testing.T) {
 
 func TestBlogPages(t *testing.T) {
 	_, h := blogApp(t)
-	for _, lang := range []string{"en", "bn"} {
+	for _, lang := range blogLangs {
 		base := blogBase(lang)
 		code, hdr, body := blogGet(t, h, base)
 		if code != 200 || hdr.Get("X-Robots-Tag") != "" {
 			t.Fatalf("%s: %d, X-Robots-Tag %q", base, code, hdr.Get("X-Robots-Tag"))
 		}
-		for _, want := range []string{`<html lang="` + lang + `" dir="ltr">`, `rel="canonical" href="https://bosho.food` + base + `"`,
-			`hreflang="en" href="https://bosho.food/blog"`, `hreflang="bn" href="https://bosho.food/bn/blog"`, `"@type":"Blog"`} {
+		for _, want := range []string{`<html lang="` + lang + `" dir="` + i18n.Dir(lang) + `">`, `rel="canonical" href="https://bosho.food` + base + `"`,
+			`hreflang="en" href="https://bosho.food/blog"`, `hreflang="bn" href="https://bosho.food/bn/blog"`,
+			`hreflang="hi" href="https://bosho.food/hi/blog"`, `hreflang="ar" href="https://bosho.food/ar/blog"`, `"@type":"Blog"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %s", base, want)
 			}
@@ -117,8 +119,13 @@ func TestBlogPages(t *testing.T) {
 					t.Errorf("%s lacks %s", p.Path(), want)
 				}
 			}
-			if tr, ok := p.Translation(); ok && !strings.Contains(page, `href="https://bosho.food`+tr.Path()+`"`) {
-				t.Errorf("%s has no hreflang link to %s", p.Path(), tr.Path())
+			for _, tr := range p.Translations() {
+				if !strings.Contains(page, `href="https://bosho.food`+tr.Path()+`"`) {
+					t.Errorf("%s has no hreflang link to %s", p.Path(), tr.Path())
+				}
+				if !strings.Contains(page, `<a href="`+tr.Path()+`" hreflang="`+tr.Lang+`"`) {
+					t.Errorf("%s does not link its %s version in the text", p.Path(), tr.Lang)
+				}
 			}
 			// The page's structured data is valid JSON.
 			m := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`).FindStringSubmatch(page)
@@ -150,18 +157,18 @@ func TestBlogPostWithoutTranslation(t *testing.T) {
 	if l := d["LangLinks"].([]LangLink); len(l) != 1 || l[0].Href != "/lang?l=bn&next=%2Fbn%2Fblog" {
 		t.Errorf("language links %v, want one to /bn/blog", l)
 	}
-	// a visitor from India gets the Hindi home page: the blog has no Hindi articles
+	// a visitor from India gets the Hindi blog
 	a.cfg.CountryOverride = "IN"
 	d = a.blogPostData(httptest.NewRequest("GET", "/blog/qr-menu-for-restaurant", nil), blogPosts[0])
-	if l := d["LangLinks"].([]LangLink); len(l) != 1 || l[0].Href != "/lang?l=hi&next=%2Fhi" {
-		t.Errorf("language links from India %v, want one to /hi", l)
+	if l := d["LangLinks"].([]LangLink); len(l) != 1 || l[0].Href != "/lang?l=hi&next=%2Fhi%2Fblog" {
+		t.Errorf("language links from India %v, want one to /hi/blog", l)
 	}
 }
 
 func TestBlogInSitemapAndLLMs(t *testing.T) {
 	_, h := blogApp(t)
 	_, _, sm := blogGet(t, h, "/sitemap.xml")
-	for _, loc := range []string{"/", "/bn", "/blog", "/bn/blog"} {
+	for _, loc := range []string{"/", "/bn", "/hi", "/ar", "/blog", "/bn/blog", "/hi/blog", "/ar/blog"} {
 		if !strings.Contains(sm, "<loc>https://bosho.food"+loc+"</loc>") {
 			t.Errorf("sitemap lacks %s", loc)
 		}
@@ -180,7 +187,7 @@ func TestBlogInSitemapAndLLMs(t *testing.T) {
 }
 
 func TestBlogIndexable(t *testing.T) {
-	for path, want := range map[string]bool{"/blog": true, "/bn/blog": true, "/blog/x": true, "/bn/blog/x": true, "/bn/x": false} {
+	for path, want := range map[string]bool{"/blog": true, "/bn/blog": true, "/blog/x": true, "/bn/blog/x": true, "/hi/blog": true, "/ar/blog/x": true, "/bn/x": false, "/hi/x": false, "/blogx": false} {
 		if indexable(path) != want {
 			t.Errorf("indexable(%q) = %v", path, !want)
 		}
@@ -198,5 +205,36 @@ func TestBlogDates(t *testing.T) {
 	p.Lang = "en"
 	if got := p.DateText(); got != "19 Dec 2026" {
 		t.Errorf("English date %q", got)
+	}
+	p.Lang = "hi"
+	if got := p.DateText(); got != "19 दिसंबर 2026" {
+		t.Errorf("Hindi date %q", got)
+	}
+	p.Lang = "ar"
+	if got := p.DateText(); got != "19 ديسمبر 2026" {
+		t.Errorf("Arabic date %q", got)
+	}
+}
+
+// Hindi and Arabic articles exist for every English one, and none of them presents Bosho as working in
+// rupees, riyals or with payment apps it does not support.
+func TestBlogHindiAndArabic(t *testing.T) {
+	for _, p := range postsIn("en") {
+		for _, l := range []string{"hi", "ar"} {
+			tr, ok := findPost(l, p.Slug)
+			if !ok {
+				t.Errorf("%s has no %s version", p.Slug, l)
+				continue
+			}
+			body := string(tr.Body())
+			for _, bad := range []string{"₹", "रुपये", "UPI", "Paytm", "ريال", "درهم", "mada", "STC"} {
+				if strings.Contains(body, bad) {
+					t.Errorf("%s/%s mentions %q, which Bosho does not support", l, p.Slug, bad)
+				}
+			}
+			if !strings.Contains(body, "/signup") {
+				t.Errorf("%s/%s does not link to sign-up", l, p.Slug)
+			}
+		}
 	}
 }
