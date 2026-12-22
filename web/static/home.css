@@ -105,12 +105,20 @@ html.lenis, html.lenis body { height: auto; }
 .hdr-nav a, .hdr-login { position: relative; padding: 8px 12px; border-radius: 999px; color: var(--h-ink-2); text-decoration: none; font-size: .9375rem; font-weight: 500; transition: color .2s, background-color .2s; }
 .hdr-nav a:hover, .hdr-login:hover { color: var(--h-ink); background: rgba(26, 20, 17, .05); }
 .hdr-end { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
-/* the language switch: all four languages in one pill, the page's own filled */
-.langsw-h { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--h-line-2); white-space: nowrap; }
-.langsw-h a { padding: 5px 10px; border-radius: 999px; color: var(--h-ink-2) !important; text-decoration: none; font-weight: 600; font-size: .8125rem; line-height: 1.3; transition: color .2s, background-color .2s; }
-.langsw-h a:hover { color: var(--brand) !important; }
-.langsw-h a[aria-current] { background: var(--h-ink); color: #fff !important; }
-.langsw-h .ls { display: none; }
+/* the language dropdown: a globe and the page's language; the list opens below, at the inline end */
+.langdd { position: relative; }
+.langdd summary { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px 7px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--h-line-2); color: var(--h-ink); font-weight: 600; font-size: .8125rem; white-space: nowrap; cursor: pointer; list-style: none; user-select: none; transition: box-shadow .2s, color .2s; }
+.langdd summary::-webkit-details-marker { display: none; }
+.langdd summary:hover, .langdd[open] summary { box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
+.langdd summary .ic { width: 16px; height: 16px; }
+.langdd .chev { transition: transform .2s; }
+.langdd[open] .chev { transform: rotate(180deg); }
+.langdd .ls { display: none; }
+.langdd-menu { position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; z-index: 60; min-width: 168px; margin: 0; padding: 6px; list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px var(--h-line), 0 12px 32px rgba(26, 20, 17, .14); }
+.langdd-menu a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 9px; color: var(--h-ink) !important; text-decoration: none; font-size: .9375rem; font-weight: 500; }
+.langdd-menu a:hover, .langdd-menu a:focus-visible { background: rgba(26, 20, 17, .05); }
+.langdd-menu a[aria-current] { font-weight: 650; color: var(--brand) !important; }
+.langdd-menu .ic { width: 16px; height: 16px; flex: none; }
 .burger { display: none; position: relative; width: 42px; height: 42px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
 .burger i { position: absolute; inset-inline-start: 12px; inset-inline-end: 12px; height: 1.8px; border-radius: 2px; background: var(--h-ink); transition: transform .45s var(--ease); }
 .burger i:first-child { transform: translateY(-4px); }
@@ -707,11 +715,10 @@ small.lang-dish { padding: 6px 16px; border-radius: 999px; background: var(--bra
 @media (max-width: 400px) {
   .hdr-cta { display: none; }
 }
-/* phones and narrow laptops: short labels (EN · বাং · हिं · ع) so the switch fits beside the logo */
-@media (max-width: 1240px) {
-  .langsw-h .lf { display: none; }
-  .langsw-h .ls { display: inline; }
-  .langsw-h a { padding: 5px 9px; }
+/* phones: the dropdown shows the short label (EN, বাং, हिं, ع) so it fits beside the logo */
+@media (max-width: 400px) {
+  .langdd .lf { display: none; }
+  .langdd .ls { display: inline; }
 }
 
 /* ---------- reduced motion: everything in its finished place, no loops ---------- */

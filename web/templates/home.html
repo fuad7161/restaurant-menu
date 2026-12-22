@@ -71,8 +71,12 @@
       <a href="{{$h.blog_href}}">{{$h.nav_blog}}</a>
     </nav>
     <div class="hdr-end">
-      {{/* every language (LangLinks), the page's own marked; short labels on phones */}}
-      <nav class="langsw-h" aria-label="{{t $L "language"}}">{{range .LangLinks}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}"{{if .Cur}} aria-current="page"{{end}}><span class="lf">{{.Name}}</span><span class="ls" aria-hidden="true">{{.Short}}</span></a>{{end}}</nav>
+      {{/* the language dropdown: every language (LangLinks), the page's own ticked. A native
+           <details>, so it opens without JavaScript; home.js closes it on an outside click or Esc. */}}
+      <details class="langdd" data-langdd>
+        <summary aria-label="{{t $L "language"}}">{{template "hi_globe"}}{{range .LangLinks}}{{if .Cur}}<span class="lf">{{.Name}}</span><span class="ls">{{.Short}}</span>{{end}}{{end}}<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <ul class="langdd-menu">{{range .LangLinks}}<li><a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}"{{if .Cur}} aria-current="page"{{end}}><bdi dir="{{dir .Lang}}">{{.Name}}</bdi>{{if .Cur}}{{template "hi_check"}}{{end}}</a></li>{{end}}</ul>
+      </details>
       <a class="hdr-login" href="/login">{{$h.nav_login}}</a>
       <a class="hbtn hbtn-primary hbtn-sm hdr-cta" href="/signup">{{$h.get_started}}</a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{{$h.menu_open}}" data-open="{{$h.menu_open}}" data-close="{{$h.menu_close}}"><i></i><i></i></button>

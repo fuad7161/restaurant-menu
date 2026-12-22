@@ -393,3 +393,17 @@
   initFeatures();
   initStatic();
 })();
+
+// The language dropdown (a <details> in the header) works on its own; this closes it on a click
+// outside it, on Esc, and after a language is picked.
+(function () {
+  'use strict';
+  var dd = document.querySelector('[data-langdd]');
+  if (!dd) return;
+  document.addEventListener('click', function (e) {
+    if (dd.open && !dd.contains(e.target)) dd.open = false;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dd.open) { dd.open = false; dd.querySelector('summary').focus(); }
+  });
+})();
