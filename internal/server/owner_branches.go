@@ -265,19 +265,15 @@ func (a *App) branchCreate(w http.ResponseWriter, r *http.Request, s *Staff) {
 // dishes, then each dish's option groups, then its options in their new groups. Photos are only
 // file names, so both branches share the same files. Deleted dishes are not copied.
 func copyMenuTo(q database.Querier, from, to int64) error {
-	type pair struct{ old, new int64 }
+	type pair struct{ old int64 }
 	cats := map[int64]int64{}
-	var catRows []pair
-	rows, err := q.Query(`SELECT id FROM menu_categories WHERE restaurant_id=? ORDER BY id`, from)
+	// Every read below stops the copy on an error (the transaction is rolled back), so a branch
+	// never gets half a menu.
+	catRows, err := database.ListErr(q, `SELECT id FROM menu_categories WHERE restaurant_id=? ORDER BY id`,
+		func(r *sql.Rows, p *pair) error { return r.Scan(&p.old) }, from)
 	if err != nil {
 		return err
 	}
-	for rows.Next() {
-		var p pair
-		rows.Scan(&p.old)
-		catRows = append(catRows, p)
-	}
-	rows.Close()
 	for _, c := range catRows {
 		id, err := database.InsertID(q, `INSERT INTO menu_categories(restaurant_id,name_en,sort_order)
 			SELECT ?,name_en,sort_order FROM menu_categories WHERE id=?`, to, c.old)
@@ -290,22 +286,14 @@ func copyMenuTo(q database.Querier, from, to int64) error {
 		cats[c.old] = id
 	}
 
-	var items []pair
-	rows, err = q.Query(`SELECT id,category_id FROM menu_items WHERE restaurant_id=? AND NOT deleted ORDER BY id`, from)
+	type itemRow struct{ old, new, cat int64 }
+	items, err := database.ListErr(q, `SELECT id,category_id FROM menu_items WHERE restaurant_id=? AND NOT deleted ORDER BY id`,
+		func(r *sql.Rows, p *itemRow) error { return r.Scan(&p.old, &p.cat) }, from)
 	if err != nil {
 		return err
 	}
-	var itemCats []int64
-	for rows.Next() {
-		var p pair
-		var cat int64
-		rows.Scan(&p.old, &cat)
-		items = append(items, p)
-		itemCats = append(itemCats, cat)
-	}
-	rows.Close()
 	for i, it := range items {
-		cat, ok := cats[itemCats[i]]
+		cat, ok := cats[it.cat]
 		if !ok {
 			return errors.New("dish in a category of another branch")
 		}
@@ -320,17 +308,11 @@ func copyMenuTo(q database.Querier, from, to int64) error {
 		items[i].new = id
 
 		groups := map[int64]int64{}
-		var gs []int64
-		grows, err := q.Query(`SELECT id FROM option_groups WHERE menu_item_id=? ORDER BY id`, it.old)
+		gs, err := database.ListErr(q, `SELECT id FROM option_groups WHERE menu_item_id=? ORDER BY id`,
+			func(r *sql.Rows, g *int64) error { return r.Scan(g) }, it.old)
 		if err != nil {
 			return err
 		}
-		for grows.Next() {
-			var g int64
-			grows.Scan(&g)
-			gs = append(gs, g)
-		}
-		grows.Close()
 		for _, g := range gs {
 			gid, err := database.InsertID(q, `INSERT INTO option_groups(menu_item_id,name,min_choices,max_choices)
 				SELECT ?,name,min_choices,max_choices FROM option_groups WHERE id=?`, id, g)
@@ -343,17 +325,11 @@ func copyMenuTo(q database.Querier, from, to int64) error {
 			id    int64
 			group sql.NullInt64
 		}
-		var os []opt
-		orows, err := q.Query(`SELECT id,group_id FROM item_options WHERE menu_item_id=? ORDER BY id`, it.old)
+		os, err := database.ListErr(q, `SELECT id,group_id FROM item_options WHERE menu_item_id=? ORDER BY id`,
+			func(r *sql.Rows, o *opt) error { return r.Scan(&o.id, &o.group) }, it.old)
 		if err != nil {
 			return err
 		}
-		for orows.Next() {
-			var o opt
-			orows.Scan(&o.id, &o.group)
-			os = append(os, o)
-		}
-		orows.Close()
 		for _, o := range os {
 			var group any
 			if o.group.Valid {

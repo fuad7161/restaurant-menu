@@ -72,6 +72,7 @@ func (a *App) sendLink(r *http.Request, lang string, staffID int64, name, email,
 		return exec(q, `INSERT INTO email_tokens(token_hash,staff_id,purpose,email,created_at,expires_at) VALUES(?,?,?,?,?,?)`,
 			tokenHash(tok), staffID, purpose, email, now(), now()+int64(ttl.Seconds()))
 	}); err != nil {
+		slog.Error("email link not stored", "purpose", purpose, "staff", staffID, "err", err)
 		return err
 	}
 	link := a.base(r) + path + "?token=" + tok
@@ -132,7 +133,7 @@ func (a *App) forgot(w http.ResponseWriter, r *http.Request) {
 		// Staff passwords are set by the owner; an owner without an email asks the platform admin.
 		slog.Info("forgot password: no email link possible", "staff", id, "role", role)
 	default:
-		a.sendLink(r, a.pageLang(r), id, name, email, "reset_password")
+		_ = a.sendLink(r, a.pageLang(r), id, name, email, "reset_password") // logged inside; the page never says whether the address exists
 	}
 	a.render(w, r, "forgot", done)
 }

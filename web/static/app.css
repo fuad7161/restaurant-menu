@@ -169,8 +169,8 @@ fieldset { min-width: 0; }
 body.staff .toasts { bottom: 20px; }
 @media (min-width: 1024px) { body.staff .toasts { inset-inline-start: 240px; } }
 .toast {
-  pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 520px; width: max-content;
-  padding: 10px 10px 10px 16px; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: .9375rem; box-shadow: var(--shadow-lg);
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: min(520px, 100%); width: max-content;
+  padding-block: 10px; padding-inline: 16px 10px; overflow-wrap: anywhere; border-radius: var(--radius); background: var(--ink); color: #fff; font-size: .9375rem; box-shadow: var(--shadow-lg);
 }
 .toast.bad { background: var(--bad); }
 .toast .btn { flex: none; min-height: 32px; background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
@@ -572,6 +572,10 @@ body.authpage .auth-main { display: flex; flex-direction: column; min-height: 10
   .auth-main .auth-top .brand { display: none; }
 }
 @media (min-width: 960px) and (max-height: 700px) { .auth-art { display: none; } .auth-say { margin-top: auto; } }
+/* the same frame without the brand panel (an old table code, qr_gone) */
+.auth.solo { grid-template-columns: minmax(0, 1fr); }
+.auth.solo .auth-main .auth-top { justify-content: space-between; }
+.auth.solo .auth-main .auth-top .brand { display: inline-flex; }
 
 /* ---------- staff ---------- *//* ---------- staff ---------- */
 /* Sidebar: always open on wide screens; on narrow ones a top bar with a menu button slides it in. */
@@ -837,16 +841,17 @@ body.staff { --stick: 0px; }
 .switch:last-child { border-bottom: 0; }
 .switch b { display: block; font-weight: 600; }
 .switch input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; width: 44px; height: 26px; border: 0; border-radius: 99px; background: var(--line-strong); cursor: pointer; transition: background-color .2s; }
-.switch input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s var(--ease-out); }
+.switch input[type=checkbox]::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s var(--ease-out); }
 .switch input[type=checkbox]:checked { background: var(--brand); }
 .switch input[type=checkbox]:checked::after { transform: translateX(18px); }
+[dir=rtl] .switch input[type=checkbox]:checked::after { transform: translateX(-18px); }
 .switch input[type=checkbox]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 /* a value with its unit inside the box: "5 %", "10 min" */
 .affix { position: relative; display: block; margin-top: 6px; }
 .affix input { margin: 0; padding-inline-end: 52px; }
 .affix i { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-style: normal; font-size: .875rem; pointer-events: none; }
 /* the save bar stays at the bottom of the screen while a long form is open */
-.savebar { position: sticky; bottom: 16px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 10px 10px 10px 18px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.savebar { position: sticky; bottom: 16px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding-block: 10px; padding-inline: 18px 10px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
 .savebar span { color: var(--muted); font-size: .875rem; }
 .savebar .btn { min-width: 140px; min-height: 44px; }
 /* filters and search above a list */
@@ -1182,9 +1187,11 @@ details[open] > :not(summary) { animation: mo-rise .3s var(--ease-out); }
 @keyframes mo-late { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 30%, transparent), var(--shadow); } }
 @keyframes mo-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
-/* The page's blocks rise in, one after another, when it opens. Refreshing areas, dialogs and the
-   fixed bars are left out (a moving parent would shift a fixed bar for a moment). */
-body:not(.home) main > :not([hx-trigger*="every"]):not(dialog):not(.toasts):not(.netbar):not(.bar):not(.scrim):not(script):not(style) {
+/* The page's blocks rise in, one after another, when it opens. Refreshing areas (data-live, or any
+   hx-trigger) are left out: each refresh swaps in a new element, which would fade out and rise
+   again on every update. Dialogs and the fixed bars too (a moving parent would shift a fixed bar
+   for a moment). */
+body:not(.home) main > :not([data-live]):not([hx-trigger]):not(dialog):not(.toasts):not(.netbar):not(.bar):not(.scrim):not(script):not(style) {
   animation: mo-rise .5s var(--ease-out) backwards; animation-delay: calc(var(--mo-i, 8) * 45ms);
 }
 main > :nth-child(1) { --mo-i: 0; } main > :nth-child(2) { --mo-i: 1; } main > :nth-child(3) { --mo-i: 2; }
@@ -1243,7 +1250,7 @@ a.lrow, .side nav a, .cats a, .chips a, .bar nav a, .oline, .choice, .lang, .qty
 
 /* the small language menu of the login, sign-up and admin pages (template "langpick") */
 .langpick { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-.langpick select { min-height: 36px; width: auto; padding: 4px 28px 4px 10px; font-size: .875rem; }
+.langpick select { min-height: 36px; width: auto; padding-block: 4px; padding-inline: 10px 28px; font-size: .875rem; }
 
 /* ---------- right to left (Arabic) ----------
    Arabic pages carry dir="rtl". The layout uses logical properties (margin-inline-start,

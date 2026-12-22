@@ -41,7 +41,7 @@
   <input type="hidden" name="next" value="{{.Path}}">
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
   <select name="l" aria-label="{{t .Lang "language"}}" onchange="this.form.requestSubmit()">{{range .Langs}}<option value="{{.}}" lang="{{.}}"{{if eq . $.Lang}} selected{{end}}>{{langname .}}</option>{{end}}</select>
-  <noscript><button class="btn sm">OK</button></noscript>
+  <noscript><button class="btn sm">{{t .Lang "go_btn"}}</button></noscript>
 </form>{{end}}{{end}}
 
 {{/* fonts: Inter and Hind Siliguri (fonts.css) on every page, plus the font of a language whose
@@ -283,7 +283,7 @@
         <option value="all"{{if .Staff.AllBranches}} selected{{end}}>{{t $L "s_all_branches"}}</option>
         {{range .Staff.Branches}}<option value="{{.ID}}"{{if and (not $.Staff.AllBranches) (eq .ID $.Staff.R.ID)}} selected{{end}}>{{.Label}}{{if eq .Status "closed"}} {{t $L "o_closed_paren"}}{{end}}</option>{{end}}
       </select></label>
-    <noscript><button class="btn sm">Go</button></noscript>
+    <noscript><button class="btn sm">{{t $L "go_btn"}}</button></noscript>
   </form>{{end}}
   <nav>
     <p class="navlabel">{{t $L "s_service"}}</p>
@@ -310,7 +310,7 @@
   {{if gt (len .Staff.R.Langs) 1}}<form class="langsw" method="get" action="/staff/lang">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
     <select name="l" aria-label="{{t $L "language"}}" onchange="this.form.requestSubmit()">{{range .Staff.R.Langs}}<option value="{{.}}" lang="{{.}}"{{if eq . $L}} selected{{end}}>{{langname .}}</option>{{end}}</select>
-    <noscript><button class="btn sm">Go</button></noscript>
+    <noscript><button class="btn sm">{{t $L "go_btn"}}</button></noscript>
   </form>{{end}}
   <form class="sidefoot" method="post" action="/logout">
     <span class="who">{{.Staff.Name}}<small>{{t $L (print "role_" .Staff.Role)}}</small></span>

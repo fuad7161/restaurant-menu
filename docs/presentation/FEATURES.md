@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit 96db964 on 2026-12-22 -->
+<!-- presentation-sync: last synced at commit 3b6109e on 2026-12-22 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -33,7 +33,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | G-19 | Opening hours on the welcome and menu screens, and a "last orders at …" notice in the 30 minutes before. | `guest.go` (`hoursInfo`) |
 | G-20 | Receipt after paying, to print or save as a PDF: the restaurant's VAT number (BIN) when set, the invoice number, items, discount, VAT, service charge, total, payment method and time. | `gReceipt`, `guest_receipt` template |
 | G-21 | A privacy note on the welcome screen: only the typed name is kept, no phone number, no account. | `guest_enter` template |
-| G-22 | A branch the owner closed for now shows "Temporarily closed" and takes no orders; the QR code of an archived branch no longer opens. | `gctx` in `guest.go`, i18n `temp_closed` |
+| G-22 | A branch the owner closed for now shows "Temporarily closed" and takes no orders. The QR code of an archived branch, a switched-off table or a renewed code opens a page in the guest's language saying the code is no longer in use and to ask the staff. | `gctx` in `guest.go` (template `qr_gone`), i18n `temp_closed`, `qr_gone_*` |
 
 ## Kitchen and floor staff (`/staff/...`)
 
@@ -67,7 +67,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | O-05 | Menu editor: categories and dishes named in English and in the restaurant country's language (Bangla, Hindi or Arabic), with short descriptions, price, photo (resized for phones on upload), prep minutes, tags, "featured", and options with extra price, optionally in groups with a rule (required choose 1, up to N, any). The Menu page searches dishes by any of their names and keeps the search and category bar in view while scrolling; each category has its own "+ Dish" button that opens the add form with that category picked, and dish cards are the same size whatever the photo. A dish's page groups its fields (name and description, price and time, tags, photo) with a save bar that stays in reach, and shows the dish as it looks on the menu beside them. | `internal/server/owner_menu.go`, `internal/server/names.go`, `internal/storage/resize.go`, `owner_menu`, `owner_item` and `dishcard` templates, `web/static/app.js` |
 | O-06 | Tables: add tables ("New table" is the first card), switch a table off (hidden from guests). | `internal/server/owner_tables.go` |
 | O-07 | Branded QR codes: round dots, the restaurant's logo or initial in the middle, highest error correction so they still scan. | `internal/qrmark/qrmark.go`, `internal/server/qr.go` |
-| O-08 | Print QR cards for all tables or one table; renew a table's QR so old photos of it stop working. | `tablePrint`, `tableNewQR` |
+| O-08 | Print QR cards for all tables or one table, in the restaurant country's language with English under it ("স্ক্যান করে অর্ডার করুন / Scan to order"; Hindi in India, Arabic right to left in Arab countries; English alone elsewhere); renew a table's QR so old photos of it stop working. | `tablePrint`, `tableNewQR` |
 | O-09 | Staff accounts with the roles manager, kitchen, waiter and cashier, each in one branch. The owner sets each staff password, can look it up again on the Staff page (stored encrypted), and can change it at any time, which logs that person out everywhere. A manager does the same for kitchen, waiter and cashier only, and never sees a manager's or the owner's password. The owner can move a person to another branch (they are logged out). A business has one owner: nobody can add, remove or reset another owner. The Staff page lists everyone with a coloured role label; the add form explains each role as it is picked, and a "Who sees what" panel sums up the roles. | `internal/server/owner_staff.go` (`staffPassword`, `staffMove`), `secret.go`, `GivableRoles` in `perm.go` |
 | O-10 | Profile: the business's country (it sets which languages guests and staff get, P-18, and the time zone for opening hours, "today", reports, receipts and exports), logo upload, brand colour from 12 ready swatches (all readable), tagline, and the branch's address, phone, VAT registration number (BIN) for bills and receipts and Google review link. With one branch the owner edits the name and branding here; with several, a Business profile page holds the name and branding of every branch, and each branch can use the business's or its own. A manager edits only the branch details. The logo also becomes the browser-tab icon, in a circle, on the staff and guest pages; without a logo the tab shows Bosho's red ব. | `internal/server/owner_profile.go`, `theme.go`, `internal/server/favicon.go` |
 | O-11 | Settings: VAT %, service charge %, open or closed for orders, staff must accept each guest order (stops fake orders), opening hours shown to guests, an option to take guest orders only during those hours, and the minutes after which kitchen tickets turn amber and red. Each branch has its own; only the owner changes VAT and service charge. The page groups them into Ordering, Bills, Opening hours and Kitchen screen, with on/off switches and a save bar that stays in reach. | `settings`, `settingsSave`, `withinHours` |
@@ -121,7 +121,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 
 ## Not built yet
 
-Online payment (bKash, Nagad, card gateway), printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
+Online payment (bKash, Nagad, card gateway), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, kiosk mode for table tablets, one person working at several branches, a shared menu across branches, and the rest of the admin panel (other limits, feature switches, log in as owner). Full list with status: `docs/missing-features.md`.
 
 ## Removed
 

@@ -178,7 +178,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 
 ## Not built yet
 
-Online payment, printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
+Online payment, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
 
 ## Contact
 

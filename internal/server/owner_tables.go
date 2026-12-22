@@ -105,5 +105,14 @@ func (a *App) tablePrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		ts = only
 	}
-	a.render(w, r, "owner_print", M{"Staff": s, "Tables": ts, "One": one != 0})
+	// The stands speak the restaurant's own language with English under it (Bangla in Bangladesh,
+	// Hindi in India, Arabic in Arab countries), or English alone where there is no other.
+	local := ""
+	for _, l := range s.R.Langs() {
+		if l != "en" {
+			local = l
+			break
+		}
+	}
+	a.render(w, r, "owner_print", M{"Staff": s, "Tables": ts, "One": one != 0, "StandLang": local})
 }

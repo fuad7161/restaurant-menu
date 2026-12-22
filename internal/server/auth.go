@@ -348,7 +348,7 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 	if a.cfg.EmailVerify && !viaGoogle {
 		a.limits.hit(fmt.Sprintf("verifymail:%d", sid), 1, time.Minute)
 		a.limits.hit(fmt.Sprintf("verifymailday:%d", sid), 5, 24*time.Hour)
-		a.sendLink(r, lang, sid, name, email, "verify")
+		_ = a.sendLink(r, lang, sid, name, email, "verify") // logged inside; My account offers "send again"
 	}
 	a.startStaffSession(w, r, sid)
 	http.Redirect(w, r, "/owner", http.StatusSeeOther)

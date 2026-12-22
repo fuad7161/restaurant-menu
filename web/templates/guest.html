@@ -413,3 +413,23 @@
 </section>
 <p class="noprint"><button class="btn big" type="button" data-print>🖨 {{t .Lang "print_save"}}</button></p>
 {{template "gfoot" .}}{{end}}
+
+{{/* A table code that no longer works (a new code was printed, the table or branch is switched off).
+   No restaurant is known, so it has Bosho's own frame, like the login page, in the visitor's language. */}}
+{{define "qr_gone"}}{{template "phead" .}}{{$L := "en"}}{{with .Lang}}{{$L = .}}{{end}}
+<body class="plain authpage">
+<div class="auth solo">
+  <main class="auth-main">
+    <div class="auth-top">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">ব</span><b>Bosho</b></a>
+      {{if .Langs}}{{template "langpick" .}}{{end}}
+    </div>
+    <div class="auth-body">
+      <div class="authform">
+        <h1>{{t $L "qr_gone_title"}}</h1>
+        <p class="sub">{{t $L "qr_gone_body"}}</p>
+      </div>
+    </div>
+  </main>
+</div>
+</body></html>{{end}}

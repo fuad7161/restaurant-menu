@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `da80977` (2026-12-22).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `3b6109e` (2026-12-22).
 
 ---
 
@@ -27,7 +27,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 ### Getting in
 - Scan the table QR and the restaurant's menu opens, already knowing the table.
 - The restaurant's own branding on every screen: logo, brand colour, tagline, address, phone. In a business with several branches the header reads "Kacchi Ghar · Gulshan", with that branch's address and phone.
-- A branch the owner has closed for now shows "Temporarily closed" and takes no orders. The QR code of an archived branch no longer opens.
+- A branch the owner has closed for now shows "Temporarily closed" and takes no orders. The QR code of an archived branch, a switched-off table or a renewed code shows a page, in the guest's language, saying the code is no longer in use and to ask the staff.
 - English (the default) and the language of the restaurant's country: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries (read right to left). Picked from the language button at the top and switchable at any time. A restaurant in any other country is English only, with no language button.
 - Dish names show in the guest's language when the owner typed one, otherwise in English.
 - Opening hours are shown, with a "last orders at …" notice in the last 30 minutes before.
@@ -157,7 +157,7 @@ Every owner page follows the language picked at the bottom of the sidebar: Engli
 ### Tables and QR codes
 - Add tables, or switch one off (it is hidden from guests).
 - Branded QR codes with the restaurant's logo or initial in the middle.
-- Print QR cards for all tables or for one.
+- Print QR cards for all tables or for one. They say "Scan to order" in the restaurant country's language with English under it (Bangla in Bangladesh, Hindi in India, Arabic in Arab countries), or in English alone elsewhere.
 - Renew a table's QR code, so old photos of it stop working.
 
 ### Staff
@@ -367,4 +367,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Online payment (bKash, Nagad or card through a payment gateway), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).

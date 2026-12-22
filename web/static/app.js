@@ -230,7 +230,7 @@ document.addEventListener('htmx:responseError', function (e) {
   var bar = document.getElementById('netbar'), st = e.detail.xhr.status;
   if (!bar || !isTap(e.detail.elt)) return;
   if (st === 429) toast(bar.dataset.busy, true);
-  else if (st >= 500 || st === 403) toast(bar.dataset.error, true);
+  else if (st >= 400) toast(bar.dataset.error, true); // any refused tap says so, never fails silently
 });
 
 // A photo that cannot be loaded (photo storage down, slow network) shows a drawing instead of a

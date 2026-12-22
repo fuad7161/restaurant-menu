@@ -266,13 +266,13 @@ func (a *App) groupDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 		http.NotFound(w, r)
 		return
 	}
-	tx, err := a.db.Begin()
-	if err == nil {
-		tx.Exec(`UPDATE item_options SET group_id=NULL WHERE group_id=?`, id)
-		tx.Exec(`DELETE FROM option_groups WHERE id=?`, id)
-		if err := tx.Commit(); err != nil {
-			log.Println("delete option group:", err)
+	if err := a.inTx(func(q database.Querier) error {
+		if err := exec(q, `UPDATE item_options SET group_id=NULL WHERE group_id=?`, id); err != nil {
+			return err
 		}
+		return exec(q, `DELETE FROM option_groups WHERE id=?`, id)
+	}); err != nil {
+		log.Println("delete option group:", err)
 	}
 	back(w, r, "/owner/items/"+strconv.FormatInt(itemID, 10)+"#options")
 }
@@ -287,14 +287,4 @@ func (a *App) optDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 	}
 	a.db.Exec(`DELETE FROM item_options WHERE id=?`, id)
 	back(w, r, "/owner/items/"+strconv.FormatInt(itemID, 10)+"#options")
-}
-
-// pick returns the first non-empty name.
-func pick(names ...string) string {
-	for _, n := range names {
-		if n != "" {
-			return n
-		}
-	}
-	return ""
 }

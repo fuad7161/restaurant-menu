@@ -64,7 +64,6 @@
 {{define "oi_coin"}}{{template "si_open"}}<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>{{end}}
 {{define "oi_clock"}}{{template "si_open"}}<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>{{end}}
 {{define "oi_power"}}{{template "si_open"}}<path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>{{end}}
-{{define "oi_tag"}}{{template "si_open"}}<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>{{end}}
 {{define "oi_list"}}{{template "si_open"}}<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>{{end}}
 
 {{/* dishcard: one dish as guests would see it; a link to its page on the menu, a plain card on the dish page.
@@ -318,13 +317,13 @@
 {{if .One}}<script>addEventListener("load", () => print())</script>{{end}}
 <div class="sheets">
 {{range .Tables}}{{if .Active}}
-  <div class="stand" lang="bn" dir="ltr">
+  {{$SL := $.StandLang}}<div class="stand" lang="{{or $SL "en"}}" dir="{{dir (or $SL "en")}}">
     {{if $.Staff.R.Logo}}<img class="slogo" src="/uploads/{{$.Staff.R.Logo}}" alt="">{{end}}
     <div class="sname">{{$.Staff.R.DisplayName}}</div>
     {{if $.Staff.R.Tagline}}<div class="stag">{{$.Staff.R.Tagline}}</div>{{end}}
-    <div class="scan">স্ক্যান করে অর্ডার করুন<br><span lang="en">Scan to order</span></div>
+    <div class="scan">{{if $SL}}{{t $SL "stand_scan"}}<br><span lang="en" dir="ltr">{{t "en" "stand_scan"}}</span>{{else}}{{t "en" "stand_scan"}}{{end}}</div>
     <img src="/owner/tables/{{.ID}}/qr.png" alt="">
-    <div class="tno" lang="en">Table {{.Label}}</div>
+    <div class="tno">{{if $SL}}{{t $SL "table"}} <bdi>{{.Label}}</bdi> · <span lang="en" dir="ltr">{{t "en" "table"}} {{.Label}}</span>{{else}}{{t "en" "table"}} {{.Label}}{{end}}</div>
     <div class="power" lang="en">Bosho</div>
   </div>
 {{end}}{{end}}

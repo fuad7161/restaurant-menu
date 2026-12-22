@@ -141,7 +141,15 @@ func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
 		FROM tables t JOIN restaurants r ON r.id=t.restaurant_id WHERE t.qr_token=? AND t.is_active AND r.status!='archived'`, c.Tok).
 		Scan(append([]any{&c.Tbl.ID, &c.Tbl.Label}, c.R.dest()...)...)
 	if err != nil {
-		http.NotFound(w, r)
+		// An old code (the owner printed a new one), a table switched off, or a closed branch.
+		// A tap from a page already open gets a plain 404 (app.js shows its error toast); a scan
+		// gets a page that says what happened, in the visitor's language.
+		if r.Header.Get("HX-Request") != "" {
+			http.NotFound(w, r)
+			return nil, false
+		}
+		w.WriteHeader(http.StatusNotFound)
+		a.render(w, r, "qr_gone", M{"Title": i18n.T(a.pageLang(r), "qr_gone_title")})
 		return nil, false
 	}
 	// the restaurant's country, not the guest's, decides the languages: a tourist in Dhaka gets

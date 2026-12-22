@@ -8,7 +8,7 @@
 {{template "h_header" .}}
 <main id="main" class="bl">
   <div class="wrap bl-wrap">
-    <nav class="bl-crumbs" aria-label="Breadcrumb"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><span aria-current="page">{{$h.nav_blog}}</span></nav>
+    <nav class="bl-crumbs" aria-label="{{$h.crumbs}}"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><span aria-current="page">{{$h.nav_blog}}</span></nav>
     <header class="bl-head">
       <p class="kicker">{{$h.blog_kicker}}</p>
       <h1>{{$h.blog_h1}}</h1>
@@ -34,7 +34,7 @@
 {{template "h_header" .}}
 <main id="main" class="bl">
   <article class="wrap bl-wrap bl-article">
-    <nav class="bl-crumbs" aria-label="Breadcrumb"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a></nav>
+    <nav class="bl-crumbs" aria-label="{{$h.crumbs}}"><a href="{{.Pre}}">Bosho</a><span aria-hidden="true">/</span><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a></nav>
     <header class="bl-head">
       <h1>{{$p.Title}}</h1>
       <p class="bl-meta"><time datetime="{{$p.Published}}">{{$p.DateText}}</time><span aria-hidden="true">·</span>{{$p.ReadText}}{{with $p.Translations}}<span aria-hidden="true">·</span><span class="bl-langs">{{$h.blog_other}} {{range $i, $t := .}}{{if $i}}, {{end}}<a href="{{$t.Path}}" hreflang="{{$t.Lang}}" lang="{{$t.Lang}}" dir="{{dir $t.Lang}}">{{langname $t.Lang}}</a>{{end}}</span>{{end}}</p>

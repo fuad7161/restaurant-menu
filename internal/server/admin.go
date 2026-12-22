@@ -108,7 +108,9 @@ func (a *App) admin(h func(http.ResponseWriter, *http.Request, *Admin)) http.Han
 }
 
 func (a *App) adminAudit(ad *Admin, bid int64, action, detail string) {
-	a.db.Exec(`INSERT INTO admin_audit(admin_id,business_id,action,detail,created_at) VALUES(?,?,?,?,?)`, ad.ID, bid, action, clean(detail, 400), now())
+	if _, err := a.db.Exec(`INSERT INTO admin_audit(admin_id,business_id,action,detail,created_at) VALUES(?,?,?,?,?)`, ad.ID, bid, action, clean(detail, 400), now()); err != nil {
+		slog.Error("admin audit not written", "action", action, "business", bid, "err", err)
+	}
 }
 
 // adminLogin checks the email and password, then emails a 6-digit code. Wrong passwords count
@@ -180,7 +182,12 @@ func (a *App) adminCode(w http.ResponseWriter, r *http.Request) {
 	}
 	code := strings.TrimSpace(r.FormValue("code"))
 	if subtle.ConstantTimeCompare([]byte(tokenHash(code)), []byte(codeHash)) != 1 {
-		a.db.Exec(`UPDATE admin_codes SET tries=tries+1 WHERE pending=?`, tokenHash(c.Value))
+		// The wrong guess must count: without the count the code could be guessed without limit.
+		if _, err := a.db.Exec(`UPDATE admin_codes SET tries=tries+1 WHERE pending=?`, tokenHash(c.Value)); err != nil {
+			slog.Error("admin code tries not counted", "err", err)
+			http.Error(w, "try again", http.StatusServiceUnavailable)
+			return
+		}
 		a.render(w, r, "admin_code", M{"Err": i18n.T(a.pageLang(r), "a_err_code")})
 		return
 	}
