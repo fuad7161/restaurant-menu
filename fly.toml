@@ -6,6 +6,10 @@
 app = 'waiterly'
 primary_region = 'sin'
 
+# On a deploy or restart Fly sends SIGINT and waits this long before killing the machine: the app
+# stops taking new requests and finishes the ones in flight (it allows itself 10 seconds).
+kill_timeout = '15s'
+
 [build]
 [http_service]
   internal_port = 8081
@@ -16,6 +20,15 @@ primary_region = 'sin'
   auto_start_machines = true
   min_machines_running = 1
   processes = ['app']
+  # Run exactly ONE machine (`fly scale count 1`): live updates, rate limits and the login lock
+  # are kept in the app's memory, so a second machine would miss the first one's updates.
+
+  # Every open kitchen, counter and guest screen keeps one live-update stream open. Fly's default
+  # limit (25 at a time) is less than one busy restaurant needs; the app itself allows 3000.
+  [http_service.concurrency]
+    type = 'requests'
+    soft_limit = 800
+    hard_limit = 1000
 
   # Fly restarts the machine when /healthz fails (it also checks the database).
   [[http_service.checks]]
@@ -26,7 +39,7 @@ primary_region = 'sin'
     path = '/healthz'
 
 [[vm]]
+  # 1 GB: decoding a large phone photo to resize it takes a few hundred MB.
   memory = '1gb'
   cpu_kind = 'shared'
   cpus = 1
-  memory_mb = 512

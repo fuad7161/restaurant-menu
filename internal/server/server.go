@@ -125,6 +125,12 @@ func (a *App) Handler() http.Handler {
 // render writes a page or a fragment. Every page knows its language: when the handler's data
 // (an M, or nil) names none, render adds the request's (see withLang).
 func (a *App) render(w http.ResponseWriter, r *http.Request, name string, data any) {
+	// The same for a tap that redraws a screen (the kitchen board after Accept): an error, which
+	// shows the "something went wrong" toast, rather than an empty board.
+	if m, ok := data.(M); ok && m[dbFailed] == true {
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+		return
+	}
 	if m, ok := data.(M); ok || data == nil {
 		if m == nil {
 			m = M{}
@@ -146,7 +152,18 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, name string, data a
 // a token in X-Hash (see poll.go); app.js sends it back as X-Seen on the next poll. When the HTML
 // is unchanged the reply is 204 No Content, which htmx does not swap: no repaint, no flicker, and
 // only a few bytes on the wire instead of the whole board.
+// dbFailed is set (true) in a screen's data when a query behind it failed; see renderPoll.
+const dbFailed = "dbFailed"
+
 func (a *App) renderPoll(w http.ResponseWriter, r *http.Request, name string, data any) {
+	// A screen whose data could not be read answers 503 instead of an empty list: the page keeps
+	// what it shows (htmx does not swap in an error) and tries again at the next refresh, so a
+	// database hiccup never shows the kitchen "no orders" while orders are waiting.
+	if m, ok := data.(M); ok && m[dbFailed] == true {
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+		return
+	}
 	var buf bytes.Buffer
 	if err := a.tpl.ExecuteTemplate(&buf, name, data); err != nil {
 		log.Println("template", name, err)

@@ -71,3 +71,27 @@ func TestClientIP(t *testing.T) {
 		t.Errorf("with TRUST_PROXY got %s, want the last forwarded address", ip)
 	}
 }
+
+// Behind Cloudflare the guest's address is CF-Connecting-IP, but only on connections that come
+// from Cloudflare's own addresses.
+func TestClientIPBehindCloudflare(t *testing.T) {
+	a := &App{cfg: config.Config{TrustProxy: true}}
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("X-Forwarded-For", "103.4.5.6, 162.158.10.20") // Fly appended Cloudflare's server
+	r.Header.Set("CF-Connecting-IP", "103.4.5.6")
+	if ip, _ := a.clientIP(r); ip.String() != "103.4.5.6" {
+		t.Fatalf("via Cloudflare: %s, want the guest's 103.4.5.6", ip)
+	}
+	// Straight to Fly, with a made-up header: the header is ignored.
+	r.Header.Set("X-Forwarded-For", "8.8.8.8")
+	r.Header.Set("CF-Connecting-IP", "1.2.3.4")
+	if ip, _ := a.clientIP(r); ip.String() != "8.8.8.8" {
+		t.Fatalf("not via Cloudflare: %s, want 8.8.8.8", ip)
+	}
+	// Without TRUST_PROXY neither header counts.
+	a.cfg.TrustProxy = false
+	r.RemoteAddr = "10.0.0.7:5000"
+	if ip, _ := a.clientIP(r); ip.String() != "10.0.0.7" {
+		t.Fatalf("direct: %s, want 10.0.0.7", ip)
+	}
+}

@@ -22,7 +22,7 @@ type billRow struct {
 }
 
 func (a *App) counterData(s *Staff) M {
-	rows := database.List(a.db, `SELECT s.id,t.label,s.group_label,s.status,s.opened_at,s.discount_percent,s.discount_amount,
+	rows, err := database.ListErr(a.db, `SELECT s.id,t.label,s.group_label,s.status,s.opened_at,s.discount_percent,s.discount_amount,
 		COALESCE((SELECT STRING_AGG(display_name, ', ' ORDER BY g.id) FROM session_guests g WHERE g.session_id=s.id AND g.status='joined'),'')
 		FROM table_sessions s JOIN tables t ON t.id=s.table_id
 		WHERE s.restaurant_id=? AND s.status IN ('open','bill_requested')
@@ -36,11 +36,12 @@ func (a *App) counterData(s *Staff) M {
 		Amount  int64
 	}
 	subs := map[int64]int64{}
-	for _, x := range database.List(a.db, `SELECT o.session_id,SUM(i.quantity*i.unit_price)::BIGINT FROM order_items i JOIN orders o ON o.id=i.order_id
+	sums, err2 := database.ListErr(a.db, `SELECT o.session_id,SUM(i.quantity*i.unit_price)::BIGINT FROM order_items i JOIN orders o ON o.id=i.order_id
 		JOIN table_sessions s ON s.id=o.session_id
 		WHERE s.restaurant_id=? AND s.status IN ('open','bill_requested') AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
 		GROUP BY o.session_id`,
-		func(r *sql.Rows, x *sub) error { return r.Scan(&x.Session, &x.Amount) }, s.R.ID) {
+		func(r *sql.Rows, x *sub) error { return r.Scan(&x.Session, &x.Amount) }, s.R.ID)
+	for _, x := range sums {
 		subs[x.Session] = x.Amount
 	}
 	asking := 0
@@ -50,7 +51,7 @@ func (a *App) counterData(s *Staff) M {
 			asking++
 		}
 	}
-	return M{"Staff": s, "Bills": rows, "Alert": asking, "Page": "counter"}
+	return M{"Staff": s, "Bills": rows, "Alert": asking, "Page": "counter", dbFailed: err != nil || err2 != nil}
 }
 
 func (a *App) counter(w http.ResponseWriter, r *http.Request, s *Staff) {

@@ -38,7 +38,7 @@ func ageClass(r Restaurant, since int64) string {
 }
 
 func (a *App) boardData(s *Staff) M {
-	orders := a.loadOrders(`o.restaurant_id=? AND o.status IN ('placed','cooking','ready')`, s.R.ID)
+	orders, err := a.loadOrdersErr(`o.restaurant_id=? AND o.status IN ('placed','cooking','ready')`, s.R.ID)
 	var waiting []int64
 	for _, o := range orders {
 		if o.Status == "placed" {
@@ -81,7 +81,7 @@ func (a *App) boardData(s *Staff) M {
 			return r.Scan(&c.ID, &c.Table, &c.Group, &c.Names, &c.NameEn, &c.Qty, &c.ReqQty)
 		}, s.R.ID)
 	return M{"Staff": s, "New": fresh, "Cooking": cooking, "Ready": ready, "Calls": calls, "Changes": changes,
-		"Alert": len(fresh) + len(calls) + len(changes), "Page": "kitchen"}
+		"Alert": len(fresh) + len(calls) + len(changes), "Page": "kitchen", dbFailed: err != nil}
 }
 
 func (a *App) kitchen(w http.ResponseWriter, r *http.Request, s *Staff) {

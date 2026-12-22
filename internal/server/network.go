@@ -22,6 +22,21 @@ func (a *App) clientIP(r *http.Request) (netip.Addr, bool) {
 			raw = strings.TrimSpace(parts[len(parts)-1])
 		}
 	}
+	ip, ok := parseIP(raw)
+	// Behind Cloudflare (Cloudflare -> Fly -> Bosho) the address Fly saw is a Cloudflare server,
+	// shared by many guests; Cloudflare puts the guest's own in CF-Connecting-IP. That header is
+	// believed only when the connection really came from Cloudflare, so nobody can set it by
+	// reaching Fly directly.
+	if ok && a.cfg.TrustProxy && fromCloudflare(ip) {
+		if cf, ok := parseIP(r.Header.Get("CF-Connecting-IP")); ok {
+			return cf, true
+		}
+	}
+	return ip, ok
+}
+
+func parseIP(raw string) (netip.Addr, bool) {
+	raw = strings.TrimSpace(raw)
 	if host, _, err := net.SplitHostPort(raw); err == nil {
 		raw = host
 	}
@@ -30,6 +45,31 @@ func (a *App) clientIP(r *http.Request) (netip.Addr, bool) {
 		return netip.Addr{}, false
 	}
 	return ip.Unmap(), true
+}
+
+// cloudflareNets are Cloudflare's own addresses, as published at https://www.cloudflare.com/ips/
+// (unchanged for years; update them here if Cloudflare adds ranges).
+var cloudflareNets = func() []netip.Prefix {
+	var out []netip.Prefix
+	for _, s := range []string{
+		"173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
+		"108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17",
+		"162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+		"2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
+		"2a06:98c0::/29", "2c0f:f248::/32",
+	} {
+		out = append(out, netip.MustParsePrefix(s))
+	}
+	return out
+}()
+
+func fromCloudflare(ip netip.Addr) bool {
+	for _, p := range cloudflareNets {
+		if p.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 // networkOf turns one address into the range a whole Wi-Fi shares:

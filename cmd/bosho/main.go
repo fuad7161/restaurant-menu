@@ -81,17 +81,26 @@ func main() {
 	defer stop()
 	go app.Maintain(ctx)
 	srv.RegisterOnShutdown(app.CloseLive) // live-update streams would otherwise hold up the shutdown
+	// ListenAndServe returns as soon as Shutdown starts; main waits on done until the requests in
+	// flight (an order being placed, a bill being paid) have finished, and only then closes the
+	// database. Fly gives the machine kill_timeout (fly.toml) to do this.
+	done := make(chan struct{})
 	go func() {
+		defer close(done)
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		srv.Shutdown(shutdown)
+		if err := srv.Shutdown(shutdown); err != nil {
+			log.Println("shutdown:", err)
+		}
 	}()
 
 	log.Printf("Bosho listening on %s", cfg.Addr)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+	<-done
+	log.Println("Bosho stopped")
 }
 
 // createAdmin adds a platform admin, or sets a new password for one: bosho create-admin EMAIL.

@@ -38,7 +38,11 @@ func Open(url string) (*DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	pool.SetMaxOpenConns(20)
+	// At most 15 connections, the client limit of Supabase's smaller pooler plans, and up to 10
+	// kept open between bursts (the default 2 closed and reopened 18 TLS connections after every
+	// busy moment).
+	pool.SetMaxOpenConns(15)
+	pool.SetMaxIdleConns(10)
 	pool.SetConnMaxIdleTime(5 * time.Minute)
 	for attempt := 1; ; attempt++ {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -114,12 +118,20 @@ func InsertID(q Querier, query string, args ...any) (int64, error) {
 	return id, err
 }
 
-// List runs a query and collects every row with the given scan function.
+// List runs a query and collects every row with the given scan function. A failure is logged
+// and gives what was read so far (often nothing); screens where "nothing" would mislead (the
+// kitchen board, the counter) use ListErr.
 func List[T any](q Querier, query string, scan func(*sql.Rows, *T) error, args ...any) []T {
+	out, _ := ListErr(q, query, scan, args...)
+	return out
+}
+
+// ListErr is List that also returns the error, so a failed query is not mistaken for an empty one.
+func ListErr[T any](q Querier, query string, scan func(*sql.Rows, *T) error, args ...any) ([]T, error) {
 	rows, err := q.Query(query, args...)
 	if err != nil {
 		log.Println("query:", err)
-		return nil
+		return nil, err
 	}
 	defer rows.Close()
 	var out []T
@@ -127,11 +139,15 @@ func List[T any](q Querier, query string, scan func(*sql.Rows, *T) error, args .
 		var v T
 		if err := scan(rows, &v); err != nil {
 			log.Println("scan:", err)
-			return out
+			return out, err
 		}
 		out = append(out, v)
 	}
-	return out
+	if err := rows.Err(); err != nil {
+		log.Println("rows:", err)
+		return out, err
+	}
+	return out, nil
 }
 
 // Migrate applies every migrations/*.sql file that has not run yet, in file-name order.
@@ -140,7 +156,20 @@ func (d *DB) Migrate() error { return d.migrate("") }
 // migrate applies the migrations whose file names sort before `before` ("" = all of them).
 // Tests use it to load data into an older schema and then check the next migration.
 func (d *DB) migrate(before string) error {
-	if _, err := d.pool.Exec(`CREATE TABLE IF NOT EXISTS schema_migrations(name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
+	// One connection runs everything while holding an advisory lock: a second machine starting at
+	// the same moment waits here, then finds the migrations applied, instead of racing to apply them.
+	ctx := context.Background()
+	conn, err := d.pool.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	if _, err := conn.ExecContext(ctx, `SELECT pg_advisory_lock($1)`, migrateLock); err != nil {
+		return err
+	}
+	defer conn.ExecContext(ctx, `SELECT pg_advisory_unlock($1)`, migrateLock)
+
+	if _, err := conn.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations(name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
 		return err
 	}
 	entries, err := migrations.ReadDir("migrations")
@@ -153,7 +182,7 @@ func (d *DB) migrate(before string) error {
 			break
 		}
 		var done bool
-		if err := d.pool.QueryRow(`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name=$1)`, e.Name()).Scan(&done); err != nil {
+		if err := conn.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name=$1)`, e.Name()).Scan(&done); err != nil {
 			return err
 		}
 		if done {
@@ -163,8 +192,14 @@ func (d *DB) migrate(before string) error {
 		if err != nil {
 			return err
 		}
-		tx, err := d.pool.Begin()
+		tx, err := conn.BeginTx(ctx, nil)
 		if err != nil {
+			return err
+		}
+		// A table another query holds (a long report, a backup) makes the migration fail after
+		// 10 seconds with a clear error, instead of the app hanging at start until Fly kills it.
+		if _, err := tx.Exec(`SET LOCAL lock_timeout = '10s'`); err != nil {
+			tx.Rollback()
 			return err
 		}
 		if _, err := tx.Exec(string(body)); err != nil {
@@ -182,3 +217,6 @@ func (d *DB) migrate(before string) error {
 	}
 	return nil
 }
+
+// migrateLock is the advisory lock key migrations hold (any number unique to Bosho).
+const migrateLock int64 = 2_604_211_501

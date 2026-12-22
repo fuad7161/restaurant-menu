@@ -120,3 +120,19 @@ func TestPollWithoutRedisStillWorks(t *testing.T) {
 		t.Fatalf("unchanged HTML should still be 204 (no repaint), got %d", again.Code)
 	}
 }
+
+// A refreshing screen whose data could not be read answers 503, so the page keeps showing what it
+// had (htmx does not swap in an error) instead of an empty board.
+func TestPollKeepsTheScreenWhenTheDatabaseFails(t *testing.T) {
+	a, _, _, _ := pollApp(t)
+	w := httptest.NewRecorder()
+	a.renderPoll(w, httptest.NewRequest("GET", "/staff/kitchen/board", nil), "k_board", M{dbFailed: true})
+	if w.Code != http.StatusServiceUnavailable || w.Body.Len() > 40 {
+		t.Fatalf("status %d body %q, want 503 and no screen", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	a.render(w, httptest.NewRequest("POST", "/staff/orders/1/accept", nil), "k_board", M{dbFailed: true})
+	if w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("a tap redrawing a failed board: status %d, want 503", w.Code)
+	}
+}

@@ -92,3 +92,50 @@ func TestBranchesMigration(t *testing.T) {
 		t.Errorf("Star Kabab has %d bills after the migration, want 1", sessions)
 	}
 }
+
+// Two machines starting at once both run Migrate: the advisory lock makes the second wait and
+// then find everything applied, instead of failing on a half-applied schema.
+func TestMigrateTwiceAtOnce(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("TEST_DATABASE_URL not set")
+	}
+	schema := fmt.Sprintf("bosho_mig2_%d", time.Now().UnixNano())
+	admin, err := sql.Open("pgx", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := admin.Exec(`CREATE SCHEMA ` + schema); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		admin.Exec(`DROP SCHEMA ` + schema + ` CASCADE`)
+		admin.Close()
+	})
+	sep := "?"
+	if strings.Contains(dsn, "?") {
+		sep = "&"
+	}
+	errs := make(chan error, 2)
+	for range 2 {
+		go func() {
+			db, err := Open(dsn + sep + "search_path=" + schema)
+			if err != nil {
+				errs <- err
+				return
+			}
+			defer db.Close()
+			errs <- db.Migrate()
+		}()
+	}
+	for range 2 {
+		if err := <-errs; err != nil {
+			t.Fatalf("a concurrent Migrate failed: %v", err)
+		}
+	}
+	var n int
+	admin.QueryRow(`SELECT COUNT(*) FROM ` + schema + `.schema_migrations`).Scan(&n)
+	if n < 16 {
+		t.Fatalf("%d migrations recorded, want all of them", n)
+	}
+}

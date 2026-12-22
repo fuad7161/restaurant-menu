@@ -1,6 +1,6 @@
 # Bosho (বসো): Feature List
 
-<!-- presentation-sync: last synced at commit da80977 on 2026-12-22 -->
+<!-- presentation-sync: last synced at commit 96db964 on 2026-12-22 -->
 
 This list is the source of truth for the presentation (`business/pitch/DECK.md`, kept on the laptop, not on GitHub).
 Each feature has a stable ID (`G-03`, `K-01`, ...). Slides refer to features by ID, so a change here shows which slides to update.
@@ -106,7 +106,7 @@ Keep the IDs: a removed feature moves to "Removed" with its ID, and a new featur
 | P-04 | The bill belongs to a group, not a table. | `table_sessions` table |
 | P-05 | Redis change counter: self-refreshing screens get an empty 204 reply when nothing changed, without touching PostgreSQL. Works without Redis too. | `internal/cache`, `internal/server/poll.go` |
 | P-06 | Runs on free online services: Supabase PostgreSQL, Backblaze B2 photos (any S3 store), Upstash Redis. | `internal/config`, `internal/storage` |
-| P-07 | Docker and Fly.io deploy (Singapore region) with one machine always running and a health check every 30 seconds; schema migrations run at startup. | `Dockerfile`, `fly.toml`, `internal/database/migrations` |
+| P-07 | Docker and Fly.io deploy (Singapore region) with exactly one machine always running, room for 1000 open screens at once, a health check every 30 seconds, and a clean stop on deploy (requests in flight finish first, 15 seconds). Schema migrations run at startup under a database lock, with a 10-second lock timeout. If the database hiccups, the kitchen and counter screens keep what they show instead of going blank. | `Dockerfile`, `fly.toml`, `internal/database/migrations` |
 | P-08 | Demo mode seeds three sample businesses with dish photos, to show clients: a restaurant with two branches (Dhanmondi and Gulshan), a coffee shop and a fast food shop, each with its own owner login; local runs put the laptop's Wi-Fi IP into the QR codes so phones can scan them. | `internal/server/demo.go` (`seedDemoBranches`, `seedDemoShops`, `seedDemoPhotos`), `internal/server/demophotos/`, `Makefile` |
 | P-09 | Made for weak internet and busy hands: a "No internet, reconnecting" banner, buttons that show they are working and cannot send twice, short messages at the bottom of the screen, and questions asked in the page's language instead of browser pop-ups. | `web/static/app.js`, `ui` template |
 | P-10 | Fast on slow phones: fonts served by the app itself, static files cached and versioned, dish photos in two sizes. | `web/static/fonts`, `asset` in `helpers.go`, `internal/storage/resize.go` |
