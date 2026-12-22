@@ -3,7 +3,6 @@ package server
 import (
 	"database/sql"
 	"net/http"
-	"time"
 
 	"bosho/internal/database"
 )
@@ -71,8 +70,7 @@ func (a *App) dashboard(w http.ResponseWriter, r *http.Request, s *Staff) {
 		a.dashboardAll(w, s)
 		return
 	}
-	t := time.Now().In(a.loc)
-	dayStart := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, a.loc).Unix()
+	dayStart := s.R.DayStart()
 	rid := s.R.ID
 	methods := database.List(a.db, `SELECT method,COUNT(*),SUM(amount)::BIGINT FROM payments WHERE restaurant_id=? AND created_at>=? GROUP BY method ORDER BY 3 DESC`,
 		func(r *sql.Rows, m *methodRow) error { return r.Scan(&m.Method, &m.Count, &m.Amount) }, rid, dayStart)
@@ -102,7 +100,7 @@ func (a *App) dashboard(w http.ResponseWriter, r *http.Request, s *Staff) {
 // dashboardAll is the owner's dashboard in "All branches" mode: today's sales, bills, open bills
 // and rating for each branch side by side, and the totals.
 func (a *App) dashboardAll(w http.ResponseWriter, s *Staff) {
-	rows := a.salesByBranch(s.R.BusinessID, a.dayStart(), now()+1)
+	rows := a.salesByBranch(s.R.BusinessID, s.R.DayStart(), now()+1)
 	var sales int64
 	var bills, open int
 	for _, b := range rows {

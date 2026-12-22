@@ -624,6 +624,7 @@
 </div>
 <section class="card">
   <h2>{{t $L "o_dishes"}}</h2>
+  <p class="muted small1">{{t $L "o_dishes_note"}}</p>
   {{range .Dishes}}<div class="barrow wide"><span class="bl">{{.Name}}</span><span class="rbar"><i style="width: {{.Width}}%"></i></span><b>{{money .Revenue}}</b><span class="muted small1">{{tf $L "o_n_sold" .Qty}}</span></div>
   {{else}}<p class="muted">{{t $L "o_no_orders_period"}}</p>{{end}}
 </section>

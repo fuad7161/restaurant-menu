@@ -13,9 +13,10 @@ import (
 	"bosho/internal/money"
 )
 
-// localDay is the SQL for the restaurant-local date of a Unix-seconds column.
-func localDay(col string) string {
-	return `to_char(to_timestamp(` + col + `) AT TIME ZONE 'Asia/Dhaka','YYYY-MM-DD')`
+// localDay is the SQL for the date of a Unix-seconds column in time zone zone (Restaurant.Zone,
+// a fixed IANA name, never user input).
+func localDay(col, zone string) string {
+	return `to_char(to_timestamp(` + col + `) AT TIME ZONE '` + zone + `','YYYY-MM-DD')`
 }
 
 // scope is the SQL condition on a restaurant_id column for the pages that can show every branch:
@@ -80,16 +81,17 @@ type hourRow struct {
 
 // reports: sales per day, per dish and per hour over the last 7, 30 or 90 days.
 func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
+	loc := s.R.Loc()
 	days, _ := strconv.Atoi(r.URL.Query().Get("days"))
 	if days != 7 && days != 90 {
 		days = 30
 	}
-	t := time.Now().In(a.loc)
-	from := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, a.loc).AddDate(0, 0, -(days - 1)).Unix()
+	t := s.R.Now()
+	from := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc).AddDate(0, 0, -(days - 1)).Unix()
 	where, rid := scope(s, "restaurant_id")
 	owhere, _ := scope(s, "o.restaurant_id")
 
-	daily := database.List(a.db, `SELECT `+localDay("created_at")+` AS d,COUNT(*),SUM(amount)::BIGINT FROM payments
+	daily := database.List(a.db, `SELECT `+localDay("created_at", s.R.Zone())+` AS d,COUNT(*),SUM(amount)::BIGINT FROM payments
 		WHERE `+where+` AND created_at>=? GROUP BY d ORDER BY d DESC`,
 		func(rs *sql.Rows, d *dayRow) error { return rs.Scan(&d.Day, &d.Bills, &d.Sales) }, rid, from)
 	var total, best int64
@@ -106,8 +108,10 @@ func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
 	}
 
 	// Dishes are counted by name, so a dish copied to several branches is one line across them.
+	// Only paid bills count, like the sales above: an open bill, or a group closed without paying,
+	// sold nothing yet. The amounts are before any bill discount (shown under the heading).
 	dishes := database.List(a.db, `SELECT `+orderNameSQL+`,SUM(i.quantity),SUM(i.quantity*i.unit_price)::BIGINT
-		FROM order_items i JOIN orders o ON o.id=i.order_id
+		FROM order_items i JOIN orders o ON o.id=i.order_id JOIN table_sessions ts ON ts.id=o.session_id AND ts.status='paid'
 		WHERE `+owhere+` AND o.placed_at>=? AND o.status NOT IN ('rejected','cancelled') AND i.status!='cancelled'
 		GROUP BY 1 ORDER BY 3 DESC`,
 		func(rs *sql.Rows, d *dishRow) error { return rs.Scan(&d.Name, &d.Qty, &d.Revenue) }, rid, from)
@@ -117,7 +121,7 @@ func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 	}
 
-	hours := database.List(a.db, `SELECT EXTRACT(HOUR FROM to_timestamp(placed_at) AT TIME ZONE 'Asia/Dhaka')::INT AS h,COUNT(*)
+	hours := database.List(a.db, `SELECT EXTRACT(HOUR FROM to_timestamp(placed_at) AT TIME ZONE '`+s.R.Zone()+`')::INT AS h,COUNT(*)
 		FROM orders WHERE `+where+` AND placed_at>=? AND status NOT IN ('rejected','cancelled') GROUP BY h ORDER BY h`,
 		func(rs *sql.Rows, h *hourRow) error { return rs.Scan(&h.Hour, &h.Orders) }, rid, from)
 	busiest := 0
@@ -135,7 +139,7 @@ func (a *App) reports(w http.ResponseWriter, r *http.Request, s *Staff) {
 		byBranch = a.salesByBranch(s.R.BusinessID, from, now()+1)
 	}
 	a.render(w, r, "owner_reports", M{"Staff": s, "Page": "reports", "Days": days, "Daily": daily, "Total": total, "Bills": bills, "ByBranch": byBranch,
-		"Dishes": dishes, "Hours": hours, "Today": t.Format("2006-01-02"), "From": time.Unix(from, 0).In(a.loc).Format("2006-01-02")})
+		"Dishes": dishes, "Hours": hours, "Today": t.Format("2006-01-02"), "From": time.Unix(from, 0).In(loc).Format("2006-01-02")})
 }
 
 type removedRow struct {
@@ -148,10 +152,11 @@ type removedRow struct {
 // closing is the end-of-day report: money by payment method to match against the drawer, items
 // removed from bills, orders rejected, groups closed without payment, and bills still open.
 func (a *App) closing(w http.ResponseWriter, r *http.Request, s *Staff) {
-	day, err := time.ParseInLocation("2006-01-02", r.URL.Query().Get("day"), a.loc)
+	loc := s.R.Loc()
+	day, err := time.ParseInLocation("2006-01-02", r.URL.Query().Get("day"), loc)
 	if err != nil {
-		t := time.Now().In(a.loc)
-		day = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, a.loc)
+		t := time.Now().In(loc)
+		day = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
 	}
 	start, end := day.Unix(), day.AddDate(0, 0, 1).Unix()
 	where, rid := scope(s, "restaurant_id")
@@ -197,7 +202,7 @@ func (a *App) closing(w http.ResponseWriter, r *http.Request, s *Staff) {
 		func(rs *sql.Rows, x *auditRow) error {
 			var at int64
 			err := rs.Scan(&x.Who, &x.Action, &x.Detail, &at, &x.Branch)
-			x.At = time.Unix(at, 0).In(a.loc).Format("3:04 pm")
+			x.At = time.Unix(at, 0).In(loc).Format("3:04 pm")
 			return err
 		}, rid, start, end)
 	var openBills int
@@ -214,14 +219,15 @@ func (a *App) closing(w http.ResponseWriter, r *http.Request, s *Staff) {
 // export downloads orders, payments or reviews as a CSV file for a spreadsheet or an accountant.
 // The range is ?from=YYYY-MM-DD&to=YYYY-MM-DD (both days included), the last 30 days by default.
 func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
+	loc := s.R.Loc()
 	q := r.URL.Query()
-	t := time.Now().In(a.loc)
-	today := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, a.loc)
-	from, err := time.ParseInLocation("2006-01-02", q.Get("from"), a.loc)
+	t := time.Now().In(loc)
+	today := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
+	from, err := time.ParseInLocation("2006-01-02", q.Get("from"), loc)
 	if err != nil {
 		from = today.AddDate(0, 0, -29)
 	}
-	to, err := time.ParseInLocation("2006-01-02", q.Get("to"), a.loc)
+	to, err := time.ParseInLocation("2006-01-02", q.Get("to"), loc)
 	if err != nil {
 		to = today
 	}
@@ -279,7 +285,7 @@ func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
 			switch x := (*v.(*any)).(type) {
 			case int64: // column 0 is a time, BIGINT money columns are poisha
 				if i == 0 {
-					rec[i] = time.Unix(x, 0).In(a.loc).Format("2006-01-02 15:04")
+					rec[i] = time.Unix(x, 0).In(loc).Format("2006-01-02 15:04")
 				} else {
 					rec[i] = money.Taka(x)
 				}

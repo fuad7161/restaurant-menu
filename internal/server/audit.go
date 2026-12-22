@@ -57,10 +57,11 @@ func auditTone(action string) string {
 // activity shows the audit log, newest first, grouped by day: the latest 300 entries, or those
 // from one day to another (both included, in the restaurant's time zone; either may be left out).
 func (a *App) activity(w http.ResponseWriter, r *http.Request, s *Staff) {
+	loc := s.R.Loc()
 	q := r.URL.Query()
 	const day = "2006-01-02"
-	from, errFrom := time.ParseInLocation(day, q.Get("from"), a.loc)
-	to, errTo := time.ParseInLocation(day, q.Get("to"), a.loc)
+	from, errFrom := time.ParseInLocation(day, q.Get("from"), loc)
+	to, errTo := time.ParseInLocation(day, q.Get("to"), loc)
 	if errFrom == nil && errTo == nil && to.Before(from) {
 		from, to = to, from
 	}
@@ -82,14 +83,14 @@ func (a *App) activity(w http.ResponseWriter, r *http.Request, s *Staff) {
 		func(rs *sql.Rows, x *auditRow) error {
 			var at int64
 			err := rs.Scan(&x.Who, &x.Action, &x.Detail, &at, &x.Branch)
-			t := time.Unix(at, 0).In(a.loc)
+			t := time.Unix(at, 0).In(loc)
 			x.At, x.Time, x.Tone = t.Format("2 Jan, 3:04 pm"), t.Format("3:04 pm"), auditTone(x.Action)
-			x.day = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, a.loc)
+			x.day = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, loc)
 			return err
 		}, args...)
 
-	now := time.Now().In(a.loc)
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, a.loc)
+	now := time.Now().In(loc)
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)
 	var days []auditDay
 	for i, x := range rows {
 		if i == 0 || !x.day.Equal(rows[i-1].day) {

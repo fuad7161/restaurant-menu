@@ -372,7 +372,7 @@
 {{/* k_card is one kitchen ticket. Its top border turns amber, then red, as it waits (Settings). */}}
 {{define "k_card"}}{{$o := .O}}{{$L := .L}}{{$S := .S}}<article class="kcard k-{{$o.Status}} age-{{$o.Age}}" data-key="o{{$o.ID}}-{{$o.Status}}">
   <header><b>{{tf $L "s_table_group" $o.Table $o.Group}}</b>{{if $o.Addon}} <span class="badge">{{t $L "s_addon"}}</span>{{end}}
-    <div class="kmeta"><span class="kage">{{$o.ETA}}</span> · <span dir="ltr">#{{$o.ID}}</span> · <bdi>{{$o.PlacedBy}}</bdi> · {{agoIn $L $o.PlacedAt}}</div></header>
+    <div class="kmeta"><span class="kage">{{$o.ETA}}</span> · <span dir="ltr">#{{$o.N}}</span> · <bdi>{{$o.PlacedBy}}</bdi> · {{agoIn $L $o.PlacedAt}}</div></header>
   <ul>{{range $o.Items}}{{if ne .Status "cancelled"}}
     <li><b class="kq">{{.Qty}} ×</b> <bdi>{{.Name $L}}</bdi>{{if .Options}} <span class="muted">(<bdi>{{.Options}}</bdi>)</span>{{end}}
       {{if .Note}}<div class="note"><bdi>“{{.Note}}”</bdi></div>{{end}}</li>{{end}}{{end}}</ul>
@@ -436,7 +436,7 @@
 <h1>{{tf $L "s_table_group" .B.Table .B.Group}} <span class="badge">{{t $L (print "st_" .B.Status)}}</span></h1>
 {{range $o := .Orders}}
 <section class="card">
-  <header><b>{{tf $L "s_order_no" $o.ID}}</b> <span class="muted">{{t $L (print "st_" $o.Status)}} · <bdi>{{$o.PlacedBy}}</bdi> · {{agoIn $L $o.PlacedAt}}</span>{{if $o.Reason}} <span class="warn"><bdi>{{$o.Reason}}</bdi></span>{{end}}</header>
+  <header><b>{{tf $L "s_order_no" $o.N}}</b> <span class="muted">{{t $L (print "st_" $o.Status)}} · <bdi>{{$o.PlacedBy}}</bdi> · {{agoIn $L $o.PlacedAt}}</span>{{if $o.Reason}} <span class="warn"><bdi>{{$o.Reason}}</bdi></span>{{end}}</header>
   {{range $o.Items}}
   <div class="lrow{{if eq .Status "cancelled"}} struck{{end}}">
     <span class="grow">{{.Qty}} × <bdi>{{.Name $L}}</bdi>{{if .Options}} (<bdi>{{.Options}}</bdi>){{end}}</span>

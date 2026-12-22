@@ -512,7 +512,16 @@ func (a *App) gPlaceOrder(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if exec(tx, `DELETE FROM cart_items WHERE session_id=?`, c.S.ID) != nil ||
+	// Take out of the cart exactly what went into the order. Another phone of the group can add a
+	// dish or tap +1 while this runs (cart changes don't wait for the group's lock); emptying the
+	// whole cart would silently drop that. What is left (a new line, or the extra +1) stays.
+	for _, row := range rows {
+		if exec(tx, `UPDATE cart_items SET quantity=quantity-? WHERE id=?`, row.Qty, row.ID) != nil {
+			fail(i18n.T(c.Lang, "error"))
+			return
+		}
+	}
+	if exec(tx, `DELETE FROM cart_items WHERE session_id=? AND quantity<=0`, c.S.ID) != nil ||
 		exec(tx, `UPDATE table_sessions SET last_activity=? WHERE id=?`, now(), c.S.ID) != nil || tx.Commit() != nil {
 		fail(i18n.T(c.Lang, "error"))
 		return

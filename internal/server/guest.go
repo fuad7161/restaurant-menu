@@ -68,7 +68,7 @@ func (c *gctx) data() M {
 // infoData adds the opening hours, the "last orders at" notice near closing, and the line saying
 // which charges come on top of the menu prices.
 func (a *App) infoData(c *gctx, m M) {
-	m["Hours"], m["LastCall"] = hoursInfo(c.R, c.Lang, time.Now().In(a.loc))
+	m["Hours"], m["LastCall"] = hoursInfo(c.R, c.Lang, c.R.Now())
 	switch {
 	case c.R.VAT > 0 && c.R.Service > 0:
 		m["PriceNote"] = fmt.Sprintf(i18n.T(c.Lang, "price_note_both"), pct(c.R.VAT), pct(c.R.Service))
@@ -189,7 +189,7 @@ func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
 	}
 	// "Take orders only during opening hours": outside them the menu shows as closed to guests.
 	// A waiter ordering for a table is not held to it.
-	if c.R.IsOpen && c.R.OrdersInHours && (c.G == nil || !c.G.IsStaff) && !withinHours(c.R, time.Now().In(a.loc)) {
+	if c.R.IsOpen && c.R.OrdersInHours && (c.G == nil || !c.G.IsStaff) && !withinHours(c.R, c.R.Now()) {
 		c.R.IsOpen = false
 	}
 	// An owner who still has to confirm their email can set up, but guests can't order yet.

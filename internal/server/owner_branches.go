@@ -95,7 +95,7 @@ func (a *App) ownerBranches(w http.ResponseWriter, r *http.Request, s *Staff) {
 		FROM restaurants r WHERE r.business_id=? ORDER BY r.status='archived',r.sort_order,r.id`,
 		func(rs *sql.Rows, b *branchRow) error {
 			return rs.Scan(&b.ID, &b.BranchName, &b.Code, &b.Address, &b.Phone, &b.Status, &b.Sales, &b.Tables, &b.People)
-		}, a.dayStart(), s.R.BusinessID)
+		}, s.R.DayStart(), s.R.BusinessID)
 	q := r.URL.Query()
 	a.render(w, r, "owner_branches", M{"Staff": s, "Page": "branches", "Rows": rows, "Max": plan.MaxBranches, "InUse": len(s.Branches),
 		"Plan": plan, "PlanEnd": a.planDay(plan.Until),

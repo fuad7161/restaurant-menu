@@ -259,6 +259,6 @@ func (a *App) sessionPrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 	} else {
 		m["Method"] = i18n.T(s.Lang, "m_"+method)
 	}
-	m["At"] = time.Unix(at, 0).In(a.loc).Format("2 Jan 2006, 3:04 pm")
+	m["At"] = time.Unix(at, 0).In(s.R.Loc()).Format("2 Jan 2006, 3:04 pm")
 	a.render(w, r, "staff_bill", m)
 }

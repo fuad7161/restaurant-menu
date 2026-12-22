@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `4b3d5c6` (2026-12-22).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `da80977` (2026-12-22).
 
 ---
 
@@ -166,7 +166,7 @@ Every owner page follows the language picked at the bottom of the sidebar: Engli
 - One owner per business.
 
 ### Profile
-- The business's country (Bangladesh by default). It decides the languages: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, English only elsewhere. English is always there.
+- The business's country (Bangladesh by default). It decides the languages: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, English only elsewhere. English is always there. It also sets the time zone: opening hours, "today" on the dashboard and closing report, the busiest hours, receipts and exports follow the restaurant's local time ("Other" uses Bangladesh time).
 - Logo, brand colour (12 ready colours, all easy to read), tagline, and with one branch the restaurant name.
 - For each branch: address, phone, VAT registration number (BIN) for bills and receipts, and Google review link.
 - The logo also shows, in a circle, as the browser-tab icon on the staff and guest pages. Without a logo the tab shows Bosho's red ব.
@@ -182,7 +182,7 @@ Each branch has its own settings.
 - **Ordering network**: guests can order only on the restaurant's Wi-Fi. One tap allows the current network.
 
 ### Reports and records
-- Reports for the last 7, 30 or 90 days: sales and bills per day, average bill, sales per dish, orders per hour.
+- Reports for the last 7, 30 or 90 days: sales and bills per day, average bill, sales per dish (from paid bills, before bill discounts), orders per hour.
 - CSV downloads for any dates: orders, payments (with invoice number and discount) and reviews. They open in Excel with Bangla intact.
 - **Closing report**: money by payment method, bills paid, discounts, items removed by staff, rejected orders, groups closed without payment, bills still open. Printable.
 - **Activity log**: price changes, deleted dishes, items removed from bills, discounts, payments, bills closed without payment, rejected orders, changes to staff, passwords and charges, and branches added, closed or archived. Grouped by day with the time of each entry and a coloured label (green for payments, red for things taken away or refused, amber for discounts and price or charge changes). Pick Today, Last 7 days, Last 30 days or All time, or any From and To day; the page says how many entries the period has.

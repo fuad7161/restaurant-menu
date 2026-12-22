@@ -113,10 +113,13 @@ func (a *App) optionGroups(itemID int64) []OptGroup {
 var orderStep = map[string]int{"placed": 1, "cooking": 2, "ready": 3, "served": 4}
 
 func (a *App) loadOrders(where string, args ...any) []OView {
-	os := database.List(a.db, `SELECT o.id,o.session_id,o.status,o.reject_reason,o.placed_by,o.is_addon,o.placed_at,o.estimated_ready_at,o.ready_at,o.served_at,t.label,s.group_label
+	// N is the order's number within its group (1, 2, 3…): the number guests see, and the one staff
+	// see on the kitchen ticket and the bill, so "where is order 2?" means the same to both.
+	os := database.List(a.db, `SELECT o.id,o.session_id,o.status,o.reject_reason,o.placed_by,o.is_addon,o.placed_at,o.estimated_ready_at,o.ready_at,o.served_at,t.label,s.group_label,
+		(SELECT COUNT(*) FROM orders x WHERE x.session_id=o.session_id AND x.id<=o.id)
 		FROM orders o JOIN table_sessions s ON s.id=o.session_id JOIN tables t ON t.id=s.table_id WHERE `+where+` ORDER BY o.id`,
 		func(r *sql.Rows, o *OView) error {
-			return r.Scan(&o.ID, &o.SessionID, &o.Status, &o.Reason, &o.PlacedBy, &o.Addon, &o.PlacedAt, &o.Est, &o.ReadyAt, &o.ServedAt, &o.Table, &o.Group)
+			return r.Scan(&o.ID, &o.SessionID, &o.Status, &o.Reason, &o.PlacedBy, &o.Addon, &o.PlacedAt, &o.Est, &o.ReadyAt, &o.ServedAt, &o.Table, &o.Group, &o.N)
 		}, args...)
 	if len(os) == 0 {
 		return os
@@ -125,7 +128,6 @@ func (a *App) loadOrders(where string, args ...any) []OView {
 	ids := make([]int64, len(os))
 	byOrder := map[int64]*OView{}
 	for i := range os {
-		os[i].N = i + 1
 		os[i].Step = orderStep[os[i].Status]
 		ids[i] = os[i].ID
 		byOrder[os[i].ID] = &os[i]

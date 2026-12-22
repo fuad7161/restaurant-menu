@@ -88,22 +88,30 @@ func (a *App) gItemChange(w http.ResponseWriter, r *http.Request) {
 		if r.FormValue("action") == "minus" && qty > 1 {
 			want = qty - 1
 		}
-		var err error
-		switch ostatus {
-		case "placed": // kitchen has not accepted yet: change it right away
-			if want == 0 {
-				err = a.inTx(func(q database.Querier) error {
+		// The order's status is read again under its row lock: the kitchen may accept it at this
+		// very moment, and a change made after that needs staff approval. The group's lock comes
+		// first, so a bill being paid right now can't change either.
+		err := a.inTx(func(q database.Querier) error {
+			if !lockOpenBill(q, oid) {
+				return nil
+			}
+			if q.QueryRow(`SELECT status FROM orders WHERE id=? FOR UPDATE`, oid).Scan(&ostatus) != nil {
+				return nil
+			}
+			switch ostatus {
+			case "placed": // kitchen has not accepted yet: change it right away
+				if want == 0 {
 					if err := exec(q, `UPDATE order_items SET status='cancelled', cancelled_by=?, cancel_reason='guest cancelled before accept' WHERE id=? AND status='active'`, c.G.Name, id); err != nil {
 						return err
 					}
 					return closeEmptyOrder(q, oid)
-				})
-			} else {
-				err = exec(a.db, `UPDATE order_items SET quantity=? WHERE id=? AND status='active'`, want, id)
+				}
+				return exec(q, `UPDATE order_items SET quantity=? WHERE id=? AND status='active'`, want, id)
+			case "cooking", "ready": // staff must approve
+				return exec(q, `UPDATE order_items SET status='cancel_requested', req_qty=?, last_change='' WHERE id=? AND status='active'`, want, id)
 			}
-		case "cooking", "ready": // staff must approve
-			err = exec(a.db, `UPDATE order_items SET status='cancel_requested', req_qty=?, last_change='' WHERE id=? AND status='active'`, want, id)
-		}
+			return nil
+		})
 		if err != nil {
 			serverError(w, err)
 			return
@@ -137,7 +145,7 @@ func (a *App) callButtons(c *gctx) []callBtn {
 				continue
 			}
 			if x.Status == "pending" {
-				t := time.Unix(x.Created, 0).In(a.loc)
+				t := time.Unix(x.Created, 0).In(c.R.Loc())
 				b.Note, b.Off, b.Done = fmt.Sprintf(i18n.T(c.Lang, "called_at"), clock12(t.Hour()*60+t.Minute())), true, false
 			} else {
 				b.Note, b.Off, b.Done = i18n.T(c.Lang, "call_done"), now()-x.DoneAt < callCooldown, true
@@ -243,7 +251,7 @@ func (a *App) gReceipt(w http.ResponseWriter, r *http.Request) {
 		at = c.S.ClosedAt
 	}
 	m["Method"] = i18n.T(c.Lang, "m_"+method)
-	m["PaidAt"] = time.Unix(at, 0).In(a.loc).Format("2 Jan 2006, 3:04 pm")
+	m["PaidAt"] = time.Unix(at, 0).In(c.R.Loc()).Format("2 Jan 2006, 3:04 pm")
 	m["Ref"] = fmt.Sprintf("%d-%d", c.R.ID, c.S.ID)
 	a.render(w, r, "guest_receipt", m)
 }
