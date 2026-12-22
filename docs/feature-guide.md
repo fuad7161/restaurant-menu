@@ -2,7 +2,7 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `3b6d3f1` plus the four-language change (2026-12-20).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `79be033` (2026-12-22).
 
 ---
 
@@ -28,7 +28,8 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Scan the table QR and the restaurant's menu opens, already knowing the table.
 - The restaurant's own branding on every screen: logo, brand colour, tagline, address, phone. In a business with several branches the header reads "Kacchi Ghar · Gulshan", with that branch's address and phone.
 - A branch the owner has closed for now shows "Temporarily closed" and takes no orders. The QR code of an archived branch no longer opens.
-- English (the default), Bangla, Hindi or Arabic, from the language button at the top, switchable at any time. Arabic screens read right to left. Dish names show in Bangla for Bangla readers and in English for everyone else.
+- English (the default) and the language of the restaurant's country: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries (read right to left). Picked from the language button at the top and switchable at any time. A restaurant in any other country is English only, with no language button.
+- Dish names show in the guest's language when the owner typed one, otherwise in English.
 - Opening hours are shown, with a "last orders at …" notice in the last 30 minutes before.
 - A privacy note: only the name the guest types is kept. No phone number, no account.
 - If the restaurant allows ordering only on its Wi-Fi, a guest outside it is asked to connect first.
@@ -42,7 +43,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 ### Menu
 - Dishes by category, with photos, short descriptions, prices in taka and tags (Popular, Chef's pick, New, Vegetarian, spice level).
 - A "Recommended" row of the owner's featured dishes.
-- Search in Bangla or English, and a category bar that follows the scroll.
+- Search in any of the menu's languages, and a category bar that follows the scroll.
 - Sold-out dishes are greyed out.
 - Each dish card has its own Add button in the restaurant's colour; it fills and shows "Added" once the dish is in the cart. The cart button in the bottom bar shows the number of items and the total.
 - A line says which charges (VAT, service charge) are added on top.
@@ -79,7 +80,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - A sound alert for new orders and change requests. It repeats every 15 seconds until the order is accepted.
 - **Sold out**: switch a dish off or back on, and guests see the change at once.
 - Keeps the tablet screen awake, and can be installed on the home screen like an app.
-- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
+- English or the restaurant country's language (Bangla, Hindi or Arabic, which reads right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -91,7 +92,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Approves or declines change requests.
 - Marks dishes sold out.
 - Can view a bill and print it.
-- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
+- English or the restaurant country's language (Bangla, Hindi or Arabic, which reads right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -104,7 +105,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 - Each paid bill gets the branch's next invoice number (1, 2, 3 …), printed with the branch's code when it has one ("GUL-0042").
 - Discounts are given by the owner or a manager, not the cashier.
 - **Closing report** for any day.
-- English, Bangla, Hindi or Arabic (right to left), picked from the language dropdown at the bottom of the sidebar.
+- English or the restaurant country's language (Bangla, Hindi or Arabic, which reads right to left), picked from the language dropdown at the bottom of the sidebar.
 
 ---
 
@@ -125,7 +126,7 @@ On a bill, a manager can give a **discount** (a percent or a taka amount with a 
 
 The owner can do everything the other roles can, in every branch of the business, plus the following.
 
-The owner pages are in English. Their sidebar follows the language picked at its bottom (English, Bangla, Hindi or Arabic), like the service screens.
+Every owner page follows the language picked at the bottom of the sidebar: English or the restaurant country's language, like the service screens. Arabic pages read right to left.
 
 ### Branches
 - **Branches page**: every branch with its status, today's sales, tables and staff, and the plan line: the plan, dishes used and how many branches it allows.
@@ -147,7 +148,7 @@ The owner pages are in English. Their sidebar follows the language picked at its
 - A get-started checklist for a new restaurant: profile, menu, tables, VAT, kitchen screen.
 
 ### Menu
-- Categories, and dishes in Bangla and English with descriptions, price, photo, preparation time, tags and "featured".
+- Categories, and dishes named in English and in the restaurant country's language (a field for each), with descriptions, price, photo, preparation time, tags and "featured".
 - Photos are resized for phones automatically.
 - Options with extra prices, optionally in groups with rules: required (choose 1), up to N, or any.
 - The top of the page shows the plan and how many dishes are used, with a bar that turns amber near the limit. When the menu is full, "Add a dish" is replaced by a note with WhatsApp and call buttons to reach Bosho; deleting a dish makes room again. The manager sees the same.
@@ -164,6 +165,7 @@ The owner pages are in English. Their sidebar follows the language picked at its
 - One owner per business.
 
 ### Profile
+- The business's country (Bangladesh by default). It decides the languages: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, English only elsewhere. English is always there.
 - Logo, brand colour (12 ready colours, all easy to read), tagline, and with one branch the restaurant name.
 - For each branch: address, phone, VAT registration number (BIN) for bills and receipts, and Google review link.
 - The logo also shows, in a circle, as the browser-tab icon on the staff and guest pages. Without a logo the tab shows Bosho's red ব.
@@ -195,6 +197,7 @@ Each branch has its own settings.
 ## 7. Accounts and access (all staff)
 
 - **Sign up** creates a business, its first branch and the owner account, with the owner's email.
+- **Language**: login, sign-up, the password pages and the platform admin panel are in English, with a small language menu when the visitor's country has its own language (Bangla, Hindi or Arabic). The confirmation and password emails go out in the language the page was in.
 - Staff log in with phone number and password. Five wrong passwords lock that number for 15 minutes.
 - **Google** (owner), when Bosho has its Google keys set: "Sign up with Google" on the signup page and "Continue with Google" on the login and forgot-password pages. If the Google account's email is the owner's account email, they are logged in. Otherwise they land on "Finish setting up" with their name and email filled in from Google, and add only the restaurant name and phone; no password is asked for. The email counts as confirmed. An owner without a password sees "Set a password" on My account (they must set one before changing their email). Staff log in with phone and password only.
 - **My account**: log out on all devices. The owner also changes their own password and email there.
@@ -202,7 +205,7 @@ Each branch has its own settings.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
 - **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (the phone number under the top buttons, Call and WhatsApp buttons in the phone menu and next to the questions, a card for each in "Contact us", and all four in the footer), under the login, sign-up and forgot-password forms, and on My account.
-- **Home page in English and Bangla** (anyone): `/` in English and `/bn` in Bangla, with a "বাংলা" or "English" button at the top (also on phones). Both walk a visitor through Bosho: a phone showing the guest menu with the kitchen ticket, ready time and payment around it; what Bosho runs on; three before-and-after stories; How it works (one phone changing screen as the guest's four steps scroll past, or cards to swipe on a phone); Features, where visitors can try brand colours on a QR card; four setup steps; Refer & earn; Plans; a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language); and Contact. The page moves gently as it is scrolled, keeps still for visitors whose device asks for less motion, and has a full-screen menu on phones.
+- **Home page in four languages** (anyone): `/` in English, `/bn` in Bangla, `/hi` in Hindi and `/ar` in Arabic. The buttons at the top (also on phones) offer the languages of the visitor's country, found from Cloudflare's country header or a bundled IP database; every version stays open to search engines and links to the others. Each walks a visitor through Bosho: a phone showing the guest menu with the kitchen ticket, ready time and payment around it; what Bosho runs on; three before-and-after stories; How it works (one phone changing screen as the guest's four steps scroll past, or cards to swipe on a phone); Features, where visitors can try brand colours on a QR card; four setup steps; Refer & earn; Plans; a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language); and Contact. The page moves gently as it is scrolled, keeps still for visitors whose device asks for less motion, and has a full-screen menu on phones.
 - **Refer & earn** (anyone): the home page (after the setup steps, and linked from the top menu) offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
 
 ### Platform admin
@@ -226,15 +229,15 @@ Each branch has its own settings.
 ### A. A new restaurant gets set up (owner)
 1. Owner opens `/signup` and enters the restaurant name, their name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone (no password). This makes a business with one branch.
 2. The dashboard opens with a get-started checklist.
-3. **Profile**: logo, brand colour, tagline, address, phone, BIN, Google review link.
+3. **Profile**: country (it sets the languages), logo, brand colour, tagline, address, phone, BIN, Google review link.
 4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally Wi-Fi-only ordering.
-5. **Menu**: add categories, then dishes with photos, prices, tags and options. Each category has its own **+ Dish** button, and the search box finds a dish by its Bangla or English name.
+5. **Menu**: add categories, then dishes with photos, prices, tags and options. Each category has its own **+ Dish** button, and the search box finds a dish by any of its names. Each dish gets a name in English and in the country's language; a guest whose language has no name sees the English one.
 6. **Tables**: add tables and print the QR cards; place one card on each table.
 7. **Staff**: add manager, kitchen, waiter and cashier accounts and give them their passwords.
 8. Open the Kitchen board on the kitchen tablet and turn on its sound.
 
 ### B. A guest dines (the main flow)
-1. The guest scans the table QR. The menu opens in English; Bangla, Hindi and Arabic are in the language menu at the top.
+1. The guest scans the table QR. The menu opens in English; the country's language (Bangla, Hindi or Arabic) is in the language menu at the top.
 2. They type their name. If the table already has a group, they choose to join it (the group taps Allow) or to start a separate order.
 3. They browse, open dishes, choose options and add to the shared cart.
 4. They check the cart and the estimated total, and place the order.
@@ -362,4 +365,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), dish names in Hindi or Arabic (those guests see the English names), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Online payment (bKash, Nagad or card through a payment gateway), blog articles in Hindi or Arabic, printed table QR cards in Hindi or Arabic, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
