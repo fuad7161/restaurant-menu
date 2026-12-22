@@ -186,9 +186,9 @@ func TestLangSwitchRoute(t *testing.T) {
 	}
 }
 
-// The home page's language menu offers the languages of the visitor's country: COUNTRY_OVERRIDE
-// first, then Cloudflare's header (only behind a trusted proxy), then the IP database. Every
-// home page is there for every country; only the menu changes.
+// The home page's language switch offers every language to every visitor, the page's own marked.
+// The visitor's country (COUNTRY_OVERRIDE first, then Cloudflare's header, only behind a trusted
+// proxy, then the IP database) still decides the login, sign-up and staff pages' languages.
 func TestHomeLanguagesByCountry(t *testing.T) {
 	names := func(links []LangLink) string {
 		var out []string
@@ -197,17 +197,22 @@ func TestHomeLanguagesByCountry(t *testing.T) {
 		}
 		return strings.Join(out, " ")
 	}
-	for country, want := range map[string]string{"BD": "বাংলা", "IN": "हिन्दी", "SA": "العربية", "AE": "العربية", "US": ""} {
-		a := &App{cfg: config.Config{CountryOverride: country}}
-		d := a.homeData(httptest.NewRequest("GET", "/", nil), "en")
-		if got := names(d["LangLinks"].([]LangLink)); got != want {
-			t.Errorf("%s: menu %q, want %q", country, got, want)
+	for _, country := range []string{"BD", "IN", "SA", "US"} {
+		for _, page := range i18n.Langs {
+			a := &App{cfg: config.Config{CountryOverride: country}}
+			links := a.homeData(httptest.NewRequest("GET", homePath(page), nil), page)["LangLinks"].([]LangLink)
+			if got := names(links); got != "English বাংলা हिन्दी العربية" {
+				t.Errorf("%s on %s: switch %q, want all four languages", country, page, got)
+			}
+			for _, l := range links {
+				if l.Cur != (l.Lang == page) {
+					t.Errorf("%s on %s: %s marked current %v", country, page, l.Lang, l.Cur)
+				}
+				if want := "/lang?l=" + l.Lang + "&next=" + url.QueryEscape(homePath(l.Lang)); l.Href != want {
+					t.Errorf("%s link %q, want %q", l.Lang, l.Href, want)
+				}
+			}
 		}
-	}
-	// a visitor from the US who lands on /bn can still go back to English, and only to English
-	a := &App{cfg: config.Config{CountryOverride: "US"}}
-	if got := names(a.homeData(httptest.NewRequest("GET", "/bn", nil), "bn")["LangLinks"].([]LangLink)); got != "English" {
-		t.Errorf("US on /bn: %q", got)
 	}
 
 	r := httptest.NewRequest("GET", "/", nil)

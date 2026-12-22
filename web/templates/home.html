@@ -71,8 +71,8 @@
       <a href="{{$h.blog_href}}">{{$h.nav_blog}}</a>
     </nav>
     <div class="hdr-end">
-      {{/* the other languages this visitor's country has (LangLinks); none for English-only countries */}}
-      {{range .LangLinks}}<a class="langlink" href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}">{{.Name}}</a>{{end}}
+      {{/* every language (LangLinks), the page's own marked; short labels on phones */}}
+      <nav class="langsw-h" aria-label="{{t $L "language"}}">{{range .LangLinks}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}"{{if .Cur}} aria-current="page"{{end}}><span class="lf">{{.Name}}</span><span class="ls" aria-hidden="true">{{.Short}}</span></a>{{end}}</nav>
       <a class="hdr-login" href="/login">{{$h.nav_login}}</a>
       <a class="hbtn hbtn-primary hbtn-sm hdr-cta" href="/signup">{{$h.get_started}}</a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="{{$h.menu_open}}" data-open="{{$h.menu_open}}" data-close="{{$h.menu_close}}"><i></i><i></i></button>
@@ -526,7 +526,7 @@
       <nav class="ft-cols" aria-label="{{$h.ui_nav_footer}}">
         <div><h3>{{$h.foot_product}}</h3><a href="{{$p}}#how">{{$h.nav_how}}</a><a href="{{$p}}#features">{{$h.nav_features}}</a><a href="{{$p}}#plans">{{$h.nav_plans}}</a><a href="{{$p}}#faq">{{$h.nav_faq}}</a></div>
         <div><h3>{{$h.foot_company}}</h3><a href="{{$h.blog_href}}">{{$h.nav_blog}}</a><a href="{{$p}}#refer">{{$h.nav_refer}}</a><a href="{{$p}}#contact">{{$h.nav_contact}}</a><a href="{{$c.Facebook}}" rel="noopener" target="_blank">Facebook</a></div>
-        <div><h3>{{$h.foot_account}}</h3><a href="/login">{{$h.nav_login}}</a><a href="/signup">{{$h.foot_signup}}</a>{{range .LangLinks}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}">{{.Name}}</a>{{end}}</div>
+        <div><h3>{{$h.foot_account}}</h3><a href="/login">{{$h.nav_login}}</a><a href="/signup">{{$h.foot_signup}}</a>{{range .LangLinks}}{{if not .Cur}}<a href="{{.Href}}" hreflang="{{.Lang}}" lang="{{.Lang}}" dir="{{dir .Lang}}">{{.Name}}</a>{{end}}{{end}}</div>
       </nav>
     </div>
     <div class="ft-bottom">

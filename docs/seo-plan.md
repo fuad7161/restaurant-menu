@@ -6,7 +6,7 @@ The goal is for restaurant owners in Bangladesh to find Bosho when they search G
 
 ## Already live on bosho.food
 
-- Home page in English (`/`), Bangla (`/bn`), Hindi (`/hi`) and Arabic (`/ar`), linked to each other with hreflang (x-default is English). The switch at the top offers the languages of the visitor's country; nothing is redirected or hidden from crawlers.
+- Home page in English (`/`), Bangla (`/bn`), Hindi (`/hi`) and Arabic (`/ar`), linked to each other with hreflang (x-default is English). A switch at the top shows all four languages to every visitor; nothing is redirected or hidden from crawlers.
 - Search title and description aimed at "QR menu", "table ordering" and "Bangladesh".
 - Plans section (Free, Pro, Business) and a "Questions restaurant owners ask" section with 9 answers.
 - Structured data for Google and AI tools: organisation, app with its Free plan, and the questions and answers.

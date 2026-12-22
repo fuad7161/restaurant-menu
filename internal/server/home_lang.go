@@ -4,7 +4,6 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
-	"slices"
 
 	"bosho/internal/i18n"
 )
@@ -68,24 +67,26 @@ func homeAlts(base string) []Alt {
 }
 
 // LangLink is one entry of a public page's language menu.
-type LangLink struct{ Lang, Name, Href string }
+// LangLink is one language in the public pages' language switch: Short is what a phone shows
+// ("EN", "বাং"), Cur marks the page's own language.
+type LangLink struct {
+	Lang, Name, Short, Href string
+	Cur                     bool
+}
 
-// langLinks are the other languages a public page in cur offers this visitor: those of their
-// country, plus cur itself so a visitor who arrived on /hi from elsewhere can still go back to
-// English. hrefFor is the page in that language. The link sets the language cookie on the way, so
-// the login and sign-up pages that follow are in it too. Empty when the visitor's country has
-// only English and the page is English: no menu.
+// langShort are the languages' short labels for the switch on narrow screens.
+var langShort = map[string]string{"en": "EN", "bn": "বাং", "hi": "हिं", "ar": "ع"}
+
+// langLinks is the language switch of the public pages (home and blog): every language, in
+// registry order, whatever the visitor's country, so anyone can read Bosho's public pages in any of
+// them. The page's own language is marked Cur. hrefFor is the page in that language; a link sets
+// the language cookie on the way, so the login and sign-up pages that follow are in it when the
+// visitor's country offers it. (Pages after login keep the restaurant country's languages.)
 func (a *App) langLinks(r *http.Request, cur string, hrefFor func(lang string) string) []LangLink {
-	offer := a.visitorLangs(r)
-	if !slices.Contains(offer, cur) {
-		offer = append(offer, cur)
-	}
 	var out []LangLink
-	for _, l := range i18n.Langs { // registry order
-		if l == cur || !slices.Contains(offer, l) {
-			continue
-		}
-		out = append(out, LangLink{l, i18n.Name(l), "/lang?l=" + l + "&next=" + url.QueryEscape(hrefFor(l))})
+	for _, l := range i18n.Langs {
+		out = append(out, LangLink{Lang: l, Name: i18n.Name(l), Short: langShort[l], Cur: l == cur,
+			Href: "/lang?l=" + l + "&next=" + url.QueryEscape(hrefFor(l))})
 	}
 	return out
 }
