@@ -174,7 +174,7 @@ html.lenis, html.lenis body { height: auto; }
 .rd-dot { width: 8px; height: 8px; border-radius: 50%; background: #f97316; box-shadow: 0 0 0 0 rgba(249, 115, 22, .5); animation: ping 2s ease-out infinite; }
 @keyframes ping { 70%, 100% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); } }
 .rd p { margin: 6px 0 10px !important; color: var(--h-muted); }
-.rd p b { color: var(--h-ink); font-size: .9375rem; }
+.rd p b { color: var(--h-ink); font-size: .9375rem; white-space: nowrap; }
 .rd-bar { display: block; height: 6px; border-radius: 99px; background: var(--h-bg-2); overflow: hidden; }
 .rd-bar i { display: block; width: 58%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f97316, var(--amber)); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
@@ -614,10 +614,11 @@ small.lang-dish { padding: 6px 16px; border-radius: 999px; background: var(--bra
 @media (max-width: 1080px) {
   .hdr-nav a { padding: 8px 9px; }
   .hero-stage { --pw: 272px; height: 560px; }
-  .fc-ticket { left: calc(50% - 390px); width: 236px; }
-  .fc-ready { right: calc(50% - 380px); }
-  .fc-paid { right: calc(50% - 360px); top: 300px; }
-  .fc-qr { left: calc(50% - 320px); top: 330px; width: 118px; }
+  /* never past the screen edge: a card that sticks out makes the whole page scroll sideways */
+  .fc-ticket { left: max(12px, calc(50% - 390px)); width: 236px; }
+  .fc-ready { right: max(12px, calc(50% - 380px)); }
+  .fc-paid { right: max(12px, calc(50% - 360px)); top: 300px; }
+  .fc-qr { left: max(12px, calc(50% - 320px)); top: 330px; width: 118px; }
   .fc-review { display: none; }
   .bento { grid-template-columns: 1fr 1fr; }
   .bx-wide, .bx-full { grid-column: 1 / -1; }

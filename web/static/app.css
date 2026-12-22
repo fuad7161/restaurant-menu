@@ -455,7 +455,9 @@ dialog.sheet { border-radius: 24px 24px 0 0; }
 .bill { margin: 24px 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .bill h2 { margin: 0 0 12px; }
 .calls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0; align-items: start; }
-.callbtn { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+/* each button and its note share rows with the other two, so a label that wraps to two lines
+   ("ওয়েটার ডাকুন") makes all three buttons equally tall */
+.callbtn { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-self: stretch; align-content: start; gap: 4px; text-align: center; }
 .calls .btn { flex-direction: column; gap: 2px; width: 100%; min-height: 64px; font-size: .875rem; }
 .calls .btn .ic { font-size: 1.25rem; line-height: 1; }
 .calls .btn.answered { border-color: var(--ok); color: var(--ok); }

@@ -120,9 +120,9 @@
       <div class="tk">
         <div class="tk-top"><span class="tk-badge">{{template "hi_bell"}}{{$h.ui_new}}</span><b>{{printf (t $L "s_table") "4"}}</b></div>
         <ul class="tk-lines">
-          <li><b>1×</b>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি{{else}}Kacchi Biryani{{end}}</li>
-          <li><b>1×</b>{{if eq $L "bn"}}শিক কাবাব{{else}}Seekh Kebab{{end}}<em>{{$h.ui_note}}</em></li>
-          <li class="tk-live"><b>1×</b>{{if eq $L "bn"}}বোরহানি{{else}}Borhani{{end}}</li>
+          <li><b>1×</b>{{$h.d_kacchi}}</li>
+          <li><b>1×</b>{{$h.d_kebab}}<em>{{$h.ui_note}}</em></li>
+          <li class="tk-live"><b>1×</b>{{$h.d_borhani}}</li>
         </ul>
         <div class="tk-foot"><span class="tk-time">0:42</span><span class="tk-btn">{{t $L "s_accept"}}</span></div>
       </div>
@@ -154,13 +154,13 @@
 {{define "h_phone_menu"}}{{$h := .H}}{{$L := or .Lang "en"}}
 <div class="phone"><div class="phone-scr">
   <div class="ps-bar"><span>9:41</span><i class="ps-notch"></i><span class="ps-sig"><i></i><i></i><i></i></span></div>
-  <div class="ps-head"><span class="ps-mark">D</span><span class="ps-rn"><b>Demo Kitchen</b><small>{{printf (t $L "s_table") "4"}}</small></span><span class="ps-lang"><i{{if ne $L "bn"}} class="on"{{end}}>EN</i><i{{if eq $L "bn"}} class="on"{{end}}>বাং</i></span></div>
+  <div class="ps-head"><span class="ps-mark">D</span><span class="ps-rn"><b>Demo Kitchen</b><small>{{printf (t $L "s_table") "4"}}</small></span><span class="ps-lang"><i{{if eq $L "en"}} class="on"{{end}}>EN</i><i{{if ne $L "en"}} class="on"{{end}}>{{$h.ui_lang_local}}</i></span></div>
   <div class="ps-search">{{template "hi_search"}}<span>{{t $L "search_ph"}}</span></div>
   <div class="ps-chips"><i class="on">{{t $L "tag_popular"}}</i><i>{{$h.ui_c1}}</i><i>{{$h.ui_c2}}</i><i>{{$h.ui_c3}}</i></div>
-  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/biryani.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>কাচ্চি বিরিয়ানি</b><small>Kacchi Biryani</small>{{else}}<b>Kacchi Biryani</b><small>কাচ্চি বিরিয়ানি</small>{{end}}<em>৳320</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
-  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/kebab.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>শিক কাবাব</b><small>Seekh Kebab</small>{{else}}<b>Seekh Kebab</b><small>শিক কাবাব</small>{{end}}<em>৳160</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
-  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/drink.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>বোরহানি</b><small>Borhani</small>{{else}}<b>Borhani</b><small>বোরহানি</small>{{end}}<em>৳60</em></span><span class="ps-add ps-add-live"><span class="ps-plus">+</span>{{template "hi_check"}}</span></div>
-  <div class="ps-dish ps-dish-dim"><span class="ps-pic"><img src="{{asset "img/thali.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm">{{if eq $L "bn"}}<b>ভর্তা থালি</b><small>Bhorta Thali</small>{{else}}<b>Bhorta Thali</b><small>ভর্তা থালি</small>{{end}}<em>৳220</em></span><span class="ps-add"><span class="ps-plus">+</span></span></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/biryani.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm"><b>{{$h.d_kacchi}}</b><small>{{$h.d_kacchi_alt}}</small><em>৳320</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/kebab.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm"><b>{{$h.d_kebab}}</b><small>{{$h.d_kebab_alt}}</small><em>৳160</em></span><span class="ps-add is-on">{{template "hi_check"}}</span></div>
+  <div class="ps-dish"><span class="ps-pic"><img src="{{asset "img/drink.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm"><b>{{$h.d_borhani}}</b><small>{{$h.d_borhani_alt}}</small><em>৳60</em></span><span class="ps-add ps-add-live"><span class="ps-plus">+</span>{{template "hi_check"}}</span></div>
+  <div class="ps-dish ps-dish-dim"><span class="ps-pic"><img src="{{asset "img/thali.svg"}}" alt="" width="44" height="36"></span><span class="ps-nm"><b>{{$h.d_thali}}</b><small>{{$h.d_thali_alt}}</small><em>৳220</em></span><span class="ps-add"><span class="ps-plus">+</span></span></div>
   <div class="ps-cart"><span class="ps-swap"><i class="a">{{$h.ui_items2}}</i><i class="b">{{$h.ui_items}}</i></span><span class="ps-swap ps-tot"><i class="a">৳480</i><i class="b">৳540</i></span></div>
 </div></div>{{end}}
 
@@ -226,15 +226,15 @@
       <div class="why-vis why-vis--dark" data-clip aria-hidden="true"><div class="why-vis-in" data-drift>
         <div class="v-board">
           <div class="v-col v-col-new"><b>{{t $L "s_new"}} <i>2</i></b>
-            <div class="v-tk"><span>{{printf (t $L "s_table") "4"}}</span><small>0:42</small><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি · শিক কাবাব{{else}}Kacchi Biryani · Seekh Kebab{{end}}</p><em>{{$h.ui_note}}</em></div>
-            <div class="v-tk"><span>{{printf (t $L "s_table") "9"}}</span><small>1:10</small><p>{{if eq $L "bn"}}চা ×২{{else}}Tea ×2{{end}}</p></div>
+            <div class="v-tk"><span>{{printf (t $L "s_table") "4"}}</span><small>0:42</small><p>{{$h.d_kacchi}} · {{$h.d_kebab}}</p><em>{{$h.ui_note}}</em></div>
+            <div class="v-tk"><span>{{printf (t $L "s_table") "9"}}</span><small>1:10</small><p>{{$h.d_tea}} ×{{num $L 2}}</p></div>
           </div>
           <div class="v-col v-col-cook"><b>{{t $L "s_cooking"}} <i>2</i></b>
-            <div class="v-tk v-tk-amber"><span>{{printf (t $L "s_table") "2"}}</span><small>9:15</small><p>{{if eq $L "bn"}}ফুচকা · বোরহানি{{else}}Fuchka · Borhani{{end}}</p></div>
-            <div class="v-tk v-tk-red"><span>{{printf (t $L "s_table") "6"}}</span><small>16:40</small><p>{{if eq $L "bn"}}ভর্তা থালি{{else}}Bhorta Thali{{end}}</p></div>
+            <div class="v-tk v-tk-amber"><span>{{printf (t $L "s_table") "2"}}</span><small>9:15</small><p>{{$h.d_fuchka}} · {{$h.d_borhani}}</p></div>
+            <div class="v-tk v-tk-red"><span>{{printf (t $L "s_table") "6"}}</span><small>16:40</small><p>{{$h.d_thali}}</p></div>
           </div>
           <div class="v-col v-col-ready"><b>{{t $L "st_ready"}} <i>1</i></b>
-            <div class="v-tk v-tk-ok"><span>{{printf (t $L "s_table") "7"}}</span><small>{{template "hi_check"}}</small><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি ×৩{{else}}Kacchi Biryani ×3{{end}}</p></div>
+            <div class="v-tk v-tk-ok"><span>{{printf (t $L "s_table") "7"}}</span><small>{{template "hi_check"}}</small><p>{{$h.d_kacchi}} ×{{num $L 3}}</p></div>
           </div>
         </div>
       </div></div>
@@ -269,7 +269,7 @@
 
 {{/* ---------- 5. product showcase: the guest's four steps beside one phone; on wide screens the
    phone stays in place while the steps scroll past, on phones the steps are tabs ---------- */}}
-{{define "h_how"}}{{$h := .H}}{{$L := or .Lang "en"}}{{$bn := eq $L "bn"}}
+{{define "h_how"}}{{$h := .H}}{{$L := or .Lang "en"}}
 <section class="sec how" id="how" aria-labelledby="how-h" data-story>
   <div class="wrap">
     <header class="sec-head" data-reveal>
@@ -279,10 +279,10 @@
     </header>
     <div class="story">
       <ol class="story-steps">
-        <li class="story-step is-active"><button class="story-tab" type="button" aria-pressed="true" data-step="0"><span class="story-n">{{if $bn}}১{{else}}1{{end}}</span><span>{{$h.how1_h}}</span></button><p>{{$h.how1_p}}</p></li>
-        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="1"><span class="story-n">{{if $bn}}২{{else}}2{{end}}</span><span>{{$h.how2_h}}</span></button><p>{{$h.how2_p}}</p></li>
-        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="2"><span class="story-n">{{if $bn}}৩{{else}}3{{end}}</span><span>{{$h.how3_h}}</span></button><p>{{$h.how3_p}}</p></li>
-        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="3"><span class="story-n">{{if $bn}}৪{{else}}4{{end}}</span><span>{{$h.how4_h}}</span></button><p>{{$h.how4_p}}</p></li>
+        <li class="story-step is-active"><button class="story-tab" type="button" aria-pressed="true" data-step="0"><span class="story-n">{{num $L 1}}</span><span>{{$h.how1_h}}</span></button><p>{{$h.how1_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="1"><span class="story-n">{{num $L 2}}</span><span>{{$h.how2_h}}</span></button><p>{{$h.how2_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="2"><span class="story-n">{{num $L 3}}</span><span>{{$h.how3_h}}</span></button><p>{{$h.how3_p}}</p></li>
+        <li class="story-step"><button class="story-tab" type="button" aria-pressed="false" data-step="3"><span class="story-n">{{num $L 4}}</span><span>{{$h.how4_h}}</span></button><p>{{$h.how4_p}}</p></li>
       </ol>
       <div class="story-stage" aria-hidden="true">
         <div class="story-pin">
@@ -301,9 +301,9 @@
 
             <div class="scr scr-cart">
               <div class="s-title"><b>{{t $L "cart"}}</b><small>{{printf (t $L "s_table") "4"}}</small></div>
-              <div class="s-line"><span class="av av-a">R</span><span class="s-nm"><b>{{if $bn}}কাচ্চি বিরিয়ানি{{else}}Kacchi Biryani{{end}}</b><small>Rafi</small></span><em>৳320</em></div>
-              <div class="s-line"><span class="av av-b">N</span><span class="s-nm"><b>{{if $bn}}শিক কাবাব{{else}}Seekh Kebab{{end}}</b><small>Nadia · {{$h.ui_note}}</small></span><em>৳160</em></div>
-              <div class="s-line"><span class="av av-c">{{if $bn}}আ{{else}}Y{{end}}</span><span class="s-nm"><b>{{if $bn}}বোরহানি{{else}}Borhani{{end}}</b><small>{{$h.ui_you}}</small></span><em>৳60</em></div>
+              <div class="s-line"><span class="av av-a">R</span><span class="s-nm"><b>{{$h.d_kacchi}}</b><small>Rafi</small></span><em>৳320</em></div>
+              <div class="s-line"><span class="av av-b">N</span><span class="s-nm"><b>{{$h.d_kebab}}</b><small>Nadia · {{$h.ui_note}}</small></span><em>৳160</em></div>
+              <div class="s-line"><span class="av av-c">{{$h.ui_you_initial}}</span><span class="s-nm"><b>{{$h.d_borhani}}</b><small>{{$h.ui_you}}</small></span><em>৳60</em></div>
               <div class="s-sum"><span>{{t $L "subtotal"}}</span><b>৳540</b></div>
               <div class="s-btn">{{t $L "place_order"}}</div>
             </div>
@@ -351,7 +351,7 @@
       <article class="bx bx-wide">
         <div class="bx-vis" aria-hidden="true">
           <div class="age">
-            <div class="age-tk"><span>{{printf (t $L "s_table") "4"}}</span><b class="age-time"><i class="a">0:42</i><i class="b">9:15</i><i class="c">16:40</i></b><p>{{if eq $L "bn"}}কাচ্চি বিরিয়ানি · শিক কাবাব{{else}}Kacchi Biryani · Seekh Kebab{{end}}</p><span class="age-btn">{{t $L "s_mark_ready"}}</span></div>
+            <div class="age-tk"><span>{{printf (t $L "s_table") "4"}}</span><b class="age-time"><i class="a">0:42</i><i class="b">9:15</i><i class="c">16:40</i></b><p>{{$h.d_kacchi}} · {{$h.d_kebab}}</p><span class="age-btn">{{t $L "s_mark_ready"}}</span></div>
             <div class="age-legend"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
           </div>
         </div>
@@ -398,7 +398,7 @@
 </section>{{end}}
 
 {{/* ---------- 7. how to get started: four steps on a line that fills as you scroll ---------- */}}
-{{define "h_setup"}}{{$h := .H}}{{$L := or .Lang "en"}}{{$bn := eq $L "bn"}}
+{{define "h_setup"}}{{$h := .H}}{{$L := or .Lang "en"}}
 <section class="sec setup" id="setup" aria-labelledby="setup-h">
   <div class="wrap">
     <header class="sec-head" data-reveal>
@@ -409,10 +409,10 @@
     <div class="su-steps" data-steps>
       <div class="steps-line" aria-hidden="true"><i></i></div>
       <ol>
-        <li class="stp"><span class="stp-dot">{{template "si_store"}}</span><span class="stp-n">{{if $bn}}০১{{else}}01{{end}}</span><h3>{{$h.setup1_h}}</h3><p>{{$h.setup1_p}}</p></li>
-        <li class="stp"><span class="stp-dot">{{template "hi_book"}}</span><span class="stp-n">{{if $bn}}০২{{else}}02{{end}}</span><h3>{{$h.setup2_h}}</h3><p>{{$h.setup2_p}}</p></li>
-        <li class="stp"><span class="stp-dot">{{template "i_print"}}</span><span class="stp-n">{{if $bn}}০৩{{else}}03{{end}}</span><h3>{{$h.setup3_h}}</h3><p>{{$h.setup3_p}}</p></li>
-        <li class="stp"><span class="stp-dot">{{template "si_people"}}</span><span class="stp-n">{{if $bn}}০৪{{else}}04{{end}}</span><h3>{{$h.setup4_h}}</h3><p>{{$h.setup4_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "si_store"}}</span><span class="stp-n">{{num $L 0}}{{num $L 1}}</span><h3>{{$h.setup1_h}}</h3><p>{{$h.setup1_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "hi_book"}}</span><span class="stp-n">{{num $L 0}}{{num $L 2}}</span><h3>{{$h.setup2_h}}</h3><p>{{$h.setup2_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "i_print"}}</span><span class="stp-n">{{num $L 0}}{{num $L 3}}</span><h3>{{$h.setup3_h}}</h3><p>{{$h.setup3_p}}</p></li>
+        <li class="stp"><span class="stp-dot">{{template "si_people"}}</span><span class="stp-n">{{num $L 0}}{{num $L 4}}</span><h3>{{$h.setup4_h}}</h3><p>{{$h.setup4_p}}</p></li>
       </ol>
     </div>
   </div>

@@ -161,7 +161,9 @@ var templateFuncs = template.FuncMap{
 	"hasTag":   hasTag,
 	"dishTags": func() []string { return dishTags },
 	// tf is t with fmt arguments: {{tf .Lang "s_table" .Label}}
-	"tf": func(lang, key string, args ...any) string { return fmt.Sprintf(i18n.T(lang, key), args...) },
+	// num writes a number in the language's digits (Bangla digits on Bangla pages).
+	"num": num,
+	"tf":  func(lang, key string, args ...any) string { return fmt.Sprintf(i18n.T(lang, key), args...) },
 	// pick chooses the Bangla or English name, falling back to whichever exists: Bangla for a
 	// Bangla reader, English for the others (see i18n.Pick).
 	"pick": i18n.Pick,

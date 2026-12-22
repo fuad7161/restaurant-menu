@@ -442,7 +442,7 @@
     <div class="tcacts">
     {{range .Groups}}
       <form method="post" action="/staff/tables/{{$tid}}/open"><input type="hidden" name="session" value="{{.ID}}">
-        <button class="btn sm">{{tf $L "s_group" .Label}}{{if .First}} · {{.First}}{{end}}</button></form>
+        <button class="btn sm">{{tf $L "s_group" .Label}}{{if .First}} · <bdi>{{.First}}</bdi>{{end}}</button></form>
     {{end}}
       <form method="post" action="/staff/tables/{{.ID}}/open"><button class="btn sm ghost">{{t $L "s_new_group"}}</button></form>
     </div>
