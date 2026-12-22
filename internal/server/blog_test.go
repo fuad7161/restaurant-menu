@@ -135,19 +135,26 @@ func TestBlogPages(t *testing.T) {
 	}
 }
 
-// An article in one language only has no hreflang links, and its language link goes to the other
-// language's blog.
+// An article in one language only has no hreflang links, and for a visitor from Bangladesh its
+// language link goes to the Bangla blog.
 func TestBlogPostWithoutTranslation(t *testing.T) {
 	a, _ := blogApp(t)
 	saved := blogPosts
 	t.Cleanup(func() { blogPosts = saved })
 	blogPosts = []blogPost{{Slug: "qr-menu-for-restaurant", Lang: "en", Title: "T", Description: "D", Published: "2026-12-19", ReadMin: 1}}
+	a.cfg.CountryOverride = "BD"
 	d := a.blogPostData(httptest.NewRequest("GET", "/blog/qr-menu-for-restaurant", nil), blogPosts[0])
-	if seo := d["SEO"].(SEO); seo.AltEn != "" || seo.AltBn != "" {
-		t.Errorf("hreflang for an article in one language: %q %q", seo.AltEn, seo.AltBn)
+	if seo := d["SEO"].(SEO); len(seo.Alts) != 0 {
+		t.Errorf("hreflang for an article in one language: %v", seo.Alts)
 	}
-	if d["LangHref"] != "/bn/blog" {
-		t.Errorf("language link %v, want /bn/blog", d["LangHref"])
+	if l := d["LangLinks"].([]LangLink); len(l) != 1 || l[0].Href != "/lang?l=bn&next=%2Fbn%2Fblog" {
+		t.Errorf("language links %v, want one to /bn/blog", l)
+	}
+	// a visitor from India gets the Hindi home page: the blog has no Hindi articles
+	a.cfg.CountryOverride = "IN"
+	d = a.blogPostData(httptest.NewRequest("GET", "/blog/qr-menu-for-restaurant", nil), blogPosts[0])
+	if l := d["LangLinks"].([]LangLink); len(l) != 1 || l[0].Href != "/lang?l=hi&next=%2Fhi" {
+		t.Errorf("language links from India %v, want one to /hi", l)
 	}
 }
 

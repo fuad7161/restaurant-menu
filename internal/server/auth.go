@@ -108,8 +108,8 @@ func (a *App) currentStaff(r *http.Request) *Staff {
 		// so no banner, no "Send it again" and no waiting. Nothing is written to the database.
 		s.EmailVerified = true
 	}
-	s.Lang = i18n.StaffLang(r)
-	noteStaffLive(r, &s) // a write here concerns this branch's screens (see live.go)
+	s.Lang = i18n.FromRequest(r, true, s.R.Langs()) // the languages of the restaurant's country
+	noteStaffLive(r, &s)                            // a write here concerns this branch's screens (see live.go)
 	return &s
 }
 

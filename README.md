@@ -59,6 +59,7 @@ Tables are created by the migrations on the first start. Any S3-compatible store
 | `FACEBOOK_APP_ID` | empty | Facebook App ID, added to the home page's link-preview tags as `fb:app_id` (removes the Sharing Debugger's warning and turns on Facebook's link statistics). From developers.facebook.com -> **My Apps** -> the app -> **App settings** -> **Basic** |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | Sign in and sign up with Google for owners ("Continue with Google" on the login and forgot-password pages, "Sign up with Google" on signup). A Google account whose email is an owner's account email logs in; any other goes to signup with the name and confirmed email filled in. Without both, the buttons are hidden. From [Google Cloud Console](https://console.cloud.google.com/apis/credentials) -> **Create credentials** -> **OAuth client ID** -> **Web application**, with the redirect URI `<BASE_URL>/auth/google/callback` (for example `https://bosho.food/auth/google/callback`; `http://localhost:8081/auth/google/callback` for local testing). Google refuses plain-HTTP LAN addresses such as `http://192.168.x.x` |
 | `TRUST_PROXY` | off | `1` when a reverse proxy (Cloudflare, Fly, Render, nginx) sits in front: guest addresses are then read from `X-Forwarded-For`. Needed for **Ordering network**; leave off otherwise, or anyone could fake their address |
+| `COUNTRY_OVERRIDE` | empty | A two-letter country code (`BD`, `IN`, `SA`, `US`) every visitor counts as from, to test the language menu locally. Empty: the country comes from Cloudflare's `CF-IPCountry` header when `TRUST_PROXY=1`, else from the IP database built into the app (DB-IP Lite, `internal/geo`; refresh it monthly with `make geoip`). The country decides the languages the home, blog, login, sign-up and admin pages offer: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, always with English; English only elsewhere. Guest, staff and owner pages follow the restaurant's country (owner profile) instead |
 | `LOG_REQUESTS` | off | `1` logs every request (method, path, status, time) while debugging; see them with `make logs` or `docker logs -f restaurant-menu-app-1`. Off normally: refreshing screens would fill the log. Errors, refused and slow requests are always logged |
 
 ## Project layout
@@ -75,7 +76,8 @@ internal/
   cache/              Redis change counter that lets unchanged screens skip the database
   money/              taka and poisha parsing, formatting, percentages
   mail/               sending emails through Brevo, SMTP (Gmail) or Resend, or into the log when none is set
-  i18n/               English, Bangla, Hindi and Arabic texts for guest and staff service screens
+  i18n/               the language registry, the texts in English, Bangla, Hindi and Arabic, and the languages each country is offered
+  geo/                IP address to country, from the built-in DB-IP Lite database (IP Geolocation by DB-IP, https://db-ip.com, CC BY 4.0)
   server/             HTTP handlers
     server.go           app wiring, routes, rendering
     middleware.go       request ids and logging, crash recovery, security headers, cross-site check, rate limits, time limit

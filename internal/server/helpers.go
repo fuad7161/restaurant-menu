@@ -172,6 +172,10 @@ var templateFuncs = template.FuncMap{
 	"langs":    func() []string { return i18n.Langs },
 	"langname": i18n.Name,
 	"dir":      i18n.Dir,
+	// countries are the countries an owner can put their restaurant in (i18n.Countries).
+	"countries": func() []i18n.Country { return i18n.Countries },
+	// homepath is the home page in a language: "/" for English, "/bn" for Bangla.
+	"homepath": homePath,
 	// langonly is page data with only the language, for a head whose page data means something
 	// else (the admin pages' "Staff" is a list of rows).
 	"langonly": func(l any) M { return M{"Lang": l} },

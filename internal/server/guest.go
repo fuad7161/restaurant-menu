@@ -136,7 +136,7 @@ func deviceToken(w http.ResponseWriter, r *http.Request) string {
 }
 
 func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
-	c := &gctx{Tok: r.PathValue("tok"), Lang: i18n.Lang(r)}
+	c := &gctx{Tok: r.PathValue("tok")}
 	err := a.db.QueryRow(`SELECT t.id,t.label,`+restCols+`
 		FROM tables t JOIN restaurants r ON r.id=t.restaurant_id WHERE t.qr_token=? AND t.is_active AND r.status!='archived'`, c.Tok).
 		Scan(append([]any{&c.Tbl.ID, &c.Tbl.Label}, c.R.dest()...)...)
@@ -144,6 +144,9 @@ func (a *App) gctx(w http.ResponseWriter, r *http.Request) (*gctx, bool) {
 		http.NotFound(w, r)
 		return nil, false
 	}
+	// the restaurant's country, not the guest's, decides the languages: a tourist in Dhaka gets
+	// English and Bangla
+	c.Lang = i18n.FromRequest(r, false, c.R.Langs())
 	if !a.guestNetworkOK(r, c.R.ID, c.R.Networks) {
 		if r.Header.Get("HX-Request") != "" {
 			w.Header().Set("HX-Redirect", c.url(""))

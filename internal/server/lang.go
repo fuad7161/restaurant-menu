@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	"bosho/internal/geo"
 	"bosho/internal/i18n"
 )
 
@@ -15,9 +16,34 @@ func isStaffPath(p string) bool {
 	return strings.HasPrefix(p, "/staff") || strings.HasPrefix(p, "/owner") || strings.HasPrefix(p, "/admin")
 }
 
-// pageLang is the language of a page that is not tied to a restaurant: the visitor's choice.
+// visitorCountry is the country the visitor is in ("BD"), or "" when unknown: COUNTRY_OVERRIDE
+// when set (for testing); else Cloudflare's CF-IPCountry header, when Cloudflare is in front
+// (TRUST_PROXY=1); else the built-in IP database. Never an outside service, and never a reason to
+// redirect or hide a page: search engines crawl from the US and must see every page.
+func (a *App) visitorCountry(r *http.Request) string {
+	if a.cfg.CountryOverride != "" {
+		return a.cfg.CountryOverride
+	}
+	if a.cfg.TrustProxy {
+		// Cloudflare sends "XX" for unknown and "T1" for Tor
+		if c := strings.ToUpper(r.Header.Get("CF-IPCountry")); len(c) == 2 && c != "XX" && c != "T1" {
+			return c
+		}
+	}
+	if ip, ok := a.clientIP(r); ok {
+		return geo.Country(ip.String())
+	}
+	return ""
+}
+
+// visitorLangs are the languages offered on a page that belongs to no restaurant (home, blog,
+// login, sign-up, admin): those of the visitor's country.
+func (a *App) visitorLangs(r *http.Request) []string { return i18n.Offered(a.visitorCountry(r)) }
+
+// pageLang is the language of a page that belongs to no restaurant: the visitor's choice among
+// the languages of their country, else English.
 func (a *App) pageLang(r *http.Request) string {
-	return i18n.FromRequest(r, isStaffPath(r.URL.Path), nil)
+	return i18n.FromRequest(r, isStaffPath(r.URL.Path), a.visitorLangs(r))
 }
 
 // withLang fills in "Lang" when the handler left it out: the staff member's language on staff

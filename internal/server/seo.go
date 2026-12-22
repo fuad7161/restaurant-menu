@@ -10,7 +10,7 @@ import (
 	"bosho/internal/i18n"
 )
 
-// The public home page in English (/) and Bangla (/bn), and what search engines and AI search
+// The public home page in English (/), Bangla (/bn), Hindi (/hi) and Arabic (/ar), and what search engines and AI search
 // tools read: robots.txt, sitemap.xml, llms.txt, the title, description, link previews and
 // structured data (JSON-LD). Every other page is marked noindex (see indexable).
 
@@ -19,19 +19,24 @@ import (
 // (blog.go) is public.
 func indexable(path string) bool {
 	switch path {
-	case "/", "/bn", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/blog", "/bn/blog":
+	case "/", "/bn", "/hi", "/ar", "/robots.txt", "/sitemap.xml", "/llms.txt", "/favicon.ico", "/blog", "/bn/blog":
 		return true
 	}
 	return strings.HasPrefix(path, "/static/") || strings.HasPrefix(path, "/blog/") || strings.HasPrefix(path, "/bn/blog/")
 }
 
 func (a *App) seoRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /bn", func(w http.ResponseWriter, r *http.Request) {
-		if a.goInside(w, r) {
-			return
+	for _, l := range i18n.Langs {
+		if l == i18n.Default {
+			continue // English is / (guestRoutes)
 		}
-		a.render(w, r, "home", a.homeData(r, "bn"))
-	})
+		mux.HandleFunc("GET "+homePath(l), func(w http.ResponseWriter, r *http.Request) {
+			if a.goInside(w, r) {
+				return
+			}
+			a.render(w, r, "home", a.homeData(r, l))
+		})
+	}
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
@@ -67,6 +72,7 @@ Disallow: /auth/
 Disallow: /events
 Disallow: /uploads/
 Disallow: /icon/
+Disallow: /lang
 
 Sitemap: %s/sitemap.xml
 `
@@ -74,10 +80,11 @@ Sitemap: %s/sitemap.xml
 // SEO is what a public page puts in its <head> (see "phead").
 type SEO struct {
 	Lang, Title, Description string
-	Canonical, AltEn, AltBn  string // absolute addresses
+	Canonical                string // absolute address
+	Alts                     []Alt  // the page in every language it exists in (hreflang); none for a page in one language
 	Image                    string // absolute address of the 1200×630 link-preview picture
 	ImageAlt                 string // what Image shows; empty = the home page's picture text
-	LocaleOG                 string // en_US or bn_BD
+	LocaleOG                 string // og:locale, from the language registry: en_US, bn_BD, hi_IN, ar_AR
 	FBAppID                  string // FACEBOOK_APP_ID; empty = no fb:app_id tag
 	OGType                   string // og:type: "website" when empty, "article" for blog articles
 	JSONLD                   template.JS
@@ -96,28 +103,22 @@ type homePlanCard struct {
 // homeData is everything the home template needs in one language.
 func (a *App) homeData(r *http.Request, lang string) M {
 	b := a.base(r)
-	t := homeText[lang]
-	faq := homeFAQ[lang]
-	page := b + "/"
-	if lang == "bn" {
-		page = b + "/bn"
-	}
+	t := homeT(lang)
+	faq := homeFAQIn(lang)
+	page := b + homePath(lang)
 	seo := SEO{Lang: lang, Title: string(t["title"]), Description: string(t["description"]),
-		Canonical: page, AltEn: b + "/", AltBn: b + "/bn", Image: b + asset("img/og.png"), LocaleOG: "en_US", FBAppID: a.cfg.FacebookAppID}
-	if lang == "bn" {
-		seo.LocaleOG = "bn_BD"
-	}
+		Canonical: page, Alts: homeAlts(b), Image: b + asset("img/og.png"), LocaleOG: i18n.Get(lang).Locale, FBAppID: a.cfg.FacebookAppID}
 	seo.JSONLD = jsonLD(b, page, lang, seo.Description, faq)
 	// Nums are the figures in the "Proof" strip, in this language's digits (home.js counts up to them).
 	nums := M{"zero": num(lang, 0), "ten": num(lang, 10), "free": num(lang, freePlan.Dishes), "free_n": freePlan.Dishes, "four": num(lang, 4)}
 	return M{"SEO": seo, "H": t, "FAQ": faq, "Plans": homePlans(lang), "Lang": lang, "Home": true, "Pre": "",
-		"Nums": nums, "Swatches": Swatches[:6]}
+		"Nums": nums, "Swatches": Swatches[:6], "LangLinks": a.langLinks(r, lang, homePath)}
 }
 
 // homePlans turns the plans (plans.go) into the home page's cards, so the page always shows the
 // limits the code enforces.
 func homePlans(lang string) []homePlanCard {
-	t := homeText[lang]
+	t := homeT(lang)
 	var out []homePlanCard
 	for _, p := range plans {
 		c := homePlanCard{Name: p.Name, Free: p.Key == freePlan.Key, Mid: p.Key == "pro"}
@@ -157,14 +158,14 @@ func jsonLD(base, page, lang, desc string, faq []faqItem) template.JS {
 		"url": base + "/", "logo": base + asset("img/icon-512.png"), "email": contact.Email, "telephone": contact.Phone,
 		"sameAs": []string{contact.Facebook},
 		"contactPoint": map[string]any{"@type": "ContactPoint", "telephone": contact.Phone, "email": contact.Email,
-			"contactType": "sales", "areaServed": "BD", "availableLanguage": []string{"en", "bn"}},
+			"contactType": "sales", "areaServed": "BD", "availableLanguage": i18n.Langs},
 	}
 	site := map[string]any{"@type": "WebSite", "@id": base + "/#website", "name": "Bosho", "url": base + "/",
-		"inLanguage": []string{"en", "bn"}, "publisher": map[string]string{"@id": base + "/#org"}}
+		"inLanguage": i18n.Langs, "publisher": map[string]string{"@id": base + "/#org"}}
 	app := map[string]any{
 		"@type": "SoftwareApplication", "name": "Bosho", "url": page, "description": desc,
 		"applicationCategory": "BusinessApplication", "applicationSubCategory": "Restaurant QR menu and table ordering",
-		"operatingSystem": "Web browser (Android, iPhone, Windows, Mac)", "inLanguage": []string{"bn", "en"},
+		"operatingSystem": "Web browser (Android, iPhone, Windows, Mac)", "inLanguage": i18n.Langs,
 		"areaServed": map[string]string{"@type": "Country", "name": "Bangladesh"},
 		"publisher":  map[string]string{"@id": base + "/#org"},
 		"offers": map[string]any{"@type": "Offer", "name": "Free plan", "price": "0", "priceCurrency": "BDT",
@@ -216,6 +217,8 @@ Every plan has every feature. Contact Bosho for Pro and Business prices.
 ## Links
 - Home (English): %s/
 - Home (Bangla): %s/bn
+- Home (Hindi): %s/hi
+- Home (Arabic): %s/ar
 - Blog: %s/blog and %s/bn/blog
 - Sign up: %s/signup
 - Facebook: %s
@@ -223,7 +226,7 @@ Every plan has every feature. Contact Bosho for Pro and Business prices.
 ## Contact
 - Phone and WhatsApp: %s
 - Email: %s
-`, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
+`, plansText.String(), faq.String(), articles.String(), b, b, b, b, b, b, b, contact.Facebook, contact.Phone, contact.Email)
 }
 
 // homeText is the home page's text in English and Bangla. Both maps must have the same keys
@@ -232,8 +235,7 @@ var homeText = map[string]map[string]template.HTML{
 	"en": {
 		"title":       "Bosho – QR Menu & Table Ordering for Restaurants in Bangladesh",
 		"description": "Guests scan a QR code at the table, order from their phone in Bangla, English, Hindi or Arabic and ask for the bill. Kitchen screen, bills with VAT, reports. Free up to 100 dishes.",
-		"lang_switch": "বাংলা", "lang_href": "/bn", "lang_switch_label": "বাংলায় পড়ুন",
-		"nav_how": "How it works", "nav_features": "Features", "nav_plans": "Plans", "nav_faq": "FAQ",
+		"nav_how":     "How it works", "nav_features": "Features", "nav_plans": "Plans", "nav_faq": "FAQ",
 		"nav_refer": "Refer &amp; earn", "nav_contact": "Contact", "nav_login": "Staff login", "get_started": "Get started",
 		"kicker":     "QR menu and table ordering for restaurants in Bangladesh",
 		"h1":         `Guests order from the table. <span class="h1-soft">Your staff focus on the food.</span>`,
@@ -313,8 +315,7 @@ var homeText = map[string]map[string]template.HTML{
 	"bn": {
 		"title":       "বসো (Bosho) – রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার সিস্টেম",
 		"description": "টেবিলে বসে QR কোড স্ক্যান করে অতিথিরা নিজের ফোন থেকে বাংলা, ইংরেজি, হিন্দি বা আরবিতে অর্ডার দেন ও বিল চান। কিচেন স্ক্রিন, ভ্যাটসহ বিল, রিপোর্ট। ১০০টি খাবার পর্যন্ত ফ্রি।",
-		"lang_switch": "English", "lang_href": "/", "lang_switch_label": "Read in English",
-		"nav_how": "কীভাবে কাজ করে", "nav_features": "সুবিধা", "nav_plans": "প্ল্যান", "nav_faq": "প্রশ্নোত্তর",
+		"nav_how":     "কীভাবে কাজ করে", "nav_features": "সুবিধা", "nav_plans": "প্ল্যান", "nav_faq": "প্রশ্নোত্তর",
 		"nav_refer": "রেফার করে আয়", "nav_contact": "যোগাযোগ", "nav_login": "স্টাফ লগইন", "get_started": "শুরু করুন",
 		"kicker":     "বাংলাদেশের রেস্টুরেন্টের জন্য QR মেনু ও টেবিল অর্ডার",
 		"h1":         `অতিথিরা টেবিল থেকেই অর্ডার দেন। <span class="h1-soft">আপনার স্টাফ মন দেন রান্না আর সেবায়।</span>`,

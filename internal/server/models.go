@@ -1,6 +1,8 @@
 package server
 
 import (
+	"bosho/internal/i18n"
+
 	"fmt"
 	"strconv"
 )
@@ -28,7 +30,11 @@ type Restaurant struct {
 	BusinessName           string
 	BranchName, BranchCode string // "Gulshan", "GUL"; empty for a one-branch business
 	Status                 string // active | closed | archived
+	Country                string // the business's country ("BD"): it decides the languages offered (i18n.Offered)
 }
+
+// Langs are the languages this restaurant's guests and staff are offered, English first.
+func (r Restaurant) Langs() []string { return i18n.Offered(r.Country) }
 
 // Closed reports whether the owner has closed this branch for now: guests can't order, staff can
 // still log in.
@@ -78,11 +84,12 @@ func (r Restaurant) DisplayName() string {
 const restExtraCols = `r.open_time,r.close_time,r.last_order,r.warn_minutes,r.late_minutes,r.orders_in_hours,r.review_url,r.bin,r.verify_email,
 	EXISTS(SELECT 1 FROM staff_users o JOIN restaurants ob ON ob.id=o.restaurant_id
 		WHERE ob.business_id=r.business_id AND o.role='owner' AND o.email_verified_at>0),
-	r.business_id,(SELECT b.name FROM businesses b WHERE b.id=r.business_id),r.branch_name,r.branch_code,r.status`
+	r.business_id,(SELECT b.name FROM businesses b WHERE b.id=r.business_id),r.branch_name,r.branch_code,r.status,
+	(SELECT b.country FROM businesses b WHERE b.id=r.business_id)`
 
 func (r *Restaurant) extraDest() []any {
 	return []any{&r.OpenTime, &r.CloseTime, &r.LastOrder, &r.WarnMinutes, &r.LateMinutes, &r.OrdersInHours, &r.ReviewURL, &r.BIN, &r.VerifyEmail, &r.OwnerVerified,
-		&r.BusinessID, &r.BusinessName, &r.BranchName, &r.BranchCode, &r.Status}
+		&r.BusinessID, &r.BusinessName, &r.BranchName, &r.BranchCode, &r.Status, &r.Country}
 }
 
 type Table struct {

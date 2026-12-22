@@ -8,10 +8,9 @@
 {{if .}}{{with .SEO}}<title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
 <link rel="canonical" href="{{.Canonical}}">
-{{if .AltEn}}<link rel="alternate" hreflang="en" href="{{.AltEn}}">
-<link rel="alternate" hreflang="bn" href="{{.AltBn}}">
-<link rel="alternate" hreflang="x-default" href="{{.AltEn}}">
-{{end}}<meta property="og:type" content="{{or .OGType "website"}}">
+{{range .Alts}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.Href}}">
+{{if eq .Lang "en"}}<link rel="alternate" hreflang="x-default" href="{{.Href}}">
+{{end}}{{end}}<meta property="og:type" content="{{or .OGType "website"}}">
 <meta property="og:site_name" content="Bosho">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Description}}">
@@ -238,11 +237,11 @@
     {{if and .Staff.MultiBranch (.Staff.Can "business.profile")}}<a class="{{if eq .Page "business"}}on{{end}}" href="/owner/business">{{template "si_store"}}{{t $L "s_business"}}</a>{{end}}
     <a class="{{if eq .Page "account"}}on{{end}}" href="/staff/account">{{template "si_people"}}{{t $L "s_account"}}</a>
   </nav>
-  <form class="langsw" method="get" action="/staff/lang">
+  {{if gt (len .Staff.R.Langs) 1}}<form class="langsw" method="get" action="/staff/lang">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-    <select name="l" aria-label="{{t $L "language"}}" onchange="this.form.requestSubmit()">{{range langs}}<option value="{{.}}" lang="{{.}}"{{if eq . $L}} selected{{end}}>{{langname .}}</option>{{end}}</select>
+    <select name="l" aria-label="{{t $L "language"}}" onchange="this.form.requestSubmit()">{{range .Staff.R.Langs}}<option value="{{.}}" lang="{{.}}"{{if eq . $L}} selected{{end}}>{{langname .}}</option>{{end}}</select>
     <noscript><button class="btn sm">Go</button></noscript>
-  </form>
+  </form>{{end}}
   <form class="sidefoot" method="post" action="/logout">
     <span class="who">{{.Staff.Name}}<small>{{t $L (print "role_" .Staff.Role)}}</small></span>
     <button class="btn sm ghost">{{t $L "s_logout"}}</button>

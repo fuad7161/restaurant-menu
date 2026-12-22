@@ -1,11 +1,14 @@
 package server
 
 import (
+	"bosho/internal/i18n"
+
 	"encoding/json"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -101,7 +104,7 @@ func (p blogPost) DateText() string {
 
 // ReadText is "5 min read" or "৫ মিনিটে পড়া".
 func (p blogPost) ReadText() string {
-	return fmt.Sprintf(string(homeText[p.Lang]["blog_read"]), num(p.Lang, p.ReadMin))
+	return fmt.Sprintf(string(homeT(p.Lang)["blog_read"]), num(p.Lang, p.ReadMin))
 }
 
 // Body is the article's HTML, written by us in web/blog.
@@ -151,41 +154,42 @@ func (a *App) blogRoutes(mux *http.ServeMux) {
 	}
 }
 
-// blogPage is what the header, footer and <head> need on every blog page.
-func (a *App) blogPage(r *http.Request, lang, title, desc, page, altEn, altBn, ogType, image, imageAlt string, ld template.JS) M {
+// blogLangs are the languages the blog has articles in. Hindi and Arabic readers get the home
+// page in their language instead (no articles are written in them).
+var blogLangs = []string{"en", "bn"}
+
+// blogPage is what the header, footer and <head> need on every blog page. alts are the page in
+// its other languages (paths), for hreflang; empty for an article in one language only.
+func (a *App) blogPage(r *http.Request, lang, title, desc, page string, alts map[string]string, ogType, image, imageAlt string, ld template.JS) M {
 	b := a.base(r)
 	if image == "" {
 		image = asset("img/og.png")
 	}
 	seo := SEO{Lang: lang, Title: title, Description: desc, Canonical: b + page, Image: b + image, ImageAlt: imageAlt,
-		LocaleOG: "en_US", FBAppID: a.cfg.FacebookAppID, OGType: ogType, JSONLD: ld}
-	if lang == "bn" {
-		seo.LocaleOG = "bn_BD"
-	}
-	if altEn != "" && altBn != "" { // hreflang only when the page exists in both languages
-		seo.AltEn, seo.AltBn = b+altEn, b+altBn
-	}
-	langHref := altBn // the language link in the header: the other language's page
-	if lang == "bn" {
-		langHref = altEn
-	}
-	if langHref == "" {
-		other := "bn"
-		if lang == "bn" {
-			other = "en"
+		LocaleOG: i18n.Get(lang).Locale, FBAppID: a.cfg.FacebookAppID, OGType: ogType, JSONLD: ld}
+	if len(alts) > 1 { // hreflang only when the page exists in more than one language
+		for _, l := range i18n.Langs {
+			if p, ok := alts[l]; ok {
+				seo.Alts = append(seo.Alts, Alt{l, b + p})
+			}
 		}
-		langHref = blogBase(other)
 	}
-	home := "/"
-	if lang == "bn" {
-		home = "/bn"
-	}
-	return M{"SEO": seo, "H": homeText[lang], "Lang": lang, "Home": true, "Blog": true,
-		"Pre": home, "LangHref": langHref}
+	// the language menu: this page in that language, else that language's blog, else its home page
+	links := a.langLinks(r, lang, func(l string) string {
+		if p, ok := alts[l]; ok {
+			return p
+		}
+		if slices.Contains(blogLangs, l) {
+			return blogBase(l)
+		}
+		return homePath(l)
+	})
+	return M{"SEO": seo, "H": homeT(lang), "Lang": lang, "Home": true, "Blog": true,
+		"Pre": homePath(lang), "LangLinks": links}
 }
 
 func (a *App) blogIndexData(r *http.Request, lang string) M {
-	t := homeText[lang]
+	t := homeT(lang)
 	b := a.base(r)
 	posts := postsIn(lang)
 	page := blogBase(lang)
@@ -195,20 +199,17 @@ func (a *App) blogIndexData(r *http.Request, lang string) M {
 			"publisher": map[string]string{"@id": b + "/#org"}, "blogPost": postRefs(b, posts)},
 		breadcrumbs(b, lang, string(t["blog_h1"]), page, "", ""),
 	})
-	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, "/blog", "/bn/blog", "website", "", "", ld)
+	d := a.blogPage(r, lang, string(t["blog_title"]), string(t["blog_description"]), page, map[string]string{"en": "/blog", "bn": "/bn/blog"}, "website", "", "", ld)
 	d["Posts"] = posts
 	return d
 }
 
 func (a *App) blogPostData(r *http.Request, p blogPost) M {
-	t := homeText[p.Lang]
+	t := homeT(p.Lang)
 	b := a.base(r)
-	altEn, altBn := "", ""
+	alts := map[string]string{p.Lang: p.Path()}
 	if tr, ok := p.Translation(); ok {
-		altEn, altBn = p.Path(), tr.Path()
-		if p.Lang == "bn" {
-			altEn, altBn = tr.Path(), p.Path()
-		}
+		alts[tr.Lang] = tr.Path()
 	}
 	article := map[string]any{"@type": "BlogPosting", "@id": b + p.Path() + "#article", "headline": p.Title,
 		"description": p.Description, "inLanguage": p.Lang, "url": b + p.Path(), "mainEntityOfPage": b + p.Path(),
@@ -218,7 +219,7 @@ func (a *App) blogPostData(r *http.Request, p blogPost) M {
 		"isPartOf": map[string]string{"@id": b + blogBase(p.Lang) + "#blog"}}
 	ld := blogLD(b, p.Lang, []any{article,
 		breadcrumbs(b, p.Lang, string(t["blog_h1"]), blogBase(p.Lang), p.Title, p.Path())})
-	d := a.blogPage(r, p.Lang, p.Title+" | Bosho", p.Description, p.Path(), altEn, altBn, "article", p.Image(), p.ImageAlt, ld)
+	d := a.blogPage(r, p.Lang, p.Title+" | Bosho", p.Description, p.Path(), alts, "article", p.Image(), p.ImageAlt, ld)
 	d["Post"] = p
 	var more []blogPost
 	for _, o := range postsIn(p.Lang) {
@@ -240,10 +241,7 @@ func postRefs(base string, posts []blogPost) []map[string]string {
 
 // breadcrumbs: Bosho > Blog (> the article, when postTitle is set).
 func breadcrumbs(base, lang, blogName, blogPath, postTitle, postPath string) map[string]any {
-	home := base + "/"
-	if lang == "bn" {
-		home = base + "/bn"
-	}
+	home := base + homePath(lang)
 	items := []map[string]any{
 		{"@type": "ListItem", "position": 1, "name": "Bosho", "item": home},
 		{"@type": "ListItem", "position": 2, "name": blogName, "item": base + blogPath},
@@ -262,23 +260,30 @@ func blogLD(base, lang string, nodes []any) template.JS {
 	return template.JS(out) // json.Marshal escapes <, > and &
 }
 
-// sitemap lists the home pages, the blog indexes and every article, each with its other-language
-// page where one exists.
+// sitemap lists the home pages, the blog indexes and every article, each with its versions in
+// the other languages where they exist.
 func (a *App) sitemap(r *http.Request) string {
 	b := a.base(r)
 	var s strings.Builder
 	s.WriteString(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 `)
-	pair := func(loc, en, bn, lastmod string) {
+	// url writes one page; alts are its versions by language (paths), written only when there is
+	// more than one, with English as x-default
+	url := func(loc string, alts map[string]string, lastmod string) {
 		fmt.Fprintf(&s, "  <url>\n    <loc>%s%s</loc>\n", b, loc)
 		if lastmod != "" {
 			fmt.Fprintf(&s, "    <lastmod>%s</lastmod>\n", lastmod)
 		}
-		if en != "" && bn != "" {
-			fmt.Fprintf(&s, "    <xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"%s%s\"/>\n", b, en)
-			fmt.Fprintf(&s, "    <xhtml:link rel=\"alternate\" hreflang=\"bn\" href=\"%s%s\"/>\n", b, bn)
-			fmt.Fprintf(&s, "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"%s%s\"/>\n", b, en)
+		if len(alts) > 1 {
+			for _, l := range i18n.Langs {
+				if p, ok := alts[l]; ok {
+					fmt.Fprintf(&s, "    <xhtml:link rel=\"alternate\" hreflang=\"%s\" href=\"%s%s\"/>\n", l, b, p)
+				}
+			}
+			if p, ok := alts["en"]; ok {
+				fmt.Fprintf(&s, "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"%s%s\"/>\n", b, p)
+			}
 		}
 		s.WriteString("  </url>\n")
 	}
@@ -288,19 +293,26 @@ func (a *App) sitemap(r *http.Request) string {
 			latest = p.LastMod()
 		}
 	}
-	pair("/", "/", "/bn", "")
-	pair("/bn", "/", "/bn", "")
-	pair("/blog", "/blog", "/bn/blog", latest)
-	pair("/bn/blog", "/blog", "/bn/blog", latest)
+	homes := map[string]string{}
+	for _, l := range i18n.Langs {
+		homes[l] = homePath(l)
+	}
+	for _, l := range i18n.Langs {
+		url(homePath(l), homes, "")
+	}
+	blogs := map[string]string{}
+	for _, l := range blogLangs {
+		blogs[l] = blogBase(l)
+	}
+	for _, l := range blogLangs {
+		url(blogBase(l), blogs, latest)
+	}
 	for _, p := range blogPosts {
-		en, bn := "", ""
+		alts := map[string]string{p.Lang: p.Path()}
 		if tr, ok := p.Translation(); ok {
-			en, bn = p.Path(), tr.Path()
-			if p.Lang == "bn" {
-				en, bn = tr.Path(), p.Path()
-			}
+			alts[tr.Lang] = tr.Path()
 		}
-		pair(p.Path(), en, bn, p.LastMod())
+		url(p.Path(), alts, p.LastMod())
 	}
 	s.WriteString("</urlset>\n")
 	return s.String()

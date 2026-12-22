@@ -504,6 +504,7 @@
         <div class="panel-h"><div><h2>Details</h2><p>{{if $f.Details}}Your address and phone show on the guest menu; the BIN is printed on bills and receipts.{{else}}How guests and staff see your name.{{end}}</p></div></div>
         <div class="panel-b">
           {{if $f.Name}}<label>{{if eq $f.Action "/owner/business"}}Business name{{else}}Restaurant name{{end}} <input name="name" value="{{$r.Name}}" required maxlength="60" id="pname"></label>{{end}}
+          {{if $f.Name}}<label>Country <select name="country">{{range countries}}<option value="{{.Code}}"{{if eq .Code $r.Country}} selected{{end}}>{{.Name}}</option>{{end}}</select><span class="hint">Decides the languages your guests and staff can pick: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, always with English.</span></label>{{end}}
           {{if $f.Brand}}<label>Tagline <input name="tagline" value="{{$r.Tagline}}" maxlength="80" placeholder="Old Dhaka kacchi since 1998" id="ptag"><span class="hint">Shown to guests under your logo.</span></label>{{end}}
           {{if $f.Details}}
           <div class="fgrid">

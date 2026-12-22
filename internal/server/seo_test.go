@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bosho/internal/i18n"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -9,25 +10,31 @@ import (
 	"testing"
 )
 
-func TestHomeTextHasTheSameKeysInBothLanguages(t *testing.T) {
-	for k := range homeText["en"] {
-		if _, ok := homeText["bn"][k]; !ok {
-			t.Errorf("Bangla home text lacks %q", k)
+// Every language with home page texts has all of English's keys and no others, and as many
+// questions. Phase by phase a language may still be missing; homeT fills it with English.
+func TestHomeTextHasTheSameKeysInEveryLanguage(t *testing.T) {
+	for l, m := range homeText {
+		for k := range homeText["en"] {
+			if _, ok := m[k]; !ok {
+				t.Errorf("%s home text lacks %q", l, k)
+			}
+		}
+		for k := range m {
+			if _, ok := homeText["en"][k]; !ok {
+				t.Errorf("English home text lacks %q (in %s)", k, l)
+			}
 		}
 	}
-	for k := range homeText["bn"] {
-		if _, ok := homeText["en"][k]; !ok {
-			t.Errorf("English home text lacks %q", k)
+	for l, f := range homeFAQ {
+		if len(f) != len(homeFAQ["en"]) {
+			t.Errorf("%d English questions, %d in %s", len(homeFAQ["en"]), len(f), l)
 		}
-	}
-	if len(homeFAQ["en"]) != len(homeFAQ["bn"]) {
-		t.Errorf("%d English questions, %d Bangla", len(homeFAQ["en"]), len(homeFAQ["bn"]))
 	}
 }
 
 func TestIndexable(t *testing.T) {
 	for path, want := range map[string]bool{
-		"/": true, "/bn": true, "/robots.txt": true, "/sitemap.xml": true, "/llms.txt": true, "/static/img/og.png": true,
+		"/": true, "/bn": true, "/hi": true, "/ar": true, "/robots.txt": true, "/sitemap.xml": true, "/llms.txt": true, "/static/img/og.png": true,
 		"/t/abc": false, "/login": false, "/signup": false, "/owner": false, "/admin": false, "/staff/kitchen": false,
 	} {
 		if indexable(path) != want {
@@ -49,18 +56,17 @@ func TestPublicPagesForSearch(t *testing.T) {
 		return res, string(b)
 	}
 
-	for _, lang := range []string{"en", "bn"} {
-		path := "/"
-		if lang == "bn" {
-			path = "/bn"
-		}
+	for _, lang := range []string{"en", "bn", "hi", "ar"} {
+		path := homePath(lang)
 		res, body := get(path)
 		if res.StatusCode != 200 || res.Header.Get("X-Robots-Tag") != "" {
 			t.Fatalf("%s: %d, X-Robots-Tag %q", path, res.StatusCode, res.Header.Get("X-Robots-Tag"))
 		}
-		for _, want := range []string{`<html lang="` + lang + `" dir="ltr">`, `<meta name="description"`, `rel="canonical" href="` + srv.URL + path + `"`,
-			`hreflang="bn" href="` + srv.URL + `/bn"`, `property="og:image" content="` + srv.URL + `/static/img/og.png`,
-			`application/ld+json`, `id="faq"`, `id="plans"`, string(homeText[lang]["h1"])} {
+		for _, want := range []string{`<html lang="` + lang + `" dir="` + i18n.Dir(lang) + `">`, `<meta name="description"`, `rel="canonical" href="` + srv.URL + path + `"`,
+			`hreflang="en" href="` + srv.URL + `/"`, `hreflang="bn" href="` + srv.URL + `/bn"`, `hreflang="hi" href="` + srv.URL + `/hi"`,
+			`hreflang="ar" href="` + srv.URL + `/ar"`, `hreflang="x-default" href="` + srv.URL + `/"`,
+			`property="og:locale" content="` + i18n.Get(lang).Locale + `"`, `property="og:image" content="` + srv.URL + `/static/img/og.png`,
+			`application/ld+json`, `id="faq"`, `id="plans"`, string(homeT(lang)["h1"])} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %q", path, want)
 			}
@@ -85,7 +91,7 @@ func TestPublicPagesForSearch(t *testing.T) {
 				t.Errorf("%s: JSON-LD lacks %s", path, want)
 			}
 		}
-		if !strings.Contains(m[1], homeFAQ[lang][0].Q) {
+		if !strings.Contains(m[1], homeFAQIn(lang)[0].Q) {
 			t.Errorf("%s: JSON-LD FAQ is not in %s", path, lang)
 		}
 	}
@@ -97,8 +103,12 @@ func TestPublicPagesForSearch(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(body, "Disallow: /t/") || !strings.Contains(body, "Sitemap: "+srv.URL+"/sitemap.xml") {
 		t.Errorf("robots.txt: %d\n%s", res.StatusCode, body)
 	}
-	if res, body = get("/sitemap.xml"); res.StatusCode != 200 || !strings.Contains(body, "<loc>"+srv.URL+"/bn</loc>") {
-		t.Errorf("sitemap.xml: %d\n%s", res.StatusCode, body)
+	res, body = get("/sitemap.xml")
+	for _, want := range []string{"<loc>" + srv.URL + "/bn</loc>", "<loc>" + srv.URL + "/hi</loc>", "<loc>" + srv.URL + "/ar</loc>",
+		`hreflang="ar" href="` + srv.URL + `/ar"`, `hreflang="hi" href="` + srv.URL + `/hi"`} {
+		if res.StatusCode != 200 || !strings.Contains(body, want) {
+			t.Errorf("sitemap.xml lacks %s: %d\n%s", want, res.StatusCode, body)
+		}
 	}
 	if res, body = get("/llms.txt"); res.StatusCode != 200 || !strings.Contains(body, "# Bosho") || !strings.Contains(body, "Up to 100 dishes") {
 		t.Errorf("llms.txt: %d\n%s", res.StatusCode, body)

@@ -27,6 +27,11 @@ type Config struct {
 
 	TrustProxy bool // read the guest address from X-Forwarded-For; set only when a reverse proxy sits in front
 
+	// CountryOverride (COUNTRY_OVERRIDE, for example "IN") is the country every visitor counts as
+	// from, for testing the language menu locally. Empty: the country comes from Cloudflare's
+	// CF-IPCountry header (with TRUST_PROXY=1) or from the built-in IP database (internal/geo).
+	CountryOverride string
+
 	// LogRequests logs every request (LOG_REQUESTS=1), for debugging. Off by default: the screens
 	// that refresh every few seconds would fill the log.
 	LogRequests bool
@@ -56,21 +61,22 @@ type Config struct {
 
 func Load() Config {
 	return Config{
-		Addr:         env("ADDR", ":8081"),
-		BaseURL:      strings.TrimRight(os.Getenv("BASE_URL"), "/"),
-		DatabaseURL:  os.Getenv("DATABASE_URL"),
-		Demo:         os.Getenv("DEMO") == "1",
-		DemoBranches: os.Getenv("DEMO") == "1",
-		DemoShops:    os.Getenv("DEMO") == "1",
-		S3Endpoint:   os.Getenv("S3_ENDPOINT"),
-		S3AccessKey:  os.Getenv("S3_ACCESS_KEY"),
-		S3SecretKey:  os.Getenv("S3_SECRET_KEY"),
-		S3Bucket:     env("S3_BUCKET", "bosho-photos"),
-		S3Region:     os.Getenv("S3_REGION"),
-		S3UseSSL:     os.Getenv("S3_USE_SSL") != "0",
-		RedisURL:     os.Getenv("REDIS_URL"),
-		TrustProxy:   os.Getenv("TRUST_PROXY") == "1",
-		LogRequests:  os.Getenv("LOG_REQUESTS") == "1",
+		Addr:            env("ADDR", ":8081"),
+		BaseURL:         strings.TrimRight(os.Getenv("BASE_URL"), "/"),
+		DatabaseURL:     os.Getenv("DATABASE_URL"),
+		Demo:            os.Getenv("DEMO") == "1",
+		DemoBranches:    os.Getenv("DEMO") == "1",
+		DemoShops:       os.Getenv("DEMO") == "1",
+		S3Endpoint:      os.Getenv("S3_ENDPOINT"),
+		S3AccessKey:     os.Getenv("S3_ACCESS_KEY"),
+		S3SecretKey:     os.Getenv("S3_SECRET_KEY"),
+		S3Bucket:        env("S3_BUCKET", "bosho-photos"),
+		S3Region:        os.Getenv("S3_REGION"),
+		S3UseSSL:        os.Getenv("S3_USE_SSL") != "0",
+		RedisURL:        os.Getenv("REDIS_URL"),
+		TrustProxy:      os.Getenv("TRUST_PROXY") == "1",
+		CountryOverride: strings.ToUpper(strings.TrimSpace(os.Getenv("COUNTRY_OVERRIDE"))),
+		LogRequests:     os.Getenv("LOG_REQUESTS") == "1",
 
 		BrevoAPIKey:  os.Getenv("BREVO_API_KEY"),
 		SMTPHost:     os.Getenv("SMTP_HOST"),

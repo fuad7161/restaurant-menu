@@ -146,3 +146,18 @@ func TestPick(t *testing.T) {
 		}
 	}
 }
+
+func TestOfferedByCountry(t *testing.T) {
+	for country, want := range map[string]string{"BD": "en bn", "bd": "en bn", "IN": "en hi", "SA": "en ar", "AE": "en ar",
+		"EG": "en ar", "MR": "en ar", "US": "en", "GB": "en", "": "en", "XX": "en"} {
+		if got := strings.Join(Offered(country), " "); got != want {
+			t.Errorf("%q: %s, want %s", country, got, want)
+		}
+	}
+	if !KnownCountry("BD") || !KnownCountry("XX") || KnownCountry("US") {
+		t.Error("wrong countries")
+	}
+	if Countries[len(Countries)-1].Code != "XX" {
+		t.Error("Other is not last")
+	}
+}

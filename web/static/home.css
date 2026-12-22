@@ -602,6 +602,8 @@ small.lang-dish { padding: 6px 16px; border-radius: 999px; background: var(--bra
 .ft-cols a { display: block; width: fit-content; padding: 5px 0; text-decoration: none; transition: color .2s; }
 .ft-cols a:hover, .ft-contact a:hover { color: var(--on-dark); }
 .ft-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 24px 0 40px; border-top: 1px solid var(--dark-line); font-size: .875rem; }
+.ft-credit { margin-inline-start: 8px; font-size: .75rem; opacity: .7; }
+.ft-credit a { color: inherit; }
 .ft-contact { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .ft-contact a { text-decoration: none; }
 

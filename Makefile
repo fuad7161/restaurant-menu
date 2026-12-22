@@ -1,4 +1,4 @@
-.PHONY: up down logs build run test fmt psql backup restore-check loadtest create-admin
+.PHONY: up down logs build run test fmt psql backup restore-check loadtest create-admin geoip
 
 # The laptop's Wi-Fi address, found fresh on every start, so QR codes keep working when the router gives a new IP.
 LAN_IP := $(shell ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
@@ -43,3 +43,7 @@ restore-check: ## restore the newest backup into a throwaway local PostgreSQL in
 
 loadtest:  ## simulate a busy evening against a running app: make loadtest URL=http://localhost:8081
 	go run ./cmd/loadtest -url $${URL:-http://localhost:8081}
+
+geoip:     ## refresh the built-in IP-to-country database (DB-IP Lite, monthly, CC BY 4.0), then rebuild
+	curl -fsSL "https://download.db-ip.com/free/dbip-country-lite-$$(date +%Y-%m).mmdb.gz" -o internal/geo/dbip-country-lite.mmdb.gz.new \
+		&& mv internal/geo/dbip-country-lite.mmdb.gz.new internal/geo/dbip-country-lite.mmdb.gz && go test ./internal/geo/

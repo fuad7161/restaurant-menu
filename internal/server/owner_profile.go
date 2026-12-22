@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bosho/internal/i18n"
 	"errors"
 	"net/http"
 	"net/url"
@@ -40,7 +41,7 @@ func (a *App) profile(w http.ResponseWriter, r *http.Request, s *Staff) {
 
 func (a *App) business(w http.ResponseWriter, r *http.Request, s *Staff) {
 	f := profileForm{Action: "/owner/business", Brand: true, Name: true}
-	a.db.QueryRow(`SELECT name,logo,brand_color,tagline FROM businesses WHERE id=?`, s.R.BusinessID).Scan(&f.P.Name, &f.P.Logo, &f.P.Color, &f.P.Tagline)
+	a.db.QueryRow(`SELECT name,logo,brand_color,tagline,country FROM businesses WHERE id=?`, s.R.BusinessID).Scan(&f.P.Name, &f.P.Logo, &f.P.Color, &f.P.Tagline, &f.P.Country)
 	a.renderProfile(w, r, s, f)
 }
 
@@ -133,6 +134,10 @@ func (a *App) saveBrand(r *http.Request, table string, id int64, curColor string
 		color = curColor
 	}
 	a.db.Exec(`UPDATE `+table+` SET brand_color=?,tagline=? WHERE id=?`, color, clean(r.FormValue("tagline"), 80), id)
+	// the country (business forms only): it decides the languages guests and staff are offered
+	if c := r.FormValue("country"); table == "businesses" && i18n.KnownCountry(c) {
+		a.db.Exec(`UPDATE businesses SET country=? WHERE id=?`, c, id)
+	}
 	if name := clean(r.FormValue("name"), 60); name != "" && table == "businesses" {
 		a.db.Exec(`UPDATE businesses SET name=? WHERE id=?`, name, id)
 		a.db.Exec(`UPDATE restaurants SET name=? WHERE business_id=?`, name, id)

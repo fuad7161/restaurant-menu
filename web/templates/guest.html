@@ -18,10 +18,10 @@
   {{template "rmark" .R}}
   <div class="who"><strong dir="auto">{{.R.DisplayName}}</strong>
   <span class="tbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M6 9v11M18 9v11M9 5h6"/></svg>{{t .Lang "table"}} <b>{{.Tbl.Label}}</b>{{if .S}} · {{t .Lang "group"}} <b>{{.S.Label}}</b>{{end}}</span></div>
-  <details class="langmenu">
+  {{if gt (len .R.Langs) 1}}<details class="langmenu">
     <summary class="lang" aria-label="{{t .Lang "language"}}: {{langname .Lang}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{{langname .Lang}}</summary>
-    <ul class="langlist">{{range langs}}<li><a href="/t/{{$.Tok}}/lang?l={{.}}" lang="{{.}}" dir="{{dir .}}"{{if eq . $.Lang}} aria-current="true"{{end}}>{{langname .}}</a></li>{{end}}</ul>
-  </details>
+    <ul class="langlist">{{range .R.Langs}}<li><a href="/t/{{$.Tok}}/lang?l={{.}}" lang="{{.}}" dir="{{dir .}}"{{if eq . $.Lang}} aria-current="true"{{end}}>{{langname .}}</a></li>{{end}}</ul>
+  </details>{{end}}
 </div></header>
 <main>{{end}}
 
