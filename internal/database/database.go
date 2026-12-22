@@ -197,7 +197,7 @@ func (d *DB) migrate(before string) error {
 			return err
 		}
 		// A table another query holds (a long report, a backup) makes the migration fail after
-		// 10 seconds with a clear error, instead of the app hanging at start until Fly kills it.
+		// 10 seconds with a clear error, instead of the app hanging at start until the host gives up on it.
 		if _, err := tx.Exec(`SET LOCAL lock_timeout = '10s'`); err != nil {
 			tx.Rollback()
 			return err

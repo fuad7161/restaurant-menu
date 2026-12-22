@@ -104,6 +104,6 @@ The prompt makes a choice on each of these. Change the prompt if you want otherw
 - **Guest menu language:** the prompt follows the restaurant's country, not the guest's. Should a tourist get their own language too?
 - **Default in India and Arab countries:** the prompt starts in English. Should guests start in Hindi or Arabic instead, as Bangladesh starts in Bangla?
 - **Arab country list:** the prompt covers the 19 Arabic-speaking countries in the table. Add or remove any?
-- **Hosting:** Cloudflare gives the country for free in a header. Fly and Render do not, so the app needs the bundled IP database (about 5 MB, updated monthly). Is the live site behind Cloudflare?
+- **Hosting:** Cloudflare gives the country for free in a header. Render does not, so the app needs the bundled IP database (about 5 MB, updated monthly). Is the live site behind Cloudflare?
 - **Translation quality:** Claude writes the Hindi and Arabic texts. Who checks them before restaurants in India or the Gulf see them?
 - **Unpushed work:** if your earlier language work turns up, should Claude build on it or start from `main`?

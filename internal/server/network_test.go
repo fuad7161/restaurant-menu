@@ -77,12 +77,12 @@ func TestClientIP(t *testing.T) {
 func TestClientIPBehindCloudflare(t *testing.T) {
 	a := &App{cfg: config.Config{TrustProxy: true}}
 	r := httptest.NewRequest("GET", "/", nil)
-	r.Header.Set("X-Forwarded-For", "103.4.5.6, 162.158.10.20") // Fly appended Cloudflare's server
+	r.Header.Set("X-Forwarded-For", "103.4.5.6, 162.158.10.20") // Render appended Cloudflare's server
 	r.Header.Set("CF-Connecting-IP", "103.4.5.6")
 	if ip, _ := a.clientIP(r); ip.String() != "103.4.5.6" {
 		t.Fatalf("via Cloudflare: %s, want the guest's 103.4.5.6", ip)
 	}
-	// Straight to Fly, with a made-up header: the header is ignored.
+	// Straight to Render, with a made-up header: the header is ignored.
 	r.Header.Set("X-Forwarded-For", "8.8.8.8")
 	r.Header.Set("CF-Connecting-IP", "1.2.3.4")
 	if ip, _ := a.clientIP(r); ip.String() != "8.8.8.8" {

@@ -83,7 +83,7 @@ func main() {
 	srv.RegisterOnShutdown(app.CloseLive) // live-update streams would otherwise hold up the shutdown
 	// ListenAndServe returns as soon as Shutdown starts; main waits on done until the requests in
 	// flight (an order being placed, a bill being paid) have finished, and only then closes the
-	// database. Fly gives the machine kill_timeout (fly.toml) to do this.
+	// database. Render waits for this after it sends SIGTERM on a deploy.
 	done := make(chan struct{})
 	go func() {
 		defer close(done)

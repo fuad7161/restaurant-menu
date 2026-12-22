@@ -34,13 +34,16 @@ Set `DEMO=0` and use `/signup` for a real restaurant.
 
 Tables are created by the migrations on the first start. Any S3-compatible store works for photos (Cloudflare R2, AWS S3, a self-hosted MinIO); only the `S3_*` settings change.
 
-### Deploying on Fly
+### Deploying on Render
 
-`fly.toml` holds the settings. Three things to keep:
+Render builds the `Dockerfile` (a Web Service of type Docker); its settings live in the Render dashboard. Things to keep:
 
-- **One machine**: `fly scale count 1`. Live updates, rate limits and the login lock live in the app's memory, so a second machine would not see the first one's updates. (Migrations take a database lock, so two machines starting together are still safe.)
-- **`TRUST_PROXY=1`** in the Fly secrets (`fly secrets set TRUST_PROXY=1`): without it every guest seems to come from Fly's proxy and shares one rate limit. Behind Cloudflare the guest's address comes from `CF-Connecting-IP`, believed only on connections from Cloudflare's own addresses.
+- **One instance.** Live updates, rate limits and the login lock live in the app's memory, so a second instance would not see the first one's updates. (Migrations take a database lock, so two instances starting together are still safe.)
+- **`TRUST_PROXY=1`** in the service's environment: without it every guest seems to come from Render's proxy and shares one rate limit. Behind Cloudflare the guest's address comes from `CF-Connecting-IP`, believed only on connections from Cloudflare's own addresses.
+- **Health check path `/healthz`** (it also checks the database), so Render restarts the app when it stops answering.
 - **Back up first** (`make backup`) before a deploy that adds a migration.
+
+On a deploy Render sends SIGTERM: the app stops taking new requests and finishes the ones in flight (up to 10 seconds) before it exits.
 
 ## Settings
 
@@ -66,7 +69,7 @@ Tables are created by the migrations on the first start. Any S3-compatible store
 | `PASSWORD_KEY` | stored in the database | 32 bytes in base64 (`openssl rand -base64 32`); encrypts the staff passwords the owner can look up. Don't change it once set |
 | `FACEBOOK_APP_ID` | empty | Facebook App ID, added to the home page's link-preview tags as `fb:app_id` (removes the Sharing Debugger's warning and turns on Facebook's link statistics). From developers.facebook.com -> **My Apps** -> the app -> **App settings** -> **Basic** |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | Sign in and sign up with Google for owners ("Continue with Google" on the login and forgot-password pages, "Sign up with Google" on signup). A Google account whose email is an owner's confirmed account email logs in; any other goes to signup with the name and confirmed email filled in. Without both, the buttons are hidden. From [Google Cloud Console](https://console.cloud.google.com/apis/credentials) -> **Create credentials** -> **OAuth client ID** -> **Web application**, with the redirect URI `<BASE_URL>/auth/google/callback` (for example `https://bosho.food/auth/google/callback`; `http://localhost:8081/auth/google/callback` for local testing). Google refuses plain-HTTP LAN addresses such as `http://192.168.x.x` |
-| `TRUST_PROXY` | off | `1` when a reverse proxy (Cloudflare, Fly, Render, nginx) sits in front: guest addresses are then read from `X-Forwarded-For` (and, on connections from Cloudflare's addresses, `CF-Connecting-IP`). Needed for **Ordering network** and per-guest rate limits; leave off otherwise, or anyone could fake their address |
+| `TRUST_PROXY` | off | `1` when a reverse proxy (Cloudflare, Render, nginx) sits in front: guest addresses are then read from `X-Forwarded-For` (and, on connections from Cloudflare's addresses, `CF-Connecting-IP`). Needed for **Ordering network** and per-guest rate limits; leave off otherwise, or anyone could fake their address |
 | `COUNTRY_OVERRIDE` | empty | A two-letter country code (`BD`, `IN`, `SA`, `US`) every visitor counts as from, to test the language menu locally. Empty: the country comes from Cloudflare's `CF-IPCountry` header when `TRUST_PROXY=1`, else from the IP database built into the app (DB-IP Lite, `internal/geo`; refresh it monthly with `make geoip`). The country decides the languages the home, blog, login, sign-up and admin pages offer: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, always with English; English only elsewhere. Guest, staff and owner pages follow the restaurant's country (owner profile) instead |
 | `LOG_REQUESTS` | off | `1` logs every request (method, path, status, time) while debugging; see them with `make logs` or `docker logs -f restaurant-menu-app-1`. Off normally: refreshing screens would fill the log. Errors, refused and slow requests are always logged |
 
@@ -178,7 +181,7 @@ Queries are written with `?` placeholders; `internal/database` rewrites them to 
 
 ## Not built yet
 
-Online payment, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Fly provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
+Online payment, currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, one person working at several branches, a shared menu across branches, the rest of the admin panel (other limits, feature switches, log in as owner), allergen information, dark mode, kiosk mode for table tablets, built-in HTTPS (Render provides it; elsewhere put a reverse proxy such as Caddy in front). See `docs/missing-features.md` for the full list and status.
 
 ## Contact
 

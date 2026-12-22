@@ -1,6 +1,6 @@
 ---
 name: presentation-sync
-description: Keep Bosho's presentation context (docs/presentation/FEATURES.md and business/pitch/DECK.md), the feature guide (docs/feature-guide.md) and the README feature sections in step with the code. Use after any change that adds, removes or changes what a guest, staff member or owner can do, or changes the stack, deploy or rules (routes, handlers in internal/server, templates in web/templates, migrations, config, i18n texts, Makefile, Dockerfile, fly.toml). Also use when the user asks to update, check or refresh the feature list, the feature guide, the workflows, the deck, the presentation or the pitch, or asks "is the presentation up to date".
+description: Keep Bosho's presentation context (docs/presentation/FEATURES.md and business/pitch/DECK.md), the feature guide (docs/feature-guide.md) and the README feature sections in step with the code. Use after any change that adds, removes or changes what a guest, staff member or owner can do, or changes the stack, deploy or rules (routes, handlers in internal/server, templates in web/templates, migrations, config, i18n texts, Makefile, Dockerfile). Also use when the user asks to update, check or refresh the feature list, the feature guide, the workflows, the deck, the presentation or the pitch, or asks "is the presentation up to date".
 ---
 
 # Presentation sync
@@ -33,7 +33,7 @@ The README's "Screens", "Rules built in" and "Not built yet" sections say the sa
    - templates in `web/templates/` that change what a screen shows or how it is laid out;
    - migrations in `internal/database/migrations/` (new columns usually mean a new setting or feature);
    - `internal/i18n` (new guest texts often mean a new guest feature);
-   - stack and deploy: `go.mod`, `internal/config`, `Dockerfile`, `docker-compose.yml`, `fly.toml`, `Makefile`;
+   - stack and deploy: `go.mod`, `internal/config`, `Dockerfile`, `docker-compose.yml`, `Makefile`;
    - the README's "Not built yet" list.
    Ignore pure refactors, tests, comments, formatting and CSS tweaks that do not change what a screen offers. A visible redesign (for example "show bills as cards", "sidebar instead of top menu") is relevant: update the feature's wording and flag the slide's screenshot.
 

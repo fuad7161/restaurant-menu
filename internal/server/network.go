@@ -23,10 +23,10 @@ func (a *App) clientIP(r *http.Request) (netip.Addr, bool) {
 		}
 	}
 	ip, ok := parseIP(raw)
-	// Behind Cloudflare (Cloudflare -> Fly -> Bosho) the address Fly saw is a Cloudflare server,
+	// Behind Cloudflare (Cloudflare -> Render -> Bosho) the address Render saw is a Cloudflare server,
 	// shared by many guests; Cloudflare puts the guest's own in CF-Connecting-IP. That header is
 	// believed only when the connection really came from Cloudflare, so nobody can set it by
-	// reaching Fly directly.
+	// reaching Render directly.
 	if ok && a.cfg.TrustProxy && fromCloudflare(ip) {
 		if cf, ok := parseIP(r.Header.Get("CF-Connecting-IP")); ok {
 			return cf, true
