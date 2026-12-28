@@ -72,7 +72,7 @@ func TestBlogPostsAreComplete(t *testing.T) {
 			t.Errorf("%s: ImageAlt is required (what the banner shows)", key)
 		}
 		if _, err := fs.Stat(web.Static, "static/img/blog/"+p.Slug+"-"+p.Lang+".jpg"); err != nil {
-			t.Errorf("%s: banner web/static/img/blog/%s-%s.jpg is missing (business/tools/blog-images/render.sh)", key, p.Slug, p.Lang)
+			t.Errorf("%s: banner web/static/img/blog/%s-%s.jpg is missing", key, p.Slug, p.Lang)
 		}
 		body := string(p.Body())
 		if strings.TrimSpace(body) == "" {

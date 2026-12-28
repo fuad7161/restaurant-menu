@@ -77,7 +77,6 @@ The visitor's country decides which languages the switcher offers:
 ## Rules
 
 - Follow `CLAUDE.md`. Run the `presentation-sync` skill at the end, because this changes what guests, staff and owners can do.
-- Do not commit anything in `business/`.
 - Keep the guest menu fast on a cheap Android phone: no new JavaScript framework, no font downloads that a page does not need.
 - When something here conflicts with the code, stop and ask before choosing.
 ````

@@ -504,7 +504,7 @@ func (a *App) leadImport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 }
 
 // leadExport downloads the whole list as CSV. The email and restaurant columns are what the
-// email sender (business/outreach/send.py) reads.
+// email sender (~/Bosho/files/outreach/send.py) reads.
 func (a *App) leadExport(w http.ResponseWriter, r *http.Request, ad *Admin) {
 	leads := database.List(a.db, `SELECT `+leadCols+` FROM leads ORDER BY id`, func(rs *sql.Rows, l *Lead) error { return scanLead(rs, l) })
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
