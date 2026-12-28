@@ -104,7 +104,7 @@
 <div class="card planfull" id="adddish">
   <b>{{tf $L "o_menu_full" .Plan.Used .Plan.Dishes .Plan.Name}}</b>
   <p class="muted">{{t $L "o_menu_full_sub"}}</p>
-  <p><a class="btn sm" href="{{contact.WhatsApp}}" target="_blank" rel="noopener">{{t $L "o_whatsapp_bosho"}}</a> <a class="btn sm ghost" href="tel:{{contact.Phone}}">{{t $L "o_call"}} <span class="ltr">{{contact.Phone}}</span></a></p>
+  <p><a class="btn sm" href="{{contact.WhatsApp}}" target="_blank" rel="noopener">{{t $L "o_whatsapp_bosho"}}</a> <a class="btn sm ghost" href="tel:{{contact.Phone}}">{{t $L "o_call"}} <span class="ltr">{{contact.Phone}}</span></a> <a class="btn sm ghost" href="mailto:{{contact.Email}}">{{t $L "u_email"}} <span class="ltr">{{contact.Email}}</span></a></p>
 </div>
 {{else if .Cats}}
 <details class="panel addform" id="adddish"{{if eq .Add "dish"}} open{{end}}>

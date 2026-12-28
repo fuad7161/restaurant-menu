@@ -23,6 +23,7 @@ import (
 
 type Message struct {
 	To, Subject, HTML, Text string
+	ReplyTo                 string // where an answer goes; empty: the From address
 }
 
 type Sender interface {
@@ -86,7 +87,11 @@ type Resend struct {
 }
 
 func (s *Resend) Send(ctx context.Context, m Message) error {
-	body, _ := json.Marshal(map[string]any{"from": s.From, "to": []string{m.To}, "subject": m.Subject, "html": m.HTML, "text": m.Text})
+	payload := map[string]any{"from": s.From, "to": []string{m.To}, "subject": m.Subject, "html": m.HTML, "text": m.Text}
+	if m.ReplyTo != "" {
+		payload["reply_to"] = m.ReplyTo
+	}
+	body, _ := json.Marshal(payload)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.resend.com/emails", bytes.NewReader(body))
 	if err != nil {
 		return err
@@ -166,6 +171,9 @@ func mimeMessage(from string, m Message) []byte {
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMIME-Version: 1.0\r\n",
 		from, m.To, mime.QEncoding.Encode("utf-8", m.Subject), time.Now().Format(time.RFC1123Z))
+	if m.ReplyTo != "" {
+		fmt.Fprintf(&b, "Reply-To: %s\r\n", m.ReplyTo)
+	}
 	fmt.Fprintf(&b, "Content-Type: multipart/alternative; boundary=%q\r\n\r\n", boundary)
 	for _, part := range []struct{ typ, body string }{{"text/plain", m.Text}, {"text/html", m.HTML}} {
 		fmt.Fprintf(&b, "--%s\r\nContent-Type: %s; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n", boundary, part.typ)
@@ -193,13 +201,17 @@ func (s *Brevo) Send(ctx context.Context, m Message) error {
 	if err != nil || from.Address == "" {
 		return fmt.Errorf("EMAIL_FROM needs an address for Brevo, for example \"Bosho <you@gmail.com>\"")
 	}
-	body, _ := json.Marshal(map[string]any{
+	payload := map[string]any{
 		"sender":      map[string]string{"name": from.Name, "email": from.Address},
 		"to":          []map[string]string{{"email": m.To}},
 		"subject":     m.Subject,
 		"htmlContent": m.HTML,
 		"textContent": m.Text,
-	})
+	}
+	if m.ReplyTo != "" {
+		payload["replyTo"] = map[string]string{"email": m.ReplyTo}
+	}
+	body, _ := json.Marshal(payload)
 	url := s.URL
 	if url == "" {
 		url = "https://api.brevo.com/v3/smtp/email"

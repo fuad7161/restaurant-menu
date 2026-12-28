@@ -36,7 +36,7 @@ Six short tasks, about 1 to 2 hours in all. Bing and the keep-awake monitor matt
 
 ## This month: links and mentions
 
-Links and mentions on other sites now move rankings more than anything on the page itself, and AI tools recommend what other sites talk about. Use the same name and details everywhere: "Bosho", bosho.food, +8801833885484, bosho.food@protonmail.com.
+Links and mentions on other sites now move rankings more than anything on the page itself, and AI tools recommend what other sites talk about. Use the same name and details everywhere: "Bosho", bosho.food, +8801833885484, support@bosho.food.
 
 - [ ] **LinkedIn company page** for Bosho, with the website link and a short description.
 - [ ] **Restaurant-owner and business groups on Facebook** (Bangladesh).

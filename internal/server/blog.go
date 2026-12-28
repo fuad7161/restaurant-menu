@@ -21,8 +21,7 @@ import (
 // slug in every language, so each one links to its translations; one language alone is fine too.
 //
 // Each article has a 1200×630 banner, web/static/img/blog/<slug>-<lang>.jpg, shown at the top, on
-// its card and in link previews. The banners are made by business/tools/blog-images (on the
-// laptop, not in git).
+// its card and in link previews.
 //
 // To add an article: write web/blog/<lang>/<slug>.html in each language, make its banners, add a
 // blogPost per language at the top of blogPosts, and run the tests (blog_test.go checks the files
@@ -294,7 +293,8 @@ func breadcrumbs(base, lang, blogName, blogPath, postTitle, postPath string) map
 // blogLD puts the blog's nodes in one graph with the organisation they refer to.
 func blogLD(base, lang string, nodes []any) template.JS {
 	org := map[string]any{"@type": "Organization", "@id": base + "/#org", "name": "Bosho", "alternateName": "বসো",
-		"url": base + "/", "logo": base + asset("img/icon-512.png"), "sameAs": []string{contact.Facebook}}
+		"url": base + "/", "logo": base + asset("img/icon-512.png"), "email": contact.Email, "telephone": contact.Phone,
+		"sameAs": []string{contact.Facebook}}
 	out, _ := json.Marshal(map[string]any{"@context": "https://schema.org", "@graph": append([]any{org}, nodes...)})
 	return template.JS(out) // json.Marshal escapes <, > and &
 }

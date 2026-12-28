@@ -101,10 +101,12 @@ func linkEmail(lang, purpose, name, to, link string) bmail.Message {
 <p>%s</p><p>%s</p>
 <p style="margin:24px 0"><a href="%s" style="background:#1f6f4a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">%s</a></p>
 <p style="color:#666;font-size:14px">%s</p>
-<p style="color:#666;font-size:13px">%s<br><a href="%s" dir="ltr">%s</a></p></div>`,
-		i18n.Dir(lang), h(i18n.Get(lang).Code), h(hello), h(intro), h(link), h(button), h(after), h(i18n.T(lang, "u_mail_fallback")), h(link), h(link))
-	text := fmt.Sprintf("%s\n\n%s\n\n%s: %s\n\n%s\n", hello, intro, button, link, after)
-	return bmail.Message{To: to, Subject: subject, HTML: body, Text: text}
+<p style="color:#666;font-size:13px">%s<br><a href="%s" dir="ltr">%s</a></p>
+<p style="color:#666;font-size:13px">%s <a href="mailto:%s" dir="ltr">%s</a></p></div>`,
+		i18n.Dir(lang), h(i18n.Get(lang).Code), h(hello), h(intro), h(link), h(button), h(after), h(i18n.T(lang, "u_mail_fallback")), h(link), h(link),
+		h(i18n.T(lang, "u_help")), h(contact.Email), h(contact.Email))
+	text := fmt.Sprintf("%s\n\n%s\n\n%s: %s\n\n%s\n\n%s %s\n", hello, intro, button, link, after, i18n.T(lang, "u_help"), contact.Email)
+	return bmail.Message{To: to, Subject: subject, HTML: body, Text: text, ReplyTo: contact.Email}
 }
 
 // forgot sends a reset link to the owner's email. The answer is the same whether or not the

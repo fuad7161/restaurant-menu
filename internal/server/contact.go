@@ -11,6 +11,6 @@ var contact = struct {
 }{
 	Phone:    "+8801833885484",
 	WhatsApp: "https://wa.me/8801833885484",
-	Email:    "bosho.food@protonmail.com",
+	Email:    "support@bosho.food",
 	Facebook: "https://www.facebook.com/bosho.food",
 }

@@ -62,6 +62,9 @@ func TestAuthPagesLanguage(t *testing.T) {
 // The owner emails are in the language asked for, right to left in Arabic.
 func TestLinkEmailLanguage(t *testing.T) {
 	m := linkEmail("hi", "reset_password", "Karim", "k@example.com", "https://bosho.example/reset?token=x")
+	if m.ReplyTo != contact.Email || !strings.Contains(m.HTML, "mailto:"+contact.Email) || !strings.Contains(m.Text, contact.Email) {
+		t.Errorf("the email does not say how to reach Bosho: reply to %q\n%s", m.ReplyTo, m.Text)
+	}
 	if m.Subject != "नया Bosho पासवर्ड सेट करें" {
 		t.Errorf("Hindi reset email: subject %q", m.Subject)
 	}

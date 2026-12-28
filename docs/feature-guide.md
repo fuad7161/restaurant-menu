@@ -2,6 +2,8 @@
 
 QR table ordering for restaurants. A guest scans the QR code on the table, orders from their phone's browser, follows the order while it cooks, asks for the bill and leaves a review. No app to install, no signup for guests.
 
+For how to use each feature, one section per feature, see [docs/features](features/README.md).
+
 This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `3b6109e` (2026-12-22).
 
 ---
@@ -167,7 +169,7 @@ Every owner page follows the language picked at the bottom of the sidebar: Engli
 
 ### Profile
 - The business's country (Bangladesh by default). It decides the languages: Bangla in Bangladesh, Hindi in India, Arabic in Arab countries, English only elsewhere. English is always there. It also sets the time zone: opening hours, "today" on the dashboard and closing report, the busiest hours, receipts and exports follow the restaurant's local time ("Other" uses Bangladesh time).
-- Logo, brand colour (12 ready colours, all easy to read), tagline, and with one branch the restaurant name.
+- Logo, brand colour (12 ready colours, all easy to read, or your own if it is dark enough), tagline, and with one branch the restaurant name.
 - For each branch: address, phone, VAT registration number (BIN) for bills and receipts, and Google review link.
 - The logo also shows, in a circle, as the browser-tab icon on the staff and guest pages. Without a logo the tab shows Bosho's red ব.
 - With several branches, the **Business profile** holds the name, logo, colour and tagline of every branch, and a branch's Profile can use the business's branding or its own.
@@ -206,7 +208,7 @@ Each branch has its own settings.
 - **Forgot password** (owner): an emailed link that works once, for 1 hour, and logs out every device. Staff ask their owner instead.
 - **Email confirmation** (owner): off by default. When switched on, the owner can set up the restaurant, but guests can't order until the email is confirmed. It counts for every branch of the business.
 - Staff of an archived branch can't log in.
-- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (bosho.food@protonmail.com) and Facebook page are on the home page (the phone number under the top buttons, Call and WhatsApp buttons in the phone menu and next to the questions, a card for each in "Contact us", and all four in the footer), under the login, sign-up and forgot-password forms, and on My account.
+- **Help from Bosho**: Bosho's phone and WhatsApp (+8801833885484), email (support@bosho.food) and Facebook page are on the home page (the phone number under the top buttons, Call and WhatsApp buttons in the phone menu and next to the questions, a card for each in "Contact us", and all four in the footer), under the login, sign-up and forgot-password forms, and on My account. The email address is also beside the "menu full" message and in the emails Bosho sends to owners; answering such an email reaches support.
 - **Home page in four languages** (anyone): `/` in English, `/bn` in Bangla, `/hi` in Hindi and `/ar` in Arabic. A language dropdown at the top (a globe and the page's language) lists all four languages for every visitor, wherever they are; every version stays open to search engines and links to the others. The blog has the same dropdown. Each walks a visitor through Bosho: a phone showing the guest menu with the kitchen ticket, ready time and payment around it; what Bosho runs on; three before-and-after stories; How it works (one phone changing screen as the guest's four steps scroll past, or cards to swipe on a phone); Features, where visitors can try brand colours on a QR card; four setup steps; Refer & earn; Plans; a "Questions restaurant owners ask" section (cost, apps, devices, bKash and Nagad, VAT, branches, setup time, language); and Contact. The page moves gently as it is scrolled, keeps still for visitors whose device asks for less motion, and has a full-screen menu on phones.
 - **Refer & earn** (anyone): the home page (after the setup steps, and linked from the top menu) offers ৳500 to anyone who emails Bosho a restaurant, paid once that restaurant's setup is complete (one reward per restaurant, to the first to refer it). The "Email a referral" button opens an email with the details to fill in: the restaurant's name and area, the owner's name and phone, and the referrer's phone. Bosho pays the reward by hand; the app does not track referrals.
 
@@ -340,7 +342,7 @@ Each branch has its own settings.
 
 ### Q. Publishing a blog article (Bosho team)
 1. Write the article as an HTML file per language, with the same slug: `web/blog/en/<slug>.html`, and the same in `web/blog/bn/`, `web/blog/hi/` and `web/blog/ar/`. Use headings, paragraphs and lists, with no title at the top: the page shows the title itself.
-2. Make the article's banner, 1200×630, in each language: `web/static/img/blog/<slug>-<lang>.jpg`. The English and Bangla banners come from the banner maker in `business/tools/blog-images/` on the laptop (add the article to `banner.html` and `render.sh`, then run `render.sh`); the Hindi and Arabic ones are the English banner with its text replaced, from `business/tools/blog-banner-translate/` (see its README).
+2. Make the article's banner, 1200×630, in each language: `web/static/img/blog/<slug>-<lang>.jpg`. Make them in any image editor; the Hindi and Arabic ones are the English banner with its text replaced.
 3. Add the article, once per language, at the top of the list in `internal/server/blog.go`, with its title, a short description for search results, a description of the banner (for screen readers), the date and the reading time.
 4. Run the tests: they check that every listed article has its text, its banners and its details.
 5. Deploy. The article appears on the blog of each language, in the sitemap and in `/llms.txt`, linked to its other versions. In Search Console, request indexing for the new address.

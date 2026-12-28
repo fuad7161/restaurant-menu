@@ -4,6 +4,8 @@ QR table ordering for restaurants. A guest scans the QR on the table, orders fro
 
 Go + htmx. Data, photos and Redis are free online services, so only the app runs locally (or in Docker).
 
+How to use every feature: [docs/features](docs/features/README.md).
+
 ## Start
 
 1. Create the online services (all have free plans):
@@ -186,7 +188,7 @@ Online payment, currencies other than taka, split bill, tips, kitchen ticket pri
 ## Contact
 
 - Phone and WhatsApp: +8801833885484 ([wa.me/8801833885484](https://wa.me/8801833885484))
-- Email: bosho.food@protonmail.com
+- Email: support@bosho.food
 - Facebook: [facebook.com/bosho.food](https://www.facebook.com/bosho.food)
 
 The app shows these on the home page, under the login, sign-up and forgot-password forms, and on the staff account page. They are set in `internal/server/contact.go`.

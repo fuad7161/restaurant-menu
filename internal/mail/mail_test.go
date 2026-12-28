@@ -85,8 +85,11 @@ func TestBrevoSendsTheMessage(t *testing.T) {
 	}))
 	defer srv.Close()
 	b := &Brevo{Key: "secret", From: "Bosho <me@gmail.com>", Client: srv.Client(), URL: srv.URL}
-	if err := b.Send(context.Background(), Message{To: "owner@example.com", Subject: "Hi", HTML: "<p>x</p>", Text: "x"}); err != nil {
+	if err := b.Send(context.Background(), Message{To: "owner@example.com", Subject: "Hi", HTML: "<p>x</p>", Text: "x", ReplyTo: "help@example.com"}); err != nil {
 		t.Fatal(err)
+	}
+	if reply, _ := got["replyTo"].(map[string]any); reply["email"] != "help@example.com" {
+		t.Errorf("replyTo = %v", got["replyTo"])
 	}
 	sender, _ := got["sender"].(map[string]any)
 	if key != "secret" || sender["email"] != "me@gmail.com" || sender["name"] != "Bosho" || got["subject"] != "Hi" {
@@ -100,5 +103,14 @@ func TestBrevoSendsTheMessage(t *testing.T) {
 	b.URL = fail.URL
 	if err := b.Send(context.Background(), Message{To: "o@example.com"}); err == nil || !strings.Contains(err.Error(), "sender not valid") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestReplyToHeader(t *testing.T) {
+	if raw := string(mimeMessage("Bosho <me@gmail.com>", Message{To: "o@example.com", ReplyTo: "help@example.com"})); !strings.Contains(raw, "\r\nReply-To: help@example.com\r\n") {
+		t.Errorf("no Reply-To header:\n%s", raw)
+	}
+	if raw := string(mimeMessage("Bosho <me@gmail.com>", Message{To: "o@example.com"})); strings.Contains(raw, "Reply-To") {
+		t.Errorf("empty ReplyTo still wrote a header:\n%s", raw)
 	}
 }
