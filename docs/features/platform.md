@@ -74,7 +74,7 @@ PostgreSQL (Supabase), photo storage (Backblaze B2 or any S3 store) and optional
 
 ### P-07 Deploy
 
-Docker on Render, one instance, health check at `/healthz`. Database migrations run at startup. Back up before a deploy that adds a migration.
+Docker on an Oracle Cloud server, updated with `make deploy` (see the [README](../../README.md#deploying-on-the-oracle-cloud-server)), one instance, health check at `/healthz`. Database migrations run at startup. Back up before a deploy that adds a migration.
 
 ### P-13 Backups and checks
 

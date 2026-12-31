@@ -1,4 +1,4 @@
-.PHONY: up down logs build run test fmt psql backup restore-check loadtest create-admin geoip
+.PHONY: up down logs build run test fmt psql backup restore-check deploy loadtest create-admin geoip
 
 # The laptop's Wi-Fi address, found fresh on every start, so QR codes keep working when the router gives a new IP.
 LAN_IP := $(shell ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
@@ -40,6 +40,9 @@ backup:    ## save the online database to backups/ and check the file (needs pg_
 
 restore-check: ## restore the newest backup into a throwaway local PostgreSQL in Docker and count the rows
 	./scripts/restore-check.sh
+
+deploy:    ## put the newest pushed commit on the live server (settings in ~/.config/bosho/deploy.env); asks first
+	./scripts/deploy.sh
 
 loadtest:  ## simulate a busy evening against a running app: make loadtest URL=http://localhost:8081
 	go run ./cmd/loadtest -url $${URL:-http://localhost:8081}

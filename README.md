@@ -36,16 +36,28 @@ Set `DEMO=0` and use `/signup` for a real restaurant.
 
 Tables are created by the migrations on the first start. Any S3-compatible store works for photos (Cloudflare R2, AWS S3, a self-hosted MinIO); only the `S3_*` settings change.
 
-### Deploying on Render
+### Deploying on the Oracle Cloud server
 
-Render builds the `Dockerfile` (a Web Service of type Docker); its settings live in the Render dashboard. Things to keep:
+The server holds a clone of this repo with its own `.env` and runs it with Docker Compose. On your laptop, create `~/.config/bosho/deploy.env` once:
 
-- **One instance.** Live updates, rate limits and the login lock live in the app's memory, so a second instance would not see the first one's updates. (Migrations take a database lock, so two instances starting together are still safe.)
-- **`TRUST_PROXY=1`** in the service's environment: without it every guest seems to come from Render's proxy and shares one rate limit. Behind Cloudflare the guest's address comes from `CF-Connecting-IP`, believed only on connections from Cloudflare's own addresses.
-- **Health check path `/healthz`** (it also checks the database), so Render restarts the app when it stops answering.
+```sh
+DEPLOY_HOST=ubuntu@SERVER_IP                # opc@... on Oracle Linux
+DEPLOY_DIR=/home/ubuntu/bosho               # the clone on the server
+DEPLOY_KEY=$HOME/.ssh/oracle.key            # optional: the SSH private key file
+DEPLOY_URL=https://bosho.food               # optional: checked at the end
+#DEPLOY_SUDO=1                              # when docker needs sudo there
+```
+
+Then commit, push and run `make deploy`. It lists the new commits and migrations and asks before it changes anything, builds the image on your laptop, sends it over SSH, restarts, and waits for the health check. If the new version is not healthy, the old one is brought back.
+
+Don't build on the server (`docker compose up --build`): it has 1 GB of memory, and compiling Go there takes the better part of an hour or never ends.
+
 - **Back up first** (`make backup`) before a deploy that adds a migration.
+- **One instance.** Live updates, rate limits and the login lock live in the app's memory, so a second instance would not see the first one's updates.
+- **`BASE_URL=https://bosho.food`** in the server's `.env`, so QR codes carry the right address.
+- **`TRUST_PROXY=1`** there when a reverse proxy or Cloudflare sits in front: without it every guest seems to come from the proxy and shares one rate limit. Behind Cloudflare the guest's address comes from `CF-Connecting-IP`, believed only on connections from Cloudflare's own addresses.
 
-On a deploy Render sends SIGTERM: the app stops taking new requests and finishes the ones in flight (up to 10 seconds) before it exits.
+On a restart the app stops taking new requests and finishes the ones in flight (up to 10 seconds) before it exits.
 
 ## Settings
 
@@ -139,6 +151,7 @@ Handlers keep their SQL next to the code that uses it; queries shared by several
 | `make psql` | Open a shell on the online database (needs `psql`) |
 | `make backup` | Save the online database to `backups/` and check the file (needs `pg_dump` 17+). Run it nightly |
 | `make restore-check` | Restore the newest backup into a throwaway local PostgreSQL in Docker and count the rows |
+| `make deploy` | Put the newest pushed commit on the live server; asks first |
 | `make loadtest` | Simulate a busy evening against a running app (`URL=...`); places real orders, so only on test data |
 | `make create-admin EMAIL=you@example.com` | Add a platform admin for `/admin`, or set a new password for one (asks for it, or reads `ADMIN_PASSWORD`; 12 or more characters) |
 
