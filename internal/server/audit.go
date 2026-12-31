@@ -46,9 +46,9 @@ func auditTone(action string) string {
 	switch action {
 	case "bill paid":
 		return "ok"
-	case "closed without payment", "item removed from bill", "order rejected", "dish deleted":
+	case "closed without payment", "item removed from bill", "order rejected", "dish deleted", "payment not received":
 		return "bad"
-	case "discount", "discount removed", "price changed", "charges changed", "order step undone":
+	case "discount", "discount removed", "price changed", "charges changed", "order step undone", "payment account changed":
 		return "warn"
 	}
 	return "info"

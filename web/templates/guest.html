@@ -356,8 +356,17 @@
   {{if eq .S.Status "open"}}
     <button class="btn big" hx-post="/t/{{.Tok}}/bill" hx-target="#live" hx-swap="outerHTML">{{t .Lang "request_bill"}}</button>
   {{else if eq .S.Status "bill_requested"}}
+    {{if eq .Claim.Status "pending"}}
+    <p class="okmsg" role="status"><b>{{t .Lang "p_checking"}}</b><br>{{t .Lang (print "m_" .Claim.Method)}} · {{money .Claim.Amount}} · TrxID <span dir="ltr">{{.Claim.Trx}}</span></p>
+    {{else}}
     <p class="okmsg">{{t .Lang "bill_requested"}}</p>
     <button class="btn ghost" hx-post="/t/{{.Tok}}/bill/cancel" hx-target="#live" hx-swap="outerHTML">{{t .Lang "keep_ordering"}}</button>
+    {{end}}
+  {{end}}
+  {{if and .Accounts .Bill.Total (ne .Claim.Status "pending")}}
+    {{if eq .Claim.Status "declined"}}<p class="warn" role="alert">{{tf .Lang "p_declined" .Claim.Trx}}</p>{{end}}
+    <div class="payways"><span class="muted">{{t .Lang "p_pay_phone"}}</span>
+      {{range .Accounts}}<a class="btn ghost" href="/t/{{$.Tok}}/pay?m={{.Method}}">{{t $.Lang (print "m_" .Method)}}</a>{{end}}</div>
   {{end}}
 </section>
 {{end}}
@@ -394,6 +403,29 @@
   <form method="post" action="/t/{{.Tok}}/leave"><button class="btn ghost">{{t .Lang "new_order"}}</button></form>
 {{end}}
 </div>{{end}}
+
+{{/* guest_pay: the amount and the restaurant's merchant number to copy into the guest's own payment
+   app, then the transaction id. No QR here: a phone can't scan its own screen. The page does not
+   refresh, so nothing moves while the guest switches between apps. */}}
+{{define "guest_pay"}}{{template "ghead" .}}{{$name := t .Lang (print "m_" .P.Method)}}
+<p><a href="/t/{{.Tok}}/orders"><span class="flip" aria-hidden="true">←</span> {{t .Lang "back"}}</a></p>
+<div class="pagetitle"><h1>{{tf .Lang "p_pay_with" $name}}</h1></div>
+{{if gt (len .Accounts) 1}}<nav class="paytabs">{{range .Accounts}}<a class="btn sm{{if ne .Method $.P.Method}} ghost{{end}}" href="/t/{{$.Tok}}/pay?m={{.Method}}"{{if eq .Method $.P.Method}} aria-current="page"{{end}}>{{t $.Lang (print "m_" .Method)}}</a>{{end}}</nav>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
+<section class="card">
+  <h2>1. {{t .Lang "p_step_pay"}}</h2>
+  <p class="muted">{{tf .Lang "p_step_pay_help" $name}}</p>
+  <div class="payline"><span class="muted">{{t .Lang "p_number"}}</span><b dir="ltr">{{.P.Number}}</b><button class="btn sm ghost" type="button" data-copy="{{.P.Number}}" data-copied="{{t .Lang "p_copied"}}">{{t .Lang "p_copy"}}</button></div>
+  <div class="payline"><span class="muted">{{t .Lang "p_amount"}}</span><b dir="ltr">{{money .Bill.Total}}</b><button class="btn sm ghost" type="button" data-copy="{{taka .Bill.Total}}" data-copied="{{t .Lang "p_copied"}}">{{t .Lang "p_copy"}}</button></div>
+</section>
+<form class="card form" method="post" action="/t/{{.Tok}}/pay">
+  <h2>2. {{t .Lang "p_step_trx"}}</h2>
+  <input type="hidden" name="method" value="{{.P.Method}}"><input type="hidden" name="total" value="{{.Bill.Total}}">
+  <label>{{t .Lang "p_trx"}} <input name="trx" value="{{.Trx}}" required maxlength="40" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="9KX2AB12CD"></label>
+  <p class="muted">{{t .Lang "p_trx_help"}}</p>
+  <button class="btn big">{{t .Lang "p_i_paid"}}</button>
+</form>
+{{template "gfoot" .}}{{end}}
 
 {{/* guest_receipt is a printable receipt of a paid bill: the guest prints it or saves it as a PDF. */}}
 {{define "guest_receipt"}}{{template "ghead" .}}

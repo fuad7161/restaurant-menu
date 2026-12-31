@@ -411,6 +411,7 @@
         <label>{{t $L "o_service_charge"}} <span class="affix"><input name="service" type="number" step="0.01" min="0" max="100" value="{{.Staff.R.Service}}"><i>%</i></span></label>
       </div>
       {{else}}<p class="muted" style="margin:14px 0 0">{{tf $L "o_charges_line" (pct .Staff.R.VAT) (pct .Staff.R.Service)}}</p>{{end}}
+      {{if .Staff.Can "settings.payments"}}<div class="linkrow"><span><b>{{t $L "p_accounts"}}</b><span class="hint">{{t $L "p_accounts_hint"}}</span></span><a class="btn ghost sm" href="/owner/payments">{{t $L "o_change"}}</a></div>{{end}}
     </div>
   </section>
   <section class="panel">
@@ -432,6 +433,32 @@
     </div>
   </section>
   <div class="savebar"><span>{{t $L "o_settings_apply"}}</span><button class="btn">{{t $L "o_save_settings"}}</button></div>
+</form>
+{{template "sfoot" .}}{{end}}
+
+{{define "owner_payments"}}{{template "shead" .}}{{$L := or .Lang "en"}}
+<p><a href="/owner/settings"><span class="flip" aria-hidden="true">←</span> {{t $L "o_settings"}}</a></p>
+<div class="pagehead"><div><h1>{{t $L "p_accounts"}}</h1><p class="sub">{{t $L "p_accounts_sub"}}</p></div></div>
+{{if .Saved}}<p class="okmsg">{{t $L "o_saved"}}</p>{{end}}
+{{if .Err}}<p class="warn" role="alert">{{.Err}}</p>{{end}}
+<form method="post" action="/owner/payments" enctype="multipart/form-data">
+  {{range .Accounts}}{{$name := t $L (print "m_" .Method)}}
+  <section class="panel">
+    <div class="panel-h"><span class="grow"><span class="phic">{{template "oi_coin"}}</span><span><h2>{{$name}}</h2>{{if not .Wallet}}<p>{{t $L "p_bangla_qr_sub"}}</p>{{end}}</span></span></div>
+    <div class="panel-b">
+      <label class="switch"><span><b>{{tf $L "p_take" $name}}</b></span><input type="checkbox" name="enabled_{{.Method}}" value="1"{{if .Enabled}} checked{{end}}></label>
+      {{if .Wallet}}
+      <label>{{t $L "p_number"}} <input name="number_{{.Method}}" value="{{.Number}}" maxlength="20" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"><span class="hint">{{t $L "p_number_hint"}}</span></label>
+      <label class="switch"><span><b>{{t $L "p_on_phone"}}</b><span class="hint">{{t $L "p_on_phone_hint"}}</span></span><input type="checkbox" name="phone_{{.Method}}" value="1"{{if .OnPhone}} checked{{end}}></label>
+      <label class="switch"><span><b>{{t $L "p_on_bill"}}</b><span class="hint">{{t $L "p_on_bill_hint"}}</span></span><input type="checkbox" name="bill_{{.Method}}" value="1"{{if .OnBill}} checked{{end}}></label>
+      {{end}}
+      <div class="payqredit">{{if .QR}}<img src="/uploads/{{.QR}}" alt="{{$name}} QR">{{end}}
+        <label>{{t $L "p_qr_picture"}} <input name="qr_{{.Method}}" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">{{t $L "p_qr_hint"}}</span></label></div>
+      {{if .QR}}<label class="switch"><span>{{t $L "p_qr_remove"}}</span><input type="checkbox" name="remove_{{.Method}}" value="1"></label>{{end}}
+    </div>
+  </section>
+  {{end}}
+  <div class="savebar"><span>{{t $L "p_staff_confirm"}}</span><button class="btn">{{t $L "save"}}</button></div>
 </form>
 {{template "sfoot" .}}{{end}}
 

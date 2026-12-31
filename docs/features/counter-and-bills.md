@@ -31,7 +31,7 @@ Owner or manager only.
 
 ### K-09 Take payment
 
-1. Open the bill and choose cash, bKash, Nagad or card.
+1. Open the bill and choose cash, bKash, Nagad, Bangla QR or card.
 2. Check the total on the button and tap it.
 
 **Rules**
@@ -42,11 +42,25 @@ Owner or manager only.
 
 **Close without payment** (owner or manager) is for guests who left. Unserved orders are cancelled, and it shows in the closing report and activity log.
 
+### K-17 Check a guest's payment
+
+When a guest pays from their phone ([G-23](guest-ordering.md#g-23-pay-from-the-phone)), the bill moves to the top with a sound and shows **Check bKash payment** with the transaction ID.
+
+1. Open the bill.
+2. Find the same transaction ID **and** amount in the merchant app or SMS.
+3. Tap **Money received, mark as paid**, or **Not received**. The guest's phone shows the result.
+
+**Rules**
+- Never confirm from the guest's screen alone: a picture of a payment can be fake.
+- If the bill changed after the guest paid, both amounts show and there is no confirm button. Settle the difference, then use **Take payment**.
+- A transaction ID works once per restaurant. One marked **Not received** can be sent again.
+- Refunds are made in the merchant app, not in Bosho.
+
 ### K-16 Print the bill
 
 **Print bill** opens a page sized for a receipt printer or A4.
 
-- Before payment: the table's bill, marked "Not paid yet".
+- Before payment: the table's bill, marked "Not paid yet", with the restaurant's payment QR if the owner added one.
 - After payment: the receipt, with an invoice number.
 - Each branch counts its own invoices (1, 2, 3 …), with its code in front if it has one: "GUL-0042".
 - The BIN shows when it is set in [Profile](restaurant-setup.md#o-10-profile-and-branding).

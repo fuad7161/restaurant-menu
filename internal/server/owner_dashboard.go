@@ -37,6 +37,8 @@ func (a *App) ownerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /owner/export/{what}", a.need(PermReports, a.export))
 	mux.HandleFunc("GET /owner/settings", a.need(PermSettings, a.settings))
 	mux.HandleFunc("POST /owner/settings", a.need(PermSettings, a.settingsSave))
+	mux.HandleFunc("GET /owner/payments", a.need(PermPayments, a.payments))
+	mux.HandleFunc("POST /owner/payments", a.need(PermPayments, a.paymentsSave))
 	mux.HandleFunc("GET /owner/networks", a.need(PermNetworks, a.networks))
 	mux.HandleFunc("POST /owner/networks", a.need(PermNetworks, a.networksSave))
 	mux.HandleFunc("GET /owner/profile", a.need(PermProfile, a.profile))

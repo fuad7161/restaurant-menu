@@ -44,7 +44,7 @@ Each item is marked:
 
 ## 3. Payment and bill (must for version 2)
 
-1. **Online payment.** Later. Needs a merchant account with an aggregator (SSLCommerz, aamarPay or ShurjoPay) and a trade licence.
+1. **Online payment.** Partly done: guests pay by bKash or Nagad to the restaurant's own merchant account and send the transaction ID, and staff confirm it; the restaurant's QR shows on the bill. Automatic payment through a gateway: later. Needs a merchant account with an aggregator (SSLCommerz, aamarPay or ShurjoPay) and a trade licence.
 2. **Refunds and failed-payment handling.** Later, with 1.
 3. **Split bill.** Later, with 1.
 4. **Partial and mixed payments.** Later.

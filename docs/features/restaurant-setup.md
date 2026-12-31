@@ -90,6 +90,24 @@ Sidebar → **Settings**. Each branch has its own. Tap **Save settings** at the 
 | Take guest orders only in these hours | From opening to the last order time, or closing time if that is empty | Off |
 | Amber after, red after | Kitchen ticket colours, 1 to 240 minutes | 10 and 20 |
 
+### O-19 Payment accounts
+
+Settings → **Payment accounts** → **Change**. Owner only. Each branch has its own.
+
+| Setting | What it does |
+| --- | --- |
+| Take bKash, Nagad or Bangla QR payments | Switches the method on or off |
+| Merchant number | The number guests pay to. Use a merchant number, not a personal one |
+| Show on the guest's phone | Guests copy the number and send the transaction ID. bKash and Nagad only |
+| Show the QR on the bill | On the counter's bill page and the printed bill |
+| QR picture | JPEG, PNG or WebP, up to 5 MB. Scan it once to test it |
+
+**Rules**
+- Money goes straight to your account. Your payment company's normal merchant fee applies; Bosho adds none.
+- Bosho can't see your account: staff [confirm each payment](counter-and-bills.md#k-17-check-a-guests-payment).
+- Every change is in the activity log.
+- A new branch starts without payment accounts, even when its settings are copied.
+
 ### O-12 Ordering network (Wi-Fi only)
 
 Stops orders from outside, for example from a photo of a QR card.

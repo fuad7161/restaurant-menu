@@ -214,7 +214,8 @@ func (a *App) llmsTxt(r *http.Request) string {
 - Kitchen and waiters: a kitchen screen with new, cooking and ready columns and sound alerts; waiters order for guests who don't scan; sold-out list.
 - Cashier: open bills, mark paid (cash, bKash, Nagad or card, recorded by staff), printed bill and receipt with BIN and invoice number, closing report.
 - Owner: menu editor, tables and printable branded QR cards, staff accounts with roles (manager, kitchen, waiter, cashier), reports with CSV export, activity log, several branches with combined reports.
-- Online payment inside Bosho is not built yet: guests pay at the table or counter.
+- Guests can pay by bKash or Nagad straight to the restaurant's own merchant account: Bosho shows the number and amount, the guest sends the transaction ID and staff confirm it. The restaurant's payment QR (Bangla QR included) can show at the counter and on the printed bill.
+- Bosho has no payment gateway: no money goes through it and it does not verify payments automatically.
 
 ## Plans
 %s
@@ -407,14 +408,14 @@ var homeText = map[string]map[string]template.HTML{
 }
 
 // homeFAQ is shown on the page and repeated in the FAQPage data and llms.txt. Answers must stay
-// true to the code: no online payment yet, owner pages are in English.
+// true to the code: no payment gateway (staff confirm payments), owner pages are in English.
 var homeFAQ = map[string][]faqItem{
 	"en": {
 		{"What is Bosho?", "Bosho is a QR menu and table ordering system for restaurants in Bangladesh. Each table gets a QR code. Guests scan it, read the menu with photos in Bangla, English, Hindi or Arabic, order from their own phone and ask for the bill. Orders go straight to a kitchen screen."},
 		{"How much does Bosho cost?", "You can start for free. The Free plan has every feature, with up to 100 dishes and 1 branch. Pro has unlimited dishes and up to 10 branches, and Business has unlimited dishes and branches. Call or WhatsApp us for Pro and Business prices."},
 		{"Do guests need to install an app?", "No. The QR code opens the menu in the phone's web browser, on Android or iPhone. Guests do not need an account either."},
 		{"Do I need to buy special devices?", "No. Bosho runs in the browser on the phones, tablets and computers you already have. You can print the QR cards on any printer."},
-		{"Can guests pay with bKash or Nagad?", "Guests pay at the table or the counter by cash, bKash, Nagad or card, and your cashier records how each bill was paid. Online payment inside Bosho is not available yet."},
+		{"Can guests pay with bKash or Nagad?", "Yes, straight to your own merchant account. The guest sees your merchant number and the amount on their phone, pays in their bKash or Nagad app and sends the transaction ID; your cashier checks that the money arrived and confirms. Your payment QR, Bangla QR included, can be on the counter screen and the printed bill. Cash and card work as before. No money goes through Bosho, and it does not check payments automatically."},
 		{"Does Bosho handle VAT and service charge?", "Yes. You set your VAT and service charge percentages once. Bills and receipts show them, with your BIN and invoice number, and the server always does the sums."},
 		{"Does it work for a restaurant with several branches?", "Yes. Each branch has its own menu, tables, staff and invoice numbers, and the owner sees all branches together in the dashboard and reports. The Free plan has 1 branch; Pro and Business have more."},
 		{"How long does it take to set up?", "Most restaurants are ready in about ten minutes: add the menu, print the QR cards and put them on the tables. We can also set it up for you."},
@@ -425,7 +426,7 @@ var homeFAQ = map[string][]faqItem{
 		{"বসো ব্যবহারে খরচ কত?", "ফ্রিতেই শুরু করতে পারেন। ফ্রি প্ল্যানে সব সুবিধা আছে, ১০০টি খাবার আর ১টি শাখা পর্যন্ত। প্রো প্ল্যানে যত খুশি খাবার আর ১০টি শাখা পর্যন্ত, বিজনেস প্ল্যানে যত খুশি খাবার ও শাখা। প্রো ও বিজনেসের দাম জানতে ফোন বা হোয়াটসঅ্যাপ করুন।"},
 		{"অতিথিদের কি কোনো অ্যাপ নামাতে হয়?", "না। QR কোড ফোনের ব্রাউজারেই মেনু খুলে দেয়, অ্যান্ড্রয়েড বা আইফোন যেটাই হোক। অতিথিদের কোনো অ্যাকাউন্টও লাগে না।"},
 		{"আলাদা কোনো যন্ত্র কিনতে হবে?", "না। আপনার কাছে থাকা ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই বসো চলে। QR কার্ড যেকোনো প্রিন্টারে ছাপানো যায়।"},
-		{"অতিথিরা কি বিকাশ বা নগদে দাম দিতে পারেন?", "অতিথিরা টেবিলে বা কাউন্টারে নগদ, বিকাশ, নগদ (Nagad) বা কার্ডে দাম দেন, আর ক্যাশিয়ার প্রতিটি বিল কীভাবে পরিশোধ হলো তা লিখে রাখেন। বসোর ভেতরে অনলাইন পেমেন্ট এখনো চালু হয়নি।"},
+		{"অতিথিরা কি বিকাশ বা নগদে দাম দিতে পারেন?", "হ্যাঁ, সরাসরি আপনার নিজের মার্চেন্ট অ্যাকাউন্টে। অতিথি নিজের ফোনে আপনার মার্চেন্ট নম্বর ও টাকার পরিমাণ দেখেন, বিকাশ বা নগদ অ্যাপে পেমেন্ট করে ট্রানজেকশন আইডি পাঠান। টাকা এসেছে কি না দেখে ক্যাশিয়ার নিশ্চিত করেন। কাউন্টারের স্ক্রিনে ও ছাপানো বিলে আপনার পেমেন্ট QR, বাংলা QR-সহ, দেখানো যায়। ক্যাশ ও কার্ড আগের মতোই চলে। বসোর মাধ্যমে কোনো টাকা যায় না, আর বসো নিজে থেকে পেমেন্ট যাচাই করে না।"},
 		{"ভ্যাট ও সার্ভিস চার্জ কি হিসাব হয়?", "হ্যাঁ। ভ্যাট ও সার্ভিস চার্জের হার একবার ঠিক করে দিলেই হয়। বিল ও রসিদে সেগুলো দেখায়, সাথে আপনার BIN আর ইনভয়েস নম্বর, আর হিসাব সবসময় সার্ভার নিজেই করে।"},
 		{"একাধিক শাখার রেস্টুরেন্টে কি চলে?", "হ্যাঁ। প্রতিটি শাখার নিজস্ব মেনু, টেবিল, স্টাফ আর ইনভয়েস নম্বর থাকে, আর মালিক ড্যাশবোর্ড ও রিপোর্টে সব শাখা একসাথে দেখেন। ফ্রি প্ল্যানে ১টি শাখা; প্রো ও বিজনেসে আরও বেশি।"},
 		{"সেটআপ করতে কত সময় লাগে?", "বেশিরভাগ রেস্টুরেন্ট দশ মিনিটের মতো সময়েই প্রস্তুত: মেনু যোগ করুন, QR কার্ড ছাপান, টেবিলে রাখুন। চাইলে আমরাই সেটআপ করে দিতে পারি।"},

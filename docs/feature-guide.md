@@ -4,7 +4,7 @@ QR table ordering for restaurants. A guest scans the QR code on the table, order
 
 For how to use each feature, one section per feature, see [docs/features](features/README.md).
 
-This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `3b6109e` (2026-12-22).
+This guide lists everything Bosho does, role by role, and then walks through each workflow from start to end. Written against commit `7bf13f4` (2027-01-01), plus paying to the restaurant's own accounts.
 
 ---
 
@@ -67,6 +67,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 
 ### Bill, payment and review
 - Ask for the bill: itemised, with any discount, VAT and service charge. Can be withdrawn to keep ordering.
+- Pay from the phone by bKash or Nagad, when the restaurant offers it: copy the merchant number and amount, pay in the app, send the transaction ID. Staff check it before the bill is marked paid.
 - After the cashier marks it paid, the guest sees a receipt to print or save as a PDF. It shows the branch's VAT number (BIN), the invoice number (with the branch's code, such as GUL-0042), items, discount, charges, total, payment method and time.
 - Review: 1 to 5 stars for the visit with a comment, plus optional stars for each dish. Guests who give 4 or 5 stars are offered the restaurant's Google review page.
 
@@ -102,7 +103,9 @@ Each role sees only the screens it may use, and the server checks the role on ev
 
 - **Counter**: every open bill as a card. Bills where guests asked to pay come first, with a sound alert.
 - **Bill detail**: every order and item, subtotal, discount, service charge, VAT and total.
-- **Take payment**: mark paid by cash, bKash, Nagad or card. The method is recorded; no money moves through Bosho. Tapping twice records only one payment. The amount recorded is the total shown on the button: if the bill changed since the page was opened (a new order, a removed item, a discount), nothing is recorded and the page shows the new total to check first.
+- **Take payment**: mark paid by cash, bKash, Nagad, Bangla QR or card. The method is recorded; no money moves through Bosho. Tapping twice records only one payment. The amount recorded is the total shown on the button: if the bill changed since the page was opened (a new order, a removed item, a discount), nothing is recorded and the page shows the new total to check first.
+- **Check a guest's payment**: when a guest sends a bKash or Nagad transaction ID, the bill moves to the top with a sound. Find it in the merchant account, then tap **Money received, mark as paid** or **Not received**.
+- **Payment QR**: the restaurant's own QR shows on the bill page and the printed bill for guests to scan.
 - **A paid bill is final**: once a bill is paid or closed, the kitchen can't reject its orders, and nobody can remove its items or approve a guest's change.
 - **Print bill**: for a receipt printer or A4. Before payment it prints the table's bill; after payment, the receipt with the BIN and invoice number.
 - Each paid bill gets the branch's next invoice number (1, 2, 3 …), printed with the branch's code when it has one ("GUL-0042").
@@ -117,6 +120,7 @@ Each role sees only the screens it may use, and the server checks the role on ev
 A manager runs one branch. They can do everything the owner does in that branch (section 6), except:
 - No branch switcher, no "All branches" views, no Branches page, no Business profile.
 - They can't change VAT or service charge (Settings shows them, read only).
+- They can't open Payment accounts.
 - They can't change the logo, colour or tagline; on Profile they edit the branch's address, phone, BIN and Google review link.
 - On Staff they add, remove and set passwords for kitchen, waiter and cashier only, never for a manager or the owner, and they don't see those passwords.
 - The activity log, reports and closing report show their branch only.
@@ -177,6 +181,7 @@ Every owner page follows the language picked at the bottom of the sidebar: Engli
 ### Settings
 Each branch has its own settings.
 - VAT % and service charge % (owner only).
+- **Payment accounts** (owner only): bKash, Nagad and Bangla QR, each on or off, with the merchant number, a QR picture and where to show them (guest's phone, bill).
 - Open or closed for orders.
 - Staff must accept each guest order (on by default, which stops fake orders).
 - Opening hours shown to guests, and an option to take guest orders only during those hours.
@@ -185,7 +190,7 @@ Each branch has its own settings.
 
 ### Reports and records
 - Reports for the last 7, 30 or 90 days: sales and bills per day, average bill, sales per dish (from paid bills, before bill discounts), orders per hour.
-- CSV downloads for any dates: orders, payments (with invoice number and discount) and reviews. They open in Excel with Bangla intact.
+- CSV downloads for any dates: orders, payments (with invoice number, discount and transaction ID) and reviews. They open in Excel with Bangla intact.
 - **Closing report**: money by payment method, bills paid, discounts, items removed by staff, rejected orders, groups closed without payment, bills still open. Printable.
 - **Activity log**: price changes, deleted dishes, items removed from bills, discounts, payments, bills closed without payment, rejected orders, changes to staff, passwords and charges, and branches added, closed or archived. Grouped by day with the time of each entry and a coloured label (green for payments, red for things taken away or refused, amber for discounts and price or charge changes). Pick Today, Last 7 days, Last 30 days or All time, or any From and To day; the page says how many entries the period has.
 - In "All branches", the reports, closing report and activity log cover every branch: sales by branch, dishes counted across branches, and a branch column. Every CSV has a branch column.
@@ -234,7 +239,7 @@ Each branch has its own settings.
 1. Owner opens `/signup` and enters the restaurant name, phone, email and password, or taps **Sign up with Google** and adds just the restaurant name and phone (no password). This makes a business with one branch. The owner's name starts as "Owner" (with Google, the Google account's name); they can change it on **My account**.
 2. The dashboard opens with a get-started checklist.
 3. **Profile**: country (it sets the languages), logo, brand colour, tagline, address, phone, BIN, Google review link.
-4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally Wi-Fi-only ordering.
+4. **Settings**: VAT %, service charge %, opening hours, accept rule, ticket colour timings, and optionally payment accounts and Wi-Fi-only ordering.
 5. **Menu**: add categories, then dishes with photos, prices, tags and options. Each category has its own **+ Dish** button, and the search box finds a dish by any of its names. Each dish gets a name in English and in the country's language; a guest whose language has no name sees the English one.
 6. **Tables**: add tables and print the QR cards; place one card on each table.
 7. **Staff**: add manager, kitchen, waiter and cashier accounts and give them their passwords.
@@ -250,8 +255,8 @@ Each branch has its own settings.
 7. **Kitchen** taps **Mark ready**. The guest's phone vibrates and beeps.
 8. **Waiter** serves the food and taps **Mark served**.
 9. The guest can order more rounds, which are added to the same bill.
-10. The guest taps **Ask for the bill**. The counter hears an alert and the bill moves to the top.
-11. **Cashier** opens the bill (the owner or a manager adds a discount if needed, with a reason), prints the bill if the guest wants paper, and marks it paid with the method used.
+10. The guest taps **Ask for the bill**. The counter hears an alert and the bill moves to the top. If the restaurant offers it, the guest can instead pay by bKash or Nagad and send the transaction ID, which does the same.
+11. **Cashier** opens the bill (the owner or a manager adds a discount if needed, with a reason), prints the bill if the guest wants paper, and marks it paid with the method used. For a payment sent from the phone, they find it in the merchant account first, then confirm.
 12. The guest's phone shows the receipt with the invoice number, then the review form.
 13. A guest who gives 4 or 5 stars is offered the restaurant's Google review page.
 
@@ -369,4 +374,4 @@ Each branch has its own settings.
 
 ## 10. Not built yet
 
-Online payment (bKash, Nagad or card through a payment gateway), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).
+Automatic online payment (bKash, Nagad or card through a payment gateway), currencies other than taka, split bill, tips, kitchen ticket printing, subscription billing, allergen information, dark mode, table tablet (kiosk) mode, one person working at several branches (until then they need a login per branch), one shared menu across branches (each branch's menu is separate after the copy), and the rest of the admin panel (other limits, feature switches, logging in as an owner to help).

@@ -46,6 +46,9 @@ func (a *App) liveData(c *gctx, flash string) M {
 	}
 	m["Orders"], m["Bill"], m["Paid"], m["Flash"] = orders, a.bill(c.S.ID, c.R), paid, flash
 	m["Calls"] = a.callButtons(c)
+	if !paid {
+		m["Claim"], m["Accounts"] = lastClaim(a.db, c.S.ID), a.phoneAccounts(c.R.ID)
+	}
 	if paid {
 		var rating int
 		err := a.db.QueryRow(`SELECT rating FROM reviews WHERE session_id=? AND menu_item_id IS NULL`, c.S.ID).Scan(&rating)
@@ -184,7 +187,11 @@ func (a *App) gBill(w http.ResponseWriter, r *http.Request) {
 	}
 	var err error
 	if strings.HasSuffix(r.URL.Path, "/cancel") {
-		if err = exec(a.db, `UPDATE table_sessions SET status='open' WHERE id=? AND status='bill_requested'`, c.S.ID); err == nil && c.S.Status == "bill_requested" {
+		// Not while staff check a payment the group says it made: more orders would change the total.
+		var res sql.Result
+		res, err = a.db.Exec(`UPDATE table_sessions SET status='open' WHERE id=? AND status='bill_requested'
+			AND NOT EXISTS (SELECT 1 FROM payment_claims p WHERE p.session_id=table_sessions.id AND p.status='pending')`, c.S.ID)
+		if rows(res, err) == 1 {
 			c.S.Status = "open"
 		}
 	} else if c.S.Status == "open" && len(a.bill(c.S.ID, c.R).Lines) > 0 {
@@ -244,13 +251,13 @@ func (a *App) gReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	m := c.data()
 	m["Bill"] = a.bill(c.S.ID, c.R)
-	var method string
+	var method, trx string
 	var at int64
-	a.db.QueryRow(`SELECT method,created_at FROM payments WHERE session_id=? ORDER BY id DESC LIMIT 1`, c.S.ID).Scan(&method, &at)
+	a.db.QueryRow(`SELECT method,trx_id,created_at FROM payments WHERE session_id=? ORDER BY id DESC LIMIT 1`, c.S.ID).Scan(&method, &trx, &at)
 	if at == 0 {
 		at = c.S.ClosedAt
 	}
-	m["Method"] = i18n.T(c.Lang, "m_"+method)
+	m["Method"] = paidBy(c.Lang, method, trx)
 	m["PaidAt"] = time.Unix(at, 0).In(c.R.Loc()).Format("2 Jan 2006, 3:04 pm")
 	m["Ref"] = fmt.Sprintf("%d-%d", c.R.ID, c.S.ID)
 	a.render(w, r, "guest_receipt", m)

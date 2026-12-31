@@ -1272,3 +1272,18 @@ a[href^="tel:"], .ltr { direction: ltr; unicode-bidi: isolate; }
 
 /* Arabic letters join up: any letter spacing pulls the word apart, so Arabic text has none. */
 :lang(ar), :lang(ar) * { letter-spacing: 0 !important; }
+
+/* ---------- paying to the restaurant's own account ---------- */
+.payways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.payways .muted { flex-basis: 100%; }
+.paytabs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; margin: 0 auto; }
+.payline { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.payline .muted { flex: 1; }
+.payline b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.claim .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.payqr { margin-top: 12px; text-align: center; }
+.payqrs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.payqrs figure { margin: 0; break-inside: avoid; }
+.payqrs img { display: block; width: 200px; max-width: 100%; height: auto; margin: 0 auto 4px; background: #fff; }
+.payqredit { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.payqredit img { width: 96px; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }

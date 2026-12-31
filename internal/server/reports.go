@@ -245,8 +245,8 @@ func (a *App) export(w http.ResponseWriter, r *http.Request, s *Staff) {
 			FROM order_items i JOIN orders o ON o.id=i.order_id JOIN table_sessions s ON s.id=o.session_id JOIN tables t ON t.id=s.table_id JOIN restaurants rb ON rb.id=o.restaurant_id
 			WHERE ` + col("o") + ` AND o.placed_at>=? AND o.placed_at<? ORDER BY o.id,i.id`
 	case "payments.csv":
-		head = []string{"time", "branch", "invoice", "table", "group", "amount", "discount", "discount reason", "method", "marked by"}
-		query = `SELECT p.created_at,` + branchLabelSQL + `,` + invoiceSQL + `,t.label,s.group_label,p.amount,p.discount,s.discount_reason,p.method,p.marked_by
+		head = []string{"time", "branch", "invoice", "table", "group", "amount", "discount", "discount reason", "method", "marked by", "transaction id"}
+		query = `SELECT p.created_at,` + branchLabelSQL + `,` + invoiceSQL + `,t.label,s.group_label,p.amount,p.discount,s.discount_reason,p.method,p.marked_by,p.trx_id
 			FROM payments p JOIN table_sessions s ON s.id=p.session_id JOIN tables t ON t.id=s.table_id JOIN restaurants rb ON rb.id=s.restaurant_id
 			WHERE ` + col("p") + ` AND p.created_at>=? AND p.created_at<? ORDER BY p.id`
 	case "reviews.csv":

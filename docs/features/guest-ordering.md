@@ -144,7 +144,22 @@ Buttons for **Call waiter**, **Water** and **Tissue**. The button shows when the
 
 **Request bill** shows every item, any discount, service charge, VAT and the total, and alerts the counter. **Order more instead** withdraws the request.
 
-Guests pay the waiter or at the counter as they do today. Bosho does not take online payments.
+Guests pay the waiter or at the counter, or from their phone ([G-23](#g-23-pay-from-the-phone)) if the restaurant offers it.
+
+### G-23 Pay from the phone
+
+Shown under the bill when the owner switched it on in [Payment accounts](restaurant-setup.md#o-19-payment-accounts).
+
+1. Tap **bKash** or **Nagad** under the bill.
+2. Copy the merchant number and the amount.
+3. Pay in your own app with the merchant payment option, not Send Money.
+4. Come back, enter the transaction ID (TrxID) and tap **I have paid**.
+
+**Rules**
+- The money goes straight to the restaurant. Bosho can't see it, so the bill is paid only when staff confirm.
+- While staff check, the group can't order more.
+- If staff can't find the payment, the bill says so and you can send the ID again.
+- If the bill changed after you opened the page, the ID is not accepted. If you already paid, tell a member of staff.
 
 ### G-20 Receipt
 

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"bosho/internal/database"
-	"bosho/internal/i18n"
 	"bosho/internal/money"
 )
 
@@ -19,16 +18,20 @@ type billRow struct {
 	OpenedAt, Total              int64
 	DiscPercent                  float64
 	DiscAmount                   int64
+	Claim                        payClaim // a payment the guest says they made; ID 0 when none is waiting
 }
 
 func (a *App) counterData(s *Staff) M {
 	rows, err := database.ListErr(a.db, `SELECT s.id,t.label,s.group_label,s.status,s.opened_at,s.discount_percent,s.discount_amount,
-		COALESCE((SELECT STRING_AGG(display_name, ', ' ORDER BY g.id) FROM session_guests g WHERE g.session_id=s.id AND g.status='joined'),'')
+		COALESCE((SELECT STRING_AGG(display_name, ', ' ORDER BY g.id) FROM session_guests g WHERE g.session_id=s.id AND g.status='joined'),''),
+		COALESCE(p.id,0),COALESCE(p.method,''),COALESCE(p.trx_id,'')
 		FROM table_sessions s JOIN tables t ON t.id=s.table_id
+		LEFT JOIN payment_claims p ON p.session_id=s.id AND p.status='pending'
 		WHERE s.restaurant_id=? AND s.status IN ('open','bill_requested')
-		ORDER BY (s.status='bill_requested') DESC, t.label, s.group_label`,
+		ORDER BY (p.id IS NOT NULL) DESC, (s.status='bill_requested') DESC, t.label, s.group_label`,
 		func(r *sql.Rows, b *billRow) error {
-			return r.Scan(&b.ID, &b.Table, &b.Group, &b.Status, &b.OpenedAt, &b.DiscPercent, &b.DiscAmount, &b.Guests)
+			return r.Scan(&b.ID, &b.Table, &b.Group, &b.Status, &b.OpenedAt, &b.DiscPercent, &b.DiscAmount, &b.Guests,
+				&b.Claim.ID, &b.Claim.Method, &b.Claim.Trx)
 		}, s.R.ID)
 	// Every open bill's subtotal in one query, worked out exactly as bill() does.
 	type sub struct {
@@ -48,6 +51,9 @@ func (a *App) counterData(s *Staff) M {
 	for i := range rows {
 		_, _, _, rows[i].Total = billTotals(subs[rows[i].ID], rows[i].DiscPercent, rows[i].DiscAmount, s.R)
 		if rows[i].Status == "bill_requested" {
+			asking++
+		}
+		if rows[i].Claim.ID != 0 { // counted on its own, so the sound plays for a bill that was already asked for
 			asking++
 		}
 	}
@@ -76,7 +82,7 @@ func (a *App) sessionDetail(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return
 	}
 	a.render(w, r, "session", M{"Staff": s, "B": b, "Orders": a.loadOrders(`o.session_id=?`, b.ID), "Bill": a.bill(b.ID, s.R), "Page": "counter",
-		"Err": r.URL.Query().Get("err")})
+		"Err": r.URL.Query().Get("err"), "Claim": lastClaim(a.db, b.ID), "PayQR": a.billAccounts(s.R.ID)})
 }
 
 func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
@@ -86,7 +92,7 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return
 	}
 	method := r.FormValue("method")
-	if !strings.Contains(" cash bkash nagad card ", " "+method+" ") {
+	if !paidMethods[method] {
 		method = "cash"
 	}
 	if b.Status == "open" || b.Status == "bill_requested" {
@@ -99,6 +105,10 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 		var bl Bill
 		var total int64
 		paid, changed := false, false
+		// "Confirm payment" on a guest's claim names it: it counts only while that claim is waiting
+		// and was for exactly this total.
+		claimID, _ := strconv.ParseInt(r.FormValue("claim"), 10, 64)
+		trx := ""
 		var invoice int64
 		// One transaction: the group is paid and the payment recorded together, or neither.
 		// The group's row is locked first, so no order, void or discount can land between adding
@@ -115,6 +125,14 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 				changed = true
 				return nil
 			}
+			if claimID != 0 {
+				c := lastClaim(q, b.ID)
+				if c.ID != claimID || c.Status != "pending" || c.Amount != total {
+					changed = true
+					return nil
+				}
+				method = c.Method
+			}
 			res, err := q.Exec(`UPDATE table_sessions SET status='paid', closed_at=? WHERE id=? AND status IN ('open','bill_requested')`, now(), b.ID)
 			if rows(res, err) != 1 {
 				return err
@@ -128,8 +146,11 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 			if err := exec(q, `UPDATE table_sessions SET invoice_no=? WHERE id=?`, invoice, b.ID); err != nil {
 				return err
 			}
-			if err := exec(q, `INSERT INTO payments(restaurant_id,session_id,amount,method,marked_by,created_at,discount) VALUES(?,?,?,?,?,?,?)`,
-				s.R.ID, b.ID, total, method, s.Name, now(), bl.Discount); err != nil {
+			if trx, err = settleClaim(q, b.ID, method, s.Name); err != nil {
+				return err
+			}
+			if err := exec(q, `INSERT INTO payments(restaurant_id,session_id,amount,method,marked_by,created_at,discount,trx_id) VALUES(?,?,?,?,?,?,?,?)`,
+				s.R.ID, b.ID, total, method, s.Name, now(), bl.Discount, trx); err != nil {
 				return err
 			}
 			if err := exec(q, `DELETE FROM cart_items WHERE session_id=?`, b.ID); err != nil {
@@ -147,6 +168,9 @@ func (a *App) sessionPaid(w http.ResponseWriter, r *http.Request, s *Staff) {
 		}
 		if paid {
 			detail := fmt.Sprintf("invoice %d, table %s group %s: %s by %s", invoice, b.Table, b.Group, money.Format(total), method)
+			if trx != "" {
+				detail += ", TrxID " + trx
+			}
 			if bl.Discount > 0 {
 				detail += fmt.Sprintf(" (discount %s: %s)", money.Format(bl.Discount), bl.DiscountReason)
 			}
@@ -166,6 +190,9 @@ func (a *App) sessionClose(w http.ResponseWriter, r *http.Request, s *Staff) {
 				return err
 			}
 			if err := exec(q, `UPDATE orders SET status='cancelled', reject_reason=? WHERE session_id=? AND status IN ('placed','cooking','ready')`, "closed by "+s.Name, b.ID); err != nil {
+				return err
+			}
+			if _, err := settleClaim(q, b.ID, "", s.Name); err != nil {
 				return err
 			}
 			if err := exec(q, `DELETE FROM cart_items WHERE session_id=?`, b.ID); err != nil {
@@ -252,13 +279,16 @@ func (a *App) sessionPrint(w http.ResponseWriter, r *http.Request, s *Staff) {
 		return
 	}
 	m := M{"Staff": s, "B": b, "Bill": a.bill(b.ID, s.R), "Page": "bill"}
-	var method string
+	var method, trx string
 	var at int64
-	a.db.QueryRow(`SELECT method,created_at FROM payments WHERE session_id=? ORDER BY id DESC LIMIT 1`, b.ID).Scan(&method, &at)
+	a.db.QueryRow(`SELECT method,trx_id,created_at FROM payments WHERE session_id=? ORDER BY id DESC LIMIT 1`, b.ID).Scan(&method, &trx, &at)
 	if at == 0 {
 		at = now()
+		if b.Status == "open" || b.Status == "bill_requested" {
+			m["PayQR"] = a.billAccounts(s.R.ID)
+		}
 	} else {
-		m["Method"] = i18n.T(s.Lang, "m_"+method)
+		m["Method"] = paidBy(s.Lang, method, trx)
 	}
 	m["At"] = time.Unix(at, 0).In(s.R.Loc()).Format("2 Jan 2006, 3:04 pm")
 	a.render(w, r, "staff_bill", m)

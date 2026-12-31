@@ -44,6 +44,7 @@ const (
 	PermProfile       = "branch.profile"
 	PermBranches      = "branch.manage"         // Branches page, branch switcher, moving staff between branches: owner only
 	PermCharges       = "settings.charges"      // VAT and service charge: owner only (split out of settings.edit)
+	PermPayments      = "settings.payments"     // the accounts guests pay to (bKash, Nagad, Bangla QR): owner only
 	PermManagers      = "staff.manage_managers" // add, remove and set passwords of managers: owner only
 	PermBusiness      = "business.profile"      // business name, logo, colour, tagline, and a branch's own: owner only
 )
@@ -58,7 +59,7 @@ var rolePerms = map[string]map[string]bool{
 	"owner": set(PermAccount, PermOwnPassword, PermOwnEmail, PermOwnName, PermKitchenView, PermOrderAccept, PermOrderReady, PermOrderServe, PermOrderUndo,
 		PermChangeRequest, PermCallDone, PermStock, PermCounterView, PermBillView, PermBillPaid, PermBillVoid,
 		PermBillClose, PermBillDiscount, PermTablesOrder, PermDashboard, PermMenuEdit, PermTablesManage, PermStaffManage,
-		PermActivity, PermReports, PermClosingReport, PermSettings, PermNetworks, PermProfile, PermBranches, PermCharges, PermManagers, PermBusiness),
+		PermActivity, PermReports, PermClosingReport, PermSettings, PermNetworks, PermProfile, PermBranches, PermCharges, PermPayments, PermManagers, PermBusiness),
 	// A manager runs one branch: everything the owner does there, except other branches, VAT and
 	// service charge, managers and the owner, and their own email (docs/plans/multi-branch.md, 3).
 	"manager": set(PermAccount, PermKitchenView, PermOrderAccept, PermOrderReady, PermOrderServe, PermOrderUndo,

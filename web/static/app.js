@@ -603,3 +603,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+// "Copy" buttons (data-copy) on the guest's pay page. navigator.clipboard exists only on HTTPS, so
+// on a plain Wi-Fi address the text is copied through a hidden field.
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-copy]');
+  if (!b) return;
+  function done() {
+    if (!b.dataset.label) b.dataset.label = b.textContent;
+    b.textContent = b.dataset.copied;
+    setTimeout(function () { b.textContent = b.dataset.label; }, 2000);
+  }
+  function old() {
+    var f = document.createElement('textarea');
+    f.value = b.dataset.copy; f.readOnly = true;
+    f.style.position = 'fixed'; f.style.opacity = '0';
+    document.body.appendChild(f); f.select();
+    try { if (document.execCommand('copy')) done(); } catch (err) { /* the number is on screen to type */ }
+    f.remove();
+  }
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, old); else old();
+});

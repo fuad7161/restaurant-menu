@@ -40,6 +40,7 @@ For: Guests
 - [G-11](guest-ordering.md#g-11-change-or-cancel-an-item) Change or cancel an item
 - [G-12](guest-ordering.md#g-12-call-a-waiter) Call a waiter
 - [G-13](guest-ordering.md#g-13-ask-for-the-bill) Ask for the bill
+- [G-23](guest-ordering.md#g-23-pay-from-the-phone) Pay from the phone
 - [G-20](guest-ordering.md#g-20-receipt) Receipt
 - [G-14](guest-ordering.md#g-14-review) Review
 
@@ -66,6 +67,7 @@ For: Cashiers, managers
 - [K-08](counter-and-bills.md#k-08-the-counter) The counter
 - [K-15](counter-and-bills.md#k-15-discount) Discount
 - [K-09](counter-and-bills.md#k-09-take-payment) Take payment
+- [K-17](counter-and-bills.md#k-17-check-a-guests-payment) Check a guest's payment
 - [K-16](counter-and-bills.md#k-16-print-the-bill) Print the bill
 
 ### [Set up the restaurant](restaurant-setup.md)
@@ -80,6 +82,7 @@ For: Owners, managers
 - [O-09](restaurant-setup.md#o-09-staff-accounts) Staff accounts
 - [O-10](restaurant-setup.md#o-10-profile-and-branding) Profile and branding
 - [O-11](restaurant-setup.md#o-11-settings) Settings
+- [O-19](restaurant-setup.md#o-19-payment-accounts) Payment accounts
 - [O-12](restaurant-setup.md#o-12-ordering-network-wi-fi-only) Ordering network (Wi-Fi only)
 
 ### [Dashboard, reports and branches](reports-and-branches.md)
@@ -139,7 +142,7 @@ For: Developers
 
 ## Not built yet
 
-Online payment, split bill, tips, kitchen ticket printing, currencies other than taka, allergen information, dark mode, one person working at several branches, and one menu shared by several branches. Full list: [missing features](../missing-features.md).
+Automatic online payment, split bill, tips, kitchen ticket printing, currencies other than taka, allergen information, dark mode, one person working at several branches, and one menu shared by several branches. Full list: [missing features](../missing-features.md).
 
 ---
 

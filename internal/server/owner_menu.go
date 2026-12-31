@@ -47,16 +47,19 @@ func (a *App) catDelete(w http.ResponseWriter, r *http.Request, s *Staff) {
 }
 
 // savePhoto stores an uploaded JPEG, PNG or WebP from the form field in object storage
-// and returns its name ("" when no usable file was sent). Logos are kept as uploaded (they may be
-// transparent and are drawn into QR codes); dish photos are resized (see storage.SaveDish).
+// and returns its name ("" when no usable file was sent). Logos and payment QRs are kept as uploaded (logos may be
+// transparent and are drawn into QR codes, and a payment QR must stay sharp); dish photos are resized (see storage.SaveDish).
 func (a *App) savePhoto(r *http.Request, field string) string {
 	f, _, err := r.FormFile(field)
 	if err != nil {
 		return ""
 	}
 	defer f.Close()
+	if a.photos == nil { // no photo storage set up
+		return ""
+	}
 	save := a.photos.SaveDish
-	if field == "logo" {
+	if field == "logo" || strings.HasPrefix(field, "qr_") {
 		save = a.photos.Save
 	}
 	name, err := save(r.Context(), f)

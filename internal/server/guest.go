@@ -48,6 +48,8 @@ func (a *App) guestRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /t/{tok}/call", a.gCall)
 	mux.HandleFunc("POST /t/{tok}/bill", a.gBill)
 	mux.HandleFunc("POST /t/{tok}/bill/cancel", a.gBill)
+	mux.HandleFunc("GET /t/{tok}/pay", a.gPay)
+	mux.HandleFunc("POST /t/{tok}/pay", a.gPayClaim)
 	mux.HandleFunc("POST /t/{tok}/review", a.gReview)
 	mux.HandleFunc("GET /t/{tok}/receipt", a.gReceipt)
 }

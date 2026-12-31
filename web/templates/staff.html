@@ -421,9 +421,10 @@
 {{if not .Bills}}<div class="empty card"><p>{{t $L "s_no_bills"}}</p><p class="muted">{{t $L "s_no_bills_help"}}</p></div>{{end}}
 <div class="cgrid">
 {{range .Bills}}
-  <a class="card tcard{{if eq .Status "bill_requested"}} asking{{end}}" data-key="b{{.ID}}-{{.Status}}" href="/staff/sessions/{{.ID}}">
+  <a class="card tcard{{if eq .Status "bill_requested"}} asking{{end}}" data-key="b{{.ID}}-{{.Status}}-{{.Claim.ID}}" href="/staff/sessions/{{.ID}}">
     <div class="tchead"><span class="tno">{{tf $L "s_table" .Table}}</span><span class="badge">{{tf $L "s_group" .Group}}</span></div>
     {{if eq .Status "bill_requested"}}<span class="badge hot">{{t $L "s_wants_bill"}}</span>{{end}}
+    {{if .Claim.ID}}<span class="badge free">{{tf $L "p_claim_badge" (t $L (print "m_" .Claim.Method))}}</span><p class="muted">TrxID <span dir="ltr">{{.Claim.Trx}}</span></p>{{end}}
     <p class="tcguests">{{if .Guests}}{{.Guests}}{{else}}<span class="muted">{{t $L "s_no_guests"}}</span>{{end}}</p>
     <div class="tcfoot"><span class="muted">{{tf $L "s_opened" (agoIn $L .OpenedAt)}}</span><b class="amt">{{money .Total}}</b></div>
   </a>
@@ -457,6 +458,17 @@
   {{if .Bill.Lines}}<p><a class="btn ghost sm" href="/staff/sessions/{{.B.ID}}/print" target="_blank">🖨 {{t $L "s_print_bill"}}</a></p>{{end}}
 </section>
 {{if or (eq .B.Status "open") (eq .B.Status "bill_requested")}}
+{{if eq .Claim.Status "pending"}}{{$same := eq .Claim.Amount .Bill.Total}}<section class="card claim">
+  <h2>{{tf $L "p_claim_title" (t $L (print "m_" .Claim.Method))}}</h2>
+  <div class="total"><span>TrxID</span><b dir="ltr">{{.Claim.Trx}}</b></div>
+  <div class="total"><span>{{t $L "p_amount"}}</span><b>{{money .Claim.Amount}}</b></div>
+  <p class="muted"><bdi>{{.Claim.Guest}}</bdi> · {{agoIn $L .Claim.At}}</p>
+  {{if $same}}<p>{{t $L "p_claim_check"}}</p>{{else}}<p class="warn" role="alert">{{tf $L "p_claim_differs" (money .Claim.Amount) (money .Bill.Total)}}</p>{{end}}
+  {{if .Staff.Can "bill.mark_paid"}}<div class="acts">
+    {{if $same}}<form method="post" action="/staff/sessions/{{.B.ID}}/paid"><input type="hidden" name="claim" value="{{.Claim.ID}}"><input type="hidden" name="total" value="{{.Bill.Total}}"><button class="btn">{{t $L "p_confirm"}}</button></form>{{end}}
+    <form method="post" action="/staff/sessions/{{.B.ID}}/claims/{{.Claim.ID}}/decline" data-confirm="{{t $L "p_not_received_ask"}}"><button class="btn ghost">{{t $L "p_not_received"}}</button></form>
+  </div>{{end}}
+</section>{{else if .Bill.Total}}{{if .PayQR}}<section class="card">{{template "payqr" (dict "L" $L "Accounts" .PayQR "Total" .Bill.Total)}}</section>{{end}}{{end}}
 {{if and (.Staff.Can "bill.discount") .Bill.Lines}}<form method="post" action="/staff/sessions/{{.B.ID}}/discount" class="card form">
   <h2>{{t $L "discount"}}</h2>
   <p class="muted">{{t $L "s_disc_help"}}</p>
@@ -475,10 +487,11 @@
   <h2>{{t $L "s_take_payment"}}</h2>
   {{if eq .Err "changed"}}<p class="warn" role="alert">{{t $L "s_bill_changed"}}</p>{{end}}
   <div class="methods">
-    <label><input type="radio" name="method" value="cash" checked> {{t $L "m_cash"}}</label>
-    <label><input type="radio" name="method" value="bkash"> {{t $L "m_bkash"}}</label>
-    <label><input type="radio" name="method" value="nagad"> {{t $L "m_nagad"}}</label>
+    <label><input type="radio" name="method" value="cash"{{if ne .Claim.Status "pending"}} checked{{end}}> {{t $L "m_cash"}}</label>
+    <label><input type="radio" name="method" value="bkash"{{if and (eq .Claim.Status "pending") (eq .Claim.Method "bkash")}} checked{{end}}> {{t $L "m_bkash"}}</label>
+    <label><input type="radio" name="method" value="nagad"{{if and (eq .Claim.Status "pending") (eq .Claim.Method "nagad")}} checked{{end}}> {{t $L "m_nagad"}}</label>
     <label><input type="radio" name="method" value="card"> {{t $L "m_card"}}</label>
+    <label><input type="radio" name="method" value="bangla_qr"> {{t $L "m_bangla_qr"}}</label>
   </div>
   <input type="hidden" name="total" value="{{.Bill.Total}}">
   <button class="btn big">{{tf $L "s_mark_paid" (money .Bill.Total)}}</button>
@@ -488,6 +501,9 @@
 </form>{{end}}
 {{end}}
 {{template "sfoot" .}}{{end}}
+
+{{define "payqr"}}{{if .Accounts}}<div class="payqr"><p><b>{{tf .L "p_scan_to_pay" (money .Total)}}</b></p>
+  <div class="payqrs">{{range .Accounts}}<figure><img src="/uploads/{{.QR}}" alt="{{t $.L (print "m_" .Method)}} QR"><figcaption>{{t $.L (print "m_" .Method)}}{{if .Number}}<br><span dir="ltr">{{.Number}}</span>{{end}}</figcaption></figure>{{end}}</div></div>{{end}}{{end}}
 
 {{define "staff_bill"}}{{template "phead" .}}{{$L := .Staff.Lang}}{{$r := .Staff.R}}
 <body class="print">
@@ -502,7 +518,7 @@
   {{if .Bill.Service}}<div class="total"><span>{{t $L "service_charge"}} ({{pct $r.Service}}%)</span><span>{{money .Bill.Service}}</span></div>{{end}}
   {{if .Bill.VAT}}<div class="total"><span>{{t $L "vat"}} ({{pct $r.VAT}}%)</span><span>{{money .Bill.VAT}}</span></div>{{end}}
   <div class="total grand"><span>{{t $L "total"}}</span><b>{{money .Bill.Total}}</b></div>
-  {{if .Method}}<div class="total"><span>{{t $L "paid_by"}}</span><span>{{.Method}}</span></div>{{else}}<p class="rmeta">{{t $L "s_not_paid"}}</p>{{end}}
+  {{if .Method}}<div class="total"><span>{{t $L "paid_by"}}</span><span>{{.Method}}</span></div>{{else}}<p class="rmeta">{{t $L "s_not_paid"}}</p>{{if .Bill.Total}}{{template "payqr" (dict "L" $L "Accounts" .PayQR "Total" .Bill.Total)}}{{end}}{{end}}
   <p class="rthanks">{{t $L "thanks"}}</p>
 </section>
 </body></html>{{end}}

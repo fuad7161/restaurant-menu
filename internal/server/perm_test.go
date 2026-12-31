@@ -41,6 +41,7 @@ var routeAccess = []struct {
 	{"GET", "/staff/sessions/999999", "owner manager cashier waiter"},
 	{"POST", "/staff/sessions/999999/paid", "owner manager cashier"},
 	{"POST", "/staff/sessions/999999/discount", "owner manager"}, // owner and manager only (multi-branch.md, B5)
+	{"POST", "/staff/sessions/999999/claims/999999/decline", "owner manager cashier"},
 	{"GET", "/staff/sessions/999999/print", "owner manager cashier waiter"},
 	{"POST", "/staff/sessions/999999/close", "owner manager"},
 	{"GET", "/staff/tables", "owner manager waiter"},
@@ -58,6 +59,8 @@ var routeAccess = []struct {
 	{"GET", "/owner/closing", "owner manager cashier"},
 	{"GET", "/owner/settings", "owner manager"},
 	{"POST", "/owner/settings", "owner manager"},
+	{"GET", "/owner/payments", "owner"},
+	{"POST", "/owner/payments", "owner"},
 	{"GET", "/owner/networks", "owner manager"},
 	{"GET", "/owner/profile", "owner manager"},
 	{"GET", "/owner/branches", "owner"},
