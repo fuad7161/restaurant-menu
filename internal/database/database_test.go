@@ -139,3 +139,78 @@ func TestMigrateTwiceAtOnce(t *testing.T) {
 		t.Fatalf("%d migrations recorded, want all of them", n)
 	}
 }
+
+// Every table needs row level security, or Supabase's public API serves it to anyone with the anon
+// key. A role that is not the owner must see nothing, while the app (the owner) still reads all rows.
+func TestRowLevelSecurity(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("TEST_DATABASE_URL not set")
+	}
+	schema := fmt.Sprintf("bosho_rls_%d", time.Now().UnixNano())
+	role := schema + "_anon"
+	admin, err := sql.Open("pgx", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := admin.Exec(`CREATE SCHEMA ` + schema); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		admin.Exec(`DROP SCHEMA ` + schema + ` CASCADE`)
+		admin.Exec(`DROP ROLE IF EXISTS ` + role)
+		admin.Close()
+	})
+	sep := "?"
+	if strings.Contains(dsn, "?") {
+		sep = "&"
+	}
+	db, err := Open(dsn + sep + "search_path=" + schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	if err := db.Migrate(); err != nil {
+		t.Fatal(err)
+	}
+
+	open, err := ListErr(db, `SELECT tablename FROM pg_tables WHERE schemaname=? AND NOT rowsecurity ORDER BY 1`,
+		func(r *sql.Rows, s *string) error { return r.Scan(s) }, schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(open) > 0 {
+		t.Errorf("tables without row level security: %v (add ALTER TABLE ... ENABLE ROW LEVEL SECURITY to the migration)", open)
+	}
+
+	// The same access Supabase gives its anon role.
+	for _, q := range []string{
+		`CREATE ROLE ` + role,
+		`GRANT USAGE ON SCHEMA ` + schema + ` TO ` + role,
+		`GRANT ALL ON ALL TABLES IN SCHEMA ` + schema + ` TO ` + role,
+	} {
+		if _, err := admin.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	count := func(tx *Tx) (n int) {
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if n := count(tx); n == 0 {
+		t.Error("the owner sees no rows")
+	}
+	if _, err := tx.Exec(`SET LOCAL ROLE ` + role); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(tx); n != 0 {
+		t.Errorf("the public role sees %d rows, want 0", n)
+	}
+}

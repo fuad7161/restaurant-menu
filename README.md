@@ -141,7 +141,7 @@ Handlers keep their SQL next to the code that uses it; queries shared by several
 | `make loadtest` | Simulate a busy evening against a running app (`URL=...`); places real orders, so only on test data |
 | `make create-admin EMAIL=you@example.com` | Add a platform admin for `/admin`, or set a new password for one (asks for it, or reads `ADMIN_PASSWORD`; 12 or more characters) |
 
-To change the schema, add a new file such as `internal/database/migrations/0002_add_tips.sql`. It runs once at the next start. Never edit a migration that has already run.
+To change the schema, add a new file such as `internal/database/migrations/0002_add_tips.sql`. It runs once at the next start. Never edit a migration that has already run. If it creates a table, also run `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` on it, or Supabase's public API exposes the table.
 
 Queries are written with `?` placeholders; `internal/database` rewrites them to PostgreSQL's `$1` form.
 
