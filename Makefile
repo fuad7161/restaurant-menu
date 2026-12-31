@@ -35,7 +35,7 @@ create-admin: ## add a platform admin, or set a new password for one: make creat
 psql:      ## open a shell on the online database (needs psql installed)
 	@set -a; . ./.env; set +a; psql "$$DATABASE_URL"
 
-backup:    ## save the online database to backups/ and check the file (needs pg_dump 17+); run it nightly
+backup:    ## save the online database to backups/ and check the file (uses Docker when pg_dump is older than 17); run it nightly
 	./scripts/backup.sh
 
 restore-check: ## restore the newest backup into a throwaway local PostgreSQL in Docker and count the rows

@@ -149,7 +149,7 @@ Handlers keep their SQL next to the code that uses it; queries shared by several
 | `make logs` | Follow the app log |
 | `make test` | `go vet` and tests. Set `TEST_DATABASE_URL` (any PostgreSQL; the tests use a throwaway schema) to also run the order and money tests; CI does |
 | `make psql` | Open a shell on the online database (needs `psql`) |
-| `make backup` | Save the online database to `backups/` and check the file (needs `pg_dump` 17+). Run it nightly |
+| `make backup` | Save the online database to `backups/` and check the file (uses Docker when `pg_dump` is older than 17). Run it nightly |
 | `make restore-check` | Restore the newest backup into a throwaway local PostgreSQL in Docker and count the rows |
 | `make deploy` | Put the newest pushed commit on the live server; asks first |
 | `make loadtest` | Simulate a busy evening against a running app (`URL=...`); places real orders, so only on test data |
